@@ -1,0 +1,32 @@
+{
+  "schema": "shadowrun.rq1.performance-policy.v1",
+  "status": "collection_only_weights_unset",
+  "rank_updates": false,
+  "primary_rating": ["match_win_loss", "opponent_team_strength"],
+  "secondary_priority_fields": [
+    "stat_summary.bonus_total",
+    "stat_summary.kills",
+    "stat_summary.resurrects"
+  ],
+  "secondary_support_candidates": [
+    "team_play.healing_percent",
+    "artifact.scores",
+    "artifact.pickups",
+    "artifact.carry_percent",
+    "combat.damage_percent"
+  ],
+  "context_fields": ["stat_summary.deaths", "round_end.rounds", "round_end.round_end_total"],
+  "excluded_until_validated": ["combat.body_clear_percent", "friendly_fire.damage_percent"],
+  "weights": null,
+  "maximum_adjustment": null,
+  "rules": [
+    "Use one frozen final server scoreboard, never sum repeated snapshots.",
+    "Bonus total already includes several rewards; review overlap with kills, resurrects and round-win money before assigning weights.",
+    "Store raw bonus total unchanged. Any adjusted performance-money feature must be separately named and validated.",
+    "Missing values are unknown, never zero-filled.",
+    "Native scoreboard percentages are retained in native units until normalization is validated.",
+    "Compare contributions within mode and match-length context; support play must remain valuable.",
+    "Do not grant ratings to bots, incomplete matches or unverified submissions.",
+    "Evaluate candidate weights in shadow mode before enabling any rating writes."
+  ]
+}
