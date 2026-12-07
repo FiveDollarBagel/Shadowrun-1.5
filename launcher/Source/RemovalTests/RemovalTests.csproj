@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../ShadowrunLauncher/ShadowrunLauncher.Core/ShadowrunLauncher.Core.csproj"/><Compile Include="../Setup/InstallPaths.cs" Link="InstallPaths.cs"/></ItemGroup></Project>
