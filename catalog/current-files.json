@@ -1,0 +1,1205 @@
+{
+  "version": "1.5.1.0",
+  "files": {
+    "binkw32.dll": {
+      "bytes": 167424,
+      "sha256": "c4dc780da4f222629ceba3384f2e2d7a99373d404624fd03636fd91e1ef6cbbc"
+    },
+    "d3d9.dll": {
+      "bytes": 4493326,
+      "sha256": "00ecd422b3b12e9d3b309785f3f19431405389d80eb4a37018ebc63e2d87d900"
+    },
+    "dxvk.conf": {
+      "bytes": 235,
+      "sha256": "e94f7eed446b3069edc033111a7cdc671263299f90f8c80ad98826128cfe4ae4"
+    },
+    "MapList.ini": {
+      "bytes": 557,
+      "sha256": "295a03b8ab4590990bed641472d0af579b64712570d0787f3208af601aab162c"
+    },
+    "PCCompat.dll": {
+      "bytes": 365960,
+      "sha256": "39c2b4f61a8daf71a1d1961d6a3da53edf2247f166f25a835fe50c1383e15127"
+    },
+    "Prerequisites/DirectX/Apr2005_d3dx9_25_x64.cab": {
+      "bytes": 1347354,
+      "sha256": "b4188ce988af9c4771ae0abcc7edc42a091133f9f20196564f51755dc55ea85d"
+    },
+    "Prerequisites/DirectX/Apr2005_d3dx9_25_x86.cab": {
+      "bytes": 1078962,
+      "sha256": "6ebfb6ed6ac0b69502a5b74e2edca188872fe767269c4ebf62f174157d198de4"
+    },
+    "Prerequisites/DirectX/Apr2006_d3dx9_30_x64.cab": {
+      "bytes": 1397830,
+      "sha256": "079f61e155695a61a0ce009ee00cf76fbf6b2b9b412c1a5b4a2035d4b5c90a5b"
+    },
+    "Prerequisites/DirectX/Apr2006_d3dx9_30_x86.cab": {
+      "bytes": 1115221,
+      "sha256": "4b5da79e14ef58f2608fc5ccedfc7c6c6f782291aa5573f36af76f2903173db5"
+    },
+    "Prerequisites/DirectX/Apr2006_MDX1_x86.cab": {
+      "bytes": 916430,
+      "sha256": "0e3b4b9d5a45884620820d0e9cfed852b03dfb44e443179a35e93f3183384db3"
+    },
+    "Prerequisites/DirectX/Apr2006_MDX1_x86_Archive.cab": {
+      "bytes": 4162630,
+      "sha256": "0a051a9b50f58dc631254102ac885942ced67c2911950de0cdd93cd1cd9453ec"
+    },
+    "Prerequisites/DirectX/Apr2006_XACT_x64.cab": {
+      "bytes": 179133,
+      "sha256": "002f45af20e43a24abee7a79c5add11987c88140b84e2ecd33c0c67259c7f71b"
+    },
+    "Prerequisites/DirectX/Apr2006_XACT_x86.cab": {
+      "bytes": 133103,
+      "sha256": "875662d0fc1fe865bf43e7279fd391e88f96b3141c1a829ab3080d547501ff8f"
+    },
+    "Prerequisites/DirectX/Apr2006_xinput_x64.cab": {
+      "bytes": 87101,
+      "sha256": "48da57aa045a877053a481802fdb3ec5782615d9ad85a8c06612bd80272e75d7"
+    },
+    "Prerequisites/DirectX/Apr2006_xinput_x86.cab": {
+      "bytes": 46010,
+      "sha256": "a9b3dd45926364d79b42b75d8064c814ff428437143c59b1c703ec8323305fbb"
+    },
+    "Prerequisites/DirectX/APR2007_d3dx10_33_x64.cab": {
+      "bytes": 698612,
+      "sha256": "1bed02f304d495c2769debff315ae3f017c7e9907d85138996554e8e61a61e91"
+    },
+    "Prerequisites/DirectX/APR2007_d3dx10_33_x86.cab": {
+      "bytes": 695865,
+      "sha256": "6aca96d6aa400d8ad07d2fb1c4aa94c62d261b9370cbf01d2acce24e489038ba"
+    },
+    "Prerequisites/DirectX/APR2007_d3dx9_33_x64.cab": {
+      "bytes": 1607358,
+      "sha256": "387c63928479e0ad138fa154f9f291821275f6fdf122aac8ace87f0d2033e77c"
+    },
+    "Prerequisites/DirectX/APR2007_d3dx9_33_x86.cab": {
+      "bytes": 1606039,
+      "sha256": "9a7e65d97910b2038bb01a640a86c2ebf62ab7b36a50f349e71ec901b206f0ee"
+    },
+    "Prerequisites/DirectX/APR2007_XACT_x64.cab": {
+      "bytes": 195766,
+      "sha256": "0e1042d91b755a36e7dfca480bb3f868cb23f5438dd1415fd3fcfb13b27d761e"
+    },
+    "Prerequisites/DirectX/APR2007_XACT_x86.cab": {
+      "bytes": 151225,
+      "sha256": "9dee9f2b720b0fc90b8ebdac22d20f2008e58f16f354b9a967526c439bf0b9a3"
+    },
+    "Prerequisites/DirectX/APR2007_xinput_x64.cab": {
+      "bytes": 96817,
+      "sha256": "e7a09f8235cc587cc63f583e39fbc75008d9677c8bb4dcc11cb8d0178a5153ac"
+    },
+    "Prerequisites/DirectX/APR2007_xinput_x86.cab": {
+      "bytes": 53302,
+      "sha256": "2acea6c8b9f6f7f89ec51365a1e49fbd0d8c42c53418bd0783dbf3f74a744e6d"
+    },
+    "Prerequisites/DirectX/Aug2005_d3dx9_27_x64.cab": {
+      "bytes": 1350542,
+      "sha256": "281d20c56caa3a2851199c028d4d20ef0a862cc3f84b165eb200da573d9e4401"
+    },
+    "Prerequisites/DirectX/Aug2005_d3dx9_27_x86.cab": {
+      "bytes": 1077644,
+      "sha256": "7a10900872ecd9bdbc8f7beb7869a260fa4b25e34084f237f1b096df5371c273"
+    },
+    "Prerequisites/DirectX/AUG2006_XACT_x64.cab": {
+      "bytes": 182903,
+      "sha256": "beaac99fd17bc9fa85a2a220a13d8c13bd90f66eee595cbd27ab9aaadc234b03"
+    },
+    "Prerequisites/DirectX/AUG2006_XACT_x86.cab": {
+      "bytes": 137235,
+      "sha256": "cd2e1256efa1723eb77c77440f7b72f0eed8c0df17677cd4cc5a95a65a0f4849"
+    },
+    "Prerequisites/DirectX/AUG2006_xinput_x64.cab": {
+      "bytes": 87142,
+      "sha256": "a54c7820f37b5e70068b801263c7efcc26b6404555a968094227e8bbaf5c22c5"
+    },
+    "Prerequisites/DirectX/AUG2006_xinput_x86.cab": {
+      "bytes": 46058,
+      "sha256": "ad2b521d1a7abca6314eaeacb23690b63b2a17adbb2a47d3d69cc4660c7d2152"
+    },
+    "Prerequisites/DirectX/AUG2007_d3dx10_35_x64.cab": {
+      "bytes": 852286,
+      "sha256": "edbdcb1fa651ec3c8a505a0bb8570b6147ed89ca372e3e6ea86dc6876d6a72f5"
+    },
+    "Prerequisites/DirectX/AUG2007_d3dx10_35_x86.cab": {
+      "bytes": 796867,
+      "sha256": "a574ecb764861fc40301ebb65fb0bde10fc904ac6eea0580c325dd0c561ff35b"
+    },
+    "Prerequisites/DirectX/AUG2007_d3dx9_35_x64.cab": {
+      "bytes": 1800160,
+      "sha256": "6a637ef67615722156fe3fd57ef7581d4ac85ee237d445975b6a20c7a76bd7e3"
+    },
+    "Prerequisites/DirectX/AUG2007_d3dx9_35_x86.cab": {
+      "bytes": 1708152,
+      "sha256": "6891a70890d5b0bed82a41c47211690a73b24b6df331b83135ed647ff13b1aca"
+    },
+    "Prerequisites/DirectX/AUG2007_XACT_x64.cab": {
+      "bytes": 198096,
+      "sha256": "35f09b0727ee1ab9116166c512c08886623a67939b2e0d841efdee689b6e0f84"
+    },
+    "Prerequisites/DirectX/AUG2007_XACT_x86.cab": {
+      "bytes": 153012,
+      "sha256": "b39c1b8483111be11cd4c10ef2d18ec8f0b23ff13b628482507076ede9fa9bd1"
+    },
+    "Prerequisites/DirectX/Aug2008_d3dx10_39_x64.cab": {
+      "bytes": 867612,
+      "sha256": "ae64328b9a02a47c5ad429b9fba47b9228ab1a1e7d4e00e5d24087f2772d0b80"
+    },
+    "Prerequisites/DirectX/Aug2008_d3dx10_39_x86.cab": {
+      "bytes": 849167,
+      "sha256": "8c0643efa8d113fc5ef0a0e98d9a2cc0e32cb8d4219ca0bc7e57cf710fd4fdad"
+    },
+    "Prerequisites/DirectX/Aug2008_d3dx9_39_x64.cab": {
+      "bytes": 1794084,
+      "sha256": "e0c5dc6a375a70ac6c8cea9193b76db241dad8e754702d57fd20765b55b30798"
+    },
+    "Prerequisites/DirectX/Aug2008_d3dx9_39_x86.cab": {
+      "bytes": 1464672,
+      "sha256": "87d672f2ea01ef2123fe5c92da82a988cd964ca55ad660cc073d78d8151a7d84"
+    },
+    "Prerequisites/DirectX/Aug2008_XACT_x64.cab": {
+      "bytes": 121772,
+      "sha256": "c49e261887fefc13cc914590e33faec10316641bf683a121901c302a7a9efab4"
+    },
+    "Prerequisites/DirectX/Aug2008_XACT_x86.cab": {
+      "bytes": 92996,
+      "sha256": "913f67e5daeb61d872392f2951e13ecfacef572ad4bb1731f7bbefa1ab314a24"
+    },
+    "Prerequisites/DirectX/Aug2008_XAudio_x64.cab": {
+      "bytes": 271412,
+      "sha256": "5320967b14b8f7ad95973a26d3cb9de645acc663d3c3d1fce7d6464abe7e0d78"
+    },
+    "Prerequisites/DirectX/Aug2008_XAudio_x86.cab": {
+      "bytes": 271038,
+      "sha256": "d26eff418f73c878a174c69a12dff08323df617526e8c5d8439e975f083db63b"
+    },
+    "Prerequisites/DirectX/Aug2009_D3DCompiler_42_x64.cab": {
+      "bytes": 919044,
+      "sha256": "d2e14fc8cb9410caad5bd17c4acff2b6e060c552c432d11946a6905aee216931"
+    },
+    "Prerequisites/DirectX/Aug2009_D3DCompiler_42_x86.cab": {
+      "bytes": 900598,
+      "sha256": "36c9be8c55f721c38110d56a6ccada672e7566d89f77c738c94fcdf1a584ecf4"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dcsx_42_x64.cab": {
+      "bytes": 3112111,
+      "sha256": "b53bb3ed6f56702672f9f0201f6399b28f8c012ac7f1a604fb13b32a10a40dab"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dcsx_42_x86.cab": {
+      "bytes": 3319740,
+      "sha256": "a66fd98a1f746698848a4a7eb5ae69dac8ff2654b56c7decebb03cdca8dc7c85"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx10_42_x64.cab": {
+      "bytes": 232635,
+      "sha256": "2cfd51f0115c048ed432522d387167e46b2a2929524dcbd08b91c07705d5da27"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx10_42_x86.cab": {
+      "bytes": 192131,
+      "sha256": "eef0244674e44a4131f12243a11badf3e9c7a24efdca73dd26cf75f24d902597"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx11_42_x64.cab": {
+      "bytes": 136301,
+      "sha256": "0b91a568769bf0f89658ffb4eff9eacdc5debbe4ddc2d94da6f7068237c94c86"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx11_42_x86.cab": {
+      "bytes": 105044,
+      "sha256": "e8c845fc2cf746ba07f8921a09dc533973621d6f8a015342e2b078d11815b121"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx9_42_x64.cab": {
+      "bytes": 930116,
+      "sha256": "832f6a4415c873ed8acca0d5c9e65fe163d9567f0ce29fb3fda11d7afd1e11c7"
+    },
+    "Prerequisites/DirectX/Aug2009_d3dx9_42_x86.cab": {
+      "bytes": 728456,
+      "sha256": "0adc71e37869f12b4806321f40c25dad3d5f8ad372eb35e0bcbaacf60408eb45"
+    },
+    "Prerequisites/DirectX/Aug2009_XACT_x64.cab": {
+      "bytes": 122408,
+      "sha256": "69dab3f80a58912fbee51934d1e6da8d0432efa7577810600dfd168d4a52d637"
+    },
+    "Prerequisites/DirectX/Aug2009_XACT_x86.cab": {
+      "bytes": 93106,
+      "sha256": "7c4bab445d4666965019b6084c23e4b9ae9e34b14898d01debc0101ddb9e12e4"
+    },
+    "Prerequisites/DirectX/Aug2009_XAudio_x64.cab": {
+      "bytes": 273264,
+      "sha256": "1269f085046694d1466a4b75386ec30dd0564949db4fa90df366983f860acb97"
+    },
+    "Prerequisites/DirectX/Aug2009_XAudio_x86.cab": {
+      "bytes": 272642,
+      "sha256": "b8e0c1022a42156c4239aea081f3abb0bf45ef61f30413df182e422e26435714"
+    },
+    "Prerequisites/DirectX/Dec2005_d3dx9_28_x64.cab": {
+      "bytes": 1357976,
+      "sha256": "8231b38a0ab70018f15d7239ed96e5f2bc89ddae6cf9650c9d7bd052b96877e3"
+    },
+    "Prerequisites/DirectX/Dec2005_d3dx9_28_x86.cab": {
+      "bytes": 1079456,
+      "sha256": "bdee0708db956a4ce59220626106a2df70ede2e1e32f29e432254b04876fa7b9"
+    },
+    "Prerequisites/DirectX/DEC2006_d3dx10_00_x64.cab": {
+      "bytes": 212807,
+      "sha256": "d926d1381f1949754f5e6d597c4ab49e3f350312b2e426effafeed22ba9ced91"
+    },
+    "Prerequisites/DirectX/DEC2006_d3dx10_00_x86.cab": {
+      "bytes": 191720,
+      "sha256": "07fe66373868c32de3f4a4097bd3834ac98018f490f5bf08f02f559c48dbf985"
+    },
+    "Prerequisites/DirectX/DEC2006_d3dx9_32_x64.cab": {
+      "bytes": 1571154,
+      "sha256": "473c0111f5a1efb6791575c5f769431fa2affd76813aaf9d476a571e26cd3fed"
+    },
+    "Prerequisites/DirectX/DEC2006_d3dx9_32_x86.cab": {
+      "bytes": 1574376,
+      "sha256": "81251ebd8ee94f108807e32e04dea544c3937a5f870bc6ccb917d059e70b1838"
+    },
+    "Prerequisites/DirectX/DEC2006_XACT_x64.cab": {
+      "bytes": 192475,
+      "sha256": "b3f65d918e4dc0e84ce5d0add6d0d46425c58de19fddfbc7b996ff357caac3b2"
+    },
+    "Prerequisites/DirectX/DEC2006_XACT_x86.cab": {
+      "bytes": 145599,
+      "sha256": "3d9b905fce31b42c47be263165d71c346b5d47abdabbfe6e9a87fd5a89b0b9f5"
+    },
+    "Prerequisites/DirectX/DSETUP.dll": {
+      "bytes": 95576,
+      "sha256": "2a61679eeedabf7d0d0ac14e5447486575622d6b7cfa56f136c1576ff96da21f"
+    },
+    "Prerequisites/DirectX/dsetup32.dll": {
+      "bytes": 1566040,
+      "sha256": "fb0e534f9b0926e518f1c2980640dfd29f14217cdfa37cf3a0c13349127ed9a8"
+    },
+    "Prerequisites/DirectX/dxdllreg_x86.cab": {
+      "bytes": 44624,
+      "sha256": "4afe0249a13868b7c4a92b4d53c998adf6053eb5e2c47fd81020fd8d4bb11150"
+    },
+    "Prerequisites/DirectX/DXSETUP.exe": {
+      "bytes": 517976,
+      "sha256": "8f47d7121ef6532ad9ad9901e44e237f5c30448b752028c58a9d19521414e40d"
+    },
+    "Prerequisites/DirectX/dxupdate.cab": {
+      "bytes": 97152,
+      "sha256": "e18a5404b612e88fa8b403c9b33f064c0a89528db7ef9a79aa116908d0e6afed"
+    },
+    "Prerequisites/DirectX/Feb2005_d3dx9_24_x64.cab": {
+      "bytes": 1247499,
+      "sha256": "48eeeecd6411039b23f32b7b22c8d40bce45280af5f8b066edd6cf30284b90ca"
+    },
+    "Prerequisites/DirectX/Feb2005_d3dx9_24_x86.cab": {
+      "bytes": 1013225,
+      "sha256": "12e2aab3dbaee503724a5505a6f6951f07306578801a4b5b6b9b54514275ce79"
+    },
+    "Prerequisites/DirectX/Feb2006_d3dx9_29_x64.cab": {
+      "bytes": 1362796,
+      "sha256": "405bd17fe25128a91693807a6008031d87c005ba93d016cbab6276891d3bc6bb"
+    },
+    "Prerequisites/DirectX/Feb2006_d3dx9_29_x86.cab": {
+      "bytes": 1084720,
+      "sha256": "20231448d5d74b7df1e43d796d76381d563699f81944c7ad9ccbcc1a77a5591e"
+    },
+    "Prerequisites/DirectX/Feb2006_XACT_x64.cab": {
+      "bytes": 178359,
+      "sha256": "ea39caab8e071df53c2f44c19fb2ff6e2f6af4ef47f0c66d8e7b1b0918d6745f"
+    },
+    "Prerequisites/DirectX/Feb2006_XACT_x86.cab": {
+      "bytes": 132409,
+      "sha256": "633a1fe357e57bbb8e058e1e029f61f379ab936a85c5d30ee442d804a1806868"
+    },
+    "Prerequisites/DirectX/FEB2007_XACT_x64.cab": {
+      "bytes": 194675,
+      "sha256": "85d3279df02904f161f62f7a529911e135439ae26f4aa4984be439a4ac1768ab"
+    },
+    "Prerequisites/DirectX/FEB2007_XACT_x86.cab": {
+      "bytes": 147983,
+      "sha256": "d2446c0478d0087250c2f4f4cbdec7bdc9aec7ac92ca37b874c96aa3a3275dcd"
+    },
+    "Prerequisites/DirectX/Feb2010_X3DAudio_x64.cab": {
+      "bytes": 54678,
+      "sha256": "832b6d48e169b4725ae482ea4d1c3360a09631a89b2fac3aba81a50805a50adc"
+    },
+    "Prerequisites/DirectX/Feb2010_X3DAudio_x86.cab": {
+      "bytes": 20713,
+      "sha256": "acba5c4d4ac90e1df1c8404be5ff780e24238153cb410af909cd4364d213f2a9"
+    },
+    "Prerequisites/DirectX/Feb2010_XACT_x64.cab": {
+      "bytes": 122446,
+      "sha256": "42d7936ca7520a8092ccb82612d0217c755ecf619251fd2aa0c37ccfd8c49807"
+    },
+    "Prerequisites/DirectX/Feb2010_XACT_x86.cab": {
+      "bytes": 93180,
+      "sha256": "d168fcdd6b63c24f6f6d2851ad1d0d977146edd9f6377b46d8f87bf5a92a0693"
+    },
+    "Prerequisites/DirectX/Feb2010_XAudio_x64.cab": {
+      "bytes": 276960,
+      "sha256": "038a01a9b3ba4ceb4df4726a5704a5b325871c07e3714913c3a9ff4184a50df6"
+    },
+    "Prerequisites/DirectX/Feb2010_XAudio_x86.cab": {
+      "bytes": 277191,
+      "sha256": "86a653d6a77bad77df48a19669eb41dc402297b42d6f9ee239b39735be409d31"
+    },
+    "Prerequisites/DirectX/Jun2005_d3dx9_26_x64.cab": {
+      "bytes": 1336002,
+      "sha256": "7237630b897ce760948d9144151ef27c0699fb76150b5f157676fa2d220a236f"
+    },
+    "Prerequisites/DirectX/Jun2005_d3dx9_26_x86.cab": {
+      "bytes": 1064925,
+      "sha256": "b448d7ba5b6fe1dc27639d42eb6ba0a997a793135678c729ba6756cfe4efc38b"
+    },
+    "Prerequisites/DirectX/JUN2006_XACT_x64.cab": {
+      "bytes": 180785,
+      "sha256": "e7bddd9db994cbb19671d45216edf40ffb3a77068cc97fbeb4c4e41e0d073501"
+    },
+    "Prerequisites/DirectX/JUN2006_XACT_x86.cab": {
+      "bytes": 133671,
+      "sha256": "c1a1348611259756b5921d43f9fd9f2a5b40a48af88ea679a40263a2aca029ec"
+    },
+    "Prerequisites/DirectX/JUN2007_d3dx10_34_x64.cab": {
+      "bytes": 699044,
+      "sha256": "3ef426fdd89840ead821ee8fe7a6f470ad8bf06dbcf2ac7cc8e8a0dd0a55622d"
+    },
+    "Prerequisites/DirectX/JUN2007_d3dx10_34_x86.cab": {
+      "bytes": 698472,
+      "sha256": "47b355fb5324776370e2bd27ca2df982a516611fc1e702d75a829b207b3b80f6"
+    },
+    "Prerequisites/DirectX/JUN2007_d3dx9_34_x64.cab": {
+      "bytes": 1607774,
+      "sha256": "c28c2018fcc72a9548a752e2917284320fc1a8848ae9d92bf3513aa312cafc29"
+    },
+    "Prerequisites/DirectX/JUN2007_d3dx9_34_x86.cab": {
+      "bytes": 1607286,
+      "sha256": "9c3507b1dd4a81651a5013cb7ecb552932ce5989cbaadd4024f02918f55276ac"
+    },
+    "Prerequisites/DirectX/JUN2007_XACT_x64.cab": {
+      "bytes": 197122,
+      "sha256": "0e08de538c217d80b19bd56066a269ca9b388e63ff6f3807b369d7b6a7fe794f"
+    },
+    "Prerequisites/DirectX/JUN2007_XACT_x86.cab": {
+      "bytes": 152909,
+      "sha256": "e28d18ef520ca81ff7d33dad80b6144771cb82516f01739cef8d3b813c74643d"
+    },
+    "Prerequisites/DirectX/JUN2008_d3dx10_38_x64.cab": {
+      "bytes": 867828,
+      "sha256": "781eb9276ea0d737d82dc60753c6d6ff89e92d016b48a60e9b21d1a66b8eb545"
+    },
+    "Prerequisites/DirectX/JUN2008_d3dx10_38_x86.cab": {
+      "bytes": 849919,
+      "sha256": "b9b4110bd8004f83c0bfcef378071fd49c895294f4583e0b164317a692d9783c"
+    },
+    "Prerequisites/DirectX/JUN2008_d3dx9_38_x64.cab": {
+      "bytes": 1792608,
+      "sha256": "72e7f92c20462c4746ce000bc909ed6b3f71467f9e5593ba7c074be47553596d"
+    },
+    "Prerequisites/DirectX/JUN2008_d3dx9_38_x86.cab": {
+      "bytes": 1463878,
+      "sha256": "5906932933e363acb1651a6b1f252662fb3512ed54dd6b0b87baa141ed6fb21a"
+    },
+    "Prerequisites/DirectX/JUN2008_X3DAudio_x64.cab": {
+      "bytes": 55154,
+      "sha256": "627c66ed6f3b82c8a90f549584c324e33f039f397f196ce9eccb86de76efb574"
+    },
+    "Prerequisites/DirectX/JUN2008_X3DAudio_x86.cab": {
+      "bytes": 21905,
+      "sha256": "151d0be9d3fa6ce37f7aa8e047b8cc449e86398ed0623c3cc0e203ec221ebc2a"
+    },
+    "Prerequisites/DirectX/JUN2008_XACT_x64.cab": {
+      "bytes": 121054,
+      "sha256": "f0736b0ab6eb8c91682f6934c9d4306fc134c65066f70f7f5f80031a927baa8d"
+    },
+    "Prerequisites/DirectX/JUN2008_XACT_x86.cab": {
+      "bytes": 93128,
+      "sha256": "f06de1eef8043f7919a50972df7d0653f9439b725769dae93536dea749b8e2d6"
+    },
+    "Prerequisites/DirectX/JUN2008_XAudio_x64.cab": {
+      "bytes": 269628,
+      "sha256": "9b15a27080204b3c36b787f919cefbf9d441f0b0b616f8b944feb42dc4eb2ff1"
+    },
+    "Prerequisites/DirectX/JUN2008_XAudio_x86.cab": {
+      "bytes": 269024,
+      "sha256": "564696443875b094baafb5f4a151c25876ca537c1834356eddb979be0ca247ac"
+    },
+    "Prerequisites/DirectX/Jun2010_D3DCompiler_43_x64.cab": {
+      "bytes": 944460,
+      "sha256": "213ad66ab9e469db1e6a49a646d082bfc3700db94172984e7e36801612af50c6"
+    },
+    "Prerequisites/DirectX/Jun2010_D3DCompiler_43_x86.cab": {
+      "bytes": 931471,
+      "sha256": "417eebd5b19f45c67c94c2d2ba8b774c0fc6d958b896d7b1ac12cf5a0ea06e0e"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dcsx_43_x64.cab": {
+      "bytes": 752783,
+      "sha256": "cdbec7e3a5a0fef016eb294b036f93c75e45c6ead8d99397f859a32d23fe20cc"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dcsx_43_x86.cab": {
+      "bytes": 762188,
+      "sha256": "e2c5a2cbba7f211b6ca72ff8e5f69cba1f83be06357311b19e64f582fd3d14e4"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx10_43_x64.cab": {
+      "bytes": 235955,
+      "sha256": "efce48d425c07f1faad4a55d7061a01ed6245aac17f43163cf2a23cbc9a3054b"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx10_43_x86.cab": {
+      "bytes": 197283,
+      "sha256": "a8cf71ffb80b683616d0621be96d3795b0ffda3877ed2d80cd958bfa393ddcfc"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx11_43_x64.cab": {
+      "bytes": 138205,
+      "sha256": "c1d0d56b83bfb09a5e1a89e1898bb74446a847b30a968f3664ec2d87368eb63e"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx11_43_x86.cab": {
+      "bytes": 109445,
+      "sha256": "a58cefe822e371d078eaf89319f832693352ba7d62079320074397f0f3425961"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx9_43_x64.cab": {
+      "bytes": 937246,
+      "sha256": "9b98a1269af7f3a0007bfdc73206a47a6ee158d34ba8a87009396c18186bb06a"
+    },
+    "Prerequisites/DirectX/Jun2010_d3dx9_43_x86.cab": {
+      "bytes": 768036,
+      "sha256": "fcc6cf0966b4853d6fa3d32ab299cde5a9824feaecb0d4f34ea452fb9fd1c867"
+    },
+    "Prerequisites/DirectX/Jun2010_XACT_x64.cab": {
+      "bytes": 124596,
+      "sha256": "06251ab76450feb7dc2ffb9be7615f5eb56960cefa4c990ef560f2c6f2a7551b"
+    },
+    "Prerequisites/DirectX/Jun2010_XACT_x86.cab": {
+      "bytes": 93686,
+      "sha256": "354c2e579ed00b391dd5d8be91b0f45115e7c232ed1b842747830be0fd26e915"
+    },
+    "Prerequisites/DirectX/Jun2010_XAudio_x64.cab": {
+      "bytes": 277338,
+      "sha256": "51500283f69e97f5beddb073ba2a9017de3d30379c0dcc4d11dd2236ce07b317"
+    },
+    "Prerequisites/DirectX/Jun2010_XAudio_x86.cab": {
+      "bytes": 278060,
+      "sha256": "7b4332207563beba1103744b6db5399ad150e9e6838f9d5a71497e7eb3645ebf"
+    },
+    "Prerequisites/DirectX/Mar2008_d3dx10_37_x64.cab": {
+      "bytes": 844884,
+      "sha256": "9eaba54ab5392802bee889982c585707797ae7810c1e7a66f98903fc963a9eab"
+    },
+    "Prerequisites/DirectX/Mar2008_d3dx10_37_x86.cab": {
+      "bytes": 818260,
+      "sha256": "de438d52b5f1141be26f7d06f283699d96827129da524a412e1605bd9c8e6b6a"
+    },
+    "Prerequisites/DirectX/Mar2008_d3dx9_37_x64.cab": {
+      "bytes": 1769862,
+      "sha256": "33ed3e21fe9118bad3e11ee13a3f0b31c52ae7e22378ebf96de590b114c2ca02"
+    },
+    "Prerequisites/DirectX/Mar2008_d3dx9_37_x86.cab": {
+      "bytes": 1443282,
+      "sha256": "0be4fe173c7becbab42a25421f28d54629479e240a3378b37ac4b657bf60e128"
+    },
+    "Prerequisites/DirectX/Mar2008_X3DAudio_x64.cab": {
+      "bytes": 55058,
+      "sha256": "b0209ae7c140b3b3a7635a00d7364591d6b3d017d6bb007f9e347767b00b1671"
+    },
+    "Prerequisites/DirectX/Mar2008_X3DAudio_x86.cab": {
+      "bytes": 21867,
+      "sha256": "15e0dcefc22fb6a09e3d8724fa5c17c23db01f10879f343e7da22938f568abd7"
+    },
+    "Prerequisites/DirectX/Mar2008_XACT_x64.cab": {
+      "bytes": 122336,
+      "sha256": "221a6a70898c8d513fac732dfa0ada137b268cffc90875c05d1049ba8f2e3e5b"
+    },
+    "Prerequisites/DirectX/Mar2008_XACT_x86.cab": {
+      "bytes": 93734,
+      "sha256": "d1a429a0725765a5b302b83af062d2780859f0a52369b200d1b031e14f030ea0"
+    },
+    "Prerequisites/DirectX/Mar2008_XAudio_x64.cab": {
+      "bytes": 251194,
+      "sha256": "35d20903b1b246afda8c5205bfa3b253fbad5d3255ce14b5a8d5aaa6b6909dbc"
+    },
+    "Prerequisites/DirectX/Mar2008_XAudio_x86.cab": {
+      "bytes": 226250,
+      "sha256": "786e6417d105b1dedcb502a799d7cd30a65cbe59a2b41a411781bdafa7fb1917"
+    },
+    "Prerequisites/DirectX/Mar2009_d3dx10_41_x64.cab": {
+      "bytes": 1067160,
+      "sha256": "4e78a01a3a5d236f27cda4a66a9d8a59c06e8a9779fd2f2a3e1f9b416d2c4213"
+    },
+    "Prerequisites/DirectX/Mar2009_d3dx10_41_x86.cab": {
+      "bytes": 1040745,
+      "sha256": "80736b3fe97947507a32bf7cd744e01a86424c4cc9977f7b4a7404268e83f8c1"
+    },
+    "Prerequisites/DirectX/Mar2009_d3dx9_41_x64.cab": {
+      "bytes": 1973702,
+      "sha256": "218929568334f78c93d3a111ad268ff56ed4a6fee83ce26dce0a2619a092f46b"
+    },
+    "Prerequisites/DirectX/Mar2009_d3dx9_41_x86.cab": {
+      "bytes": 1612446,
+      "sha256": "74ff3ac77380b3a7271f22b21e019c50f6caa8585f0b59cca094e76ce170a28b"
+    },
+    "Prerequisites/DirectX/Mar2009_X3DAudio_x64.cab": {
+      "bytes": 54600,
+      "sha256": "5fcb6f2d1dbf278c14813812448026a8d2bf2179bb4c2e807b9167fdb7966290"
+    },
+    "Prerequisites/DirectX/Mar2009_X3DAudio_x86.cab": {
+      "bytes": 21298,
+      "sha256": "fd713dc9d50cb72508f0c416f6861588f1227bb9f2e1a40a6f0e774be248bb8d"
+    },
+    "Prerequisites/DirectX/Mar2009_XACT_x64.cab": {
+      "bytes": 121506,
+      "sha256": "63721ba32053e4f2b0905aab8e68fe63eadaae53543be89b2d5f082b10edf6a2"
+    },
+    "Prerequisites/DirectX/Mar2009_XACT_x86.cab": {
+      "bytes": 92740,
+      "sha256": "ba7f2b4e34c355dae4ca2aeae585985f2626c69e4cf857b9db009d50a23b620c"
+    },
+    "Prerequisites/DirectX/Mar2009_XAudio_x64.cab": {
+      "bytes": 275044,
+      "sha256": "e470186155459daf0674a30450a4887f941ca7dbdf9aa311fc4d4c87352529ba"
+    },
+    "Prerequisites/DirectX/Mar2009_XAudio_x86.cab": {
+      "bytes": 273018,
+      "sha256": "7c360b93d3e799d3502f0b6acf4139c058d7d47e63d41f4af0f2bff59b4742b2"
+    },
+    "Prerequisites/DirectX/Nov2007_d3dx10_36_x64.cab": {
+      "bytes": 864600,
+      "sha256": "0847e4034d70ccbea527e04d14d8d60c9854ecc89cb29b3e07139e65962fbce9"
+    },
+    "Prerequisites/DirectX/Nov2007_d3dx10_36_x86.cab": {
+      "bytes": 803884,
+      "sha256": "0da883c82456a5340411f222af5891fd370bf7efd919e90a48aec0f67f01ec80"
+    },
+    "Prerequisites/DirectX/Nov2007_d3dx9_36_x64.cab": {
+      "bytes": 1802058,
+      "sha256": "39afab1a89bcf46806b422837da35ddc1b8eedf0393d875a89b47cde5fed79d4"
+    },
+    "Prerequisites/DirectX/Nov2007_d3dx9_36_x86.cab": {
+      "bytes": 1709360,
+      "sha256": "89026e7e14fff8164de3c13a774d539e789637104d7bc84b8bb4e059b76a9679"
+    },
+    "Prerequisites/DirectX/NOV2007_X3DAudio_x64.cab": {
+      "bytes": 46144,
+      "sha256": "f954abaf7966b409d3db339f5dc491e103365f47b23faffca25d85ea3728f12f"
+    },
+    "Prerequisites/DirectX/NOV2007_X3DAudio_x86.cab": {
+      "bytes": 18496,
+      "sha256": "74a6d31a4c54d8c0fb2dcde922409c05db3219b7dcffa44c16f603ba054fb922"
+    },
+    "Prerequisites/DirectX/NOV2007_XACT_x64.cab": {
+      "bytes": 196762,
+      "sha256": "d01b468ec66b36bea0e20503c01b93ac64d9e001c20d28cf7c71293e9f874af0"
+    },
+    "Prerequisites/DirectX/NOV2007_XACT_x86.cab": {
+      "bytes": 148264,
+      "sha256": "c888a8a79249ab284a918c371f2fe6da81fdf432e65d3da3cd24fecede267aed"
+    },
+    "Prerequisites/DirectX/Nov2008_d3dx10_40_x64.cab": {
+      "bytes": 994154,
+      "sha256": "a318a71b953f87ef0f5fad91a153f7ee251c8f895581950022f38f63d5f66cba"
+    },
+    "Prerequisites/DirectX/Nov2008_d3dx10_40_x86.cab": {
+      "bytes": 965421,
+      "sha256": "4d7805c3db9fe72978fdd4c0c8ff973eed07ca6619d1c988cd01e08b70e1d137"
+    },
+    "Prerequisites/DirectX/Nov2008_d3dx9_40_x64.cab": {
+      "bytes": 1906878,
+      "sha256": "723e8fcfe969493e6c4f79d2634c052eed9cd1e7051cfbf4466643b964fea29c"
+    },
+    "Prerequisites/DirectX/Nov2008_d3dx9_40_x86.cab": {
+      "bytes": 1550796,
+      "sha256": "a259dd75611610bc0fd9c874e68ec89bbae4ac5f8db0857705a35de616604641"
+    },
+    "Prerequisites/DirectX/Nov2008_X3DAudio_x64.cab": {
+      "bytes": 54522,
+      "sha256": "8de7aedf7f823e455c663cec42b158f6d5308efd356a9cf9295ae49f7c8a3fdb"
+    },
+    "Prerequisites/DirectX/Nov2008_X3DAudio_x86.cab": {
+      "bytes": 21851,
+      "sha256": "f2264f092313682f4e274ad71030248fa2e23d202abc2d46ab09c7d6b580b81b"
+    },
+    "Prerequisites/DirectX/Nov2008_XACT_x64.cab": {
+      "bytes": 121794,
+      "sha256": "9dda7b01517451b9ca53abc3a4e61277481c4e8a6404d15450b5a416416b8016"
+    },
+    "Prerequisites/DirectX/Nov2008_XACT_x86.cab": {
+      "bytes": 92684,
+      "sha256": "7b5594c1146a7753e8aeb0d235a060360b3072ba7b0fa122536d85b42df73a2e"
+    },
+    "Prerequisites/DirectX/Nov2008_XAudio_x64.cab": {
+      "bytes": 273960,
+      "sha256": "980e6bb91d20d90225405887ebec47a7b1deee21faab4c561faae323007f6c98"
+    },
+    "Prerequisites/DirectX/Nov2008_XAudio_x86.cab": {
+      "bytes": 272611,
+      "sha256": "00c28cd39034f7e1d434adc0bd39e4be29eabe8b73a2f3eaca6de11d2d22be95"
+    },
+    "Prerequisites/DirectX/Oct2005_xinput_x64.cab": {
+      "bytes": 86037,
+      "sha256": "10f2bcfcc38d3150bc80eb0030a1cd40084f1ec028dc927543c485d54ec35022"
+    },
+    "Prerequisites/DirectX/Oct2005_xinput_x86.cab": {
+      "bytes": 45359,
+      "sha256": "f2d475864e34409fb586093f92390e1f47403867c39ac30918941f19f3fccb0f"
+    },
+    "Prerequisites/DirectX/OCT2006_d3dx9_31_x64.cab": {
+      "bytes": 1412902,
+      "sha256": "3cf78eeedcddddaf131af35cc68c218685c133326ff2876cb821096ed7ebf0c8"
+    },
+    "Prerequisites/DirectX/OCT2006_d3dx9_31_x86.cab": {
+      "bytes": 1127217,
+      "sha256": "fd8c9c23aea007aa92eca130446913ef04d9fc78e0e6fc3c49c25d210889de61"
+    },
+    "Prerequisites/DirectX/OCT2006_XACT_x64.cab": {
+      "bytes": 182361,
+      "sha256": "db037f2b07f00a7aa481b12ed35d52e3b7c18bb786590eb444b27cf69a675f0f"
+    },
+    "Prerequisites/DirectX/OCT2006_XACT_x86.cab": {
+      "bytes": 138017,
+      "sha256": "65916ca9db2d3eeb6a44f19a19c4254ca4fc1795bad81fda35e028d9b62e1d3d"
+    },
+    "Prerequisites/vcredist_x86.exe": {
+      "bytes": 2710520,
+      "sha256": "8648c5fc29c44b9112fe52f9a33f80e7fc42d10f3b5b42b2121542a13e44adfd"
+    },
+    "Resources/360wide.data": {
+      "bytes": 6859120,
+      "sha256": "a476cc2b3244268281912922d2eff16a91427874d5cf1b7ee6490147db3af846"
+    },
+    "Resources/360wide.toc": {
+      "bytes": 7727,
+      "sha256": "abc24e7076f90879a57b4abdcae6595d617951c49baa2d281a7f9fee70e4affa"
+    },
+    "Resources/600mouse.data": {
+      "bytes": 7350048,
+      "sha256": "0205262a3b448f81b51d2314d231e66f6643bd7a929cbb924b049c591b98812d"
+    },
+    "Resources/600mouse.toc": {
+      "bytes": 7870,
+      "sha256": "2767da7b93437492af55ed49c01fcc48d65372f5a7ca32eb06408d967a80b1a2"
+    },
+    "Resources/600wide.data": {
+      "bytes": 6826128,
+      "sha256": "9ea1eeb32db28baf35e70d1d958da576f2ada7a42fd13e679d67c26d3a2fb900"
+    },
+    "Resources/600wide.toc": {
+      "bytes": 7504,
+      "sha256": "e34a9ba5f15c184af1d4372b9662f81215d83e7fbf5eabce433c22eedb181aa8"
+    },
+    "Resources/720wide.data": {
+      "bytes": 6858752,
+      "sha256": "3450ad0787441355120dde069ed9f7b9b76700972298e7252db15058c3e2f89f"
+    },
+    "Resources/720wide.toc": {
+      "bytes": 7679,
+      "sha256": "609bd2a5ee341aba0831c55447187ab17cd87bd1bacb521e84ad269aaa9bc50c"
+    },
+    "Resources/720widemouse.data": {
+      "bytes": 7382976,
+      "sha256": "7f2875703049ae6873ebbda6b215cd3b8254883177f37dd725987f0412981f18"
+    },
+    "Resources/720widemouse.toc": {
+      "bytes": 8150,
+      "sha256": "86d258c0586fe45494422f265e90c6d04cea2949932a98459d77df3ce7c3eaf4"
+    },
+    "Resources/base.pws": {
+      "bytes": 156237824,
+      "sha256": "622946958dd87a302e7d227427b2ff9c94a9dcbfd10185530644ff8cd85db7cb"
+    },
+    "Resources/core.data": {
+      "bytes": 136489200,
+      "sha256": "af945e27e758129ddac020518d5cbd22b66be25a8033e73ee7b7ec48df6b2666"
+    },
+    "Resources/core.toc": {
+      "bytes": 77953,
+      "sha256": "faeed3570a0ce423d0e5a33ee67ae7b3f21868979f67d248bee5628b59f91d17"
+    },
+    "Resources/core_en-us.data": {
+      "bytes": 24608768,
+      "sha256": "f8ecf54d61744948c66e586fc744bc810eb400a6355e9c3ee12a12ea6d12068c"
+    },
+    "Resources/core_en-us.toc": {
+      "bytes": 8047,
+      "sha256": "63e45cfe8638cea2d835963c9695af3c95551452b29864e89be9b803331fa4eb"
+    },
+    "Resources/credits.bik": {
+      "bytes": 268620404,
+      "sha256": "911f29c4b17568f3fdd54fbbdcd3576a0557d2840be6ee408aecdd939b254049"
+    },
+    "Resources/en-us.pws": {
+      "bytes": 68321280,
+      "sha256": "6efc9036193995d4e9f0056ea163e6f6022d2abe2affd2e13c507e5364f31f5b"
+    },
+    "Resources/favela/elimination.data": {
+      "bytes": 2686976,
+      "sha256": "efd0a14d5d702e844f18b14516c3a7af99430b77d2f9bdaa64be0321d5ab239e"
+    },
+    "Resources/favela/elimination.toc": {
+      "bytes": 7289,
+      "sha256": "33e9e291532c06b4a716f69a078ab25c09431125d1589e72025b9c1aa796fd05"
+    },
+    "Resources/favela/extraction_mission.data": {
+      "bytes": 4128768,
+      "sha256": "109c4254156bc1a62d9236f8cfe2509ba2b68c34554c7c56c8a39882059183bc"
+    },
+    "Resources/favela/extraction_mission.toc": {
+      "bytes": 16593,
+      "sha256": "3696babc7971ddd355ebfaf071cd5aee73e7f46e5166bb0b3e196980a35e3f17"
+    },
+    "Resources/favela/favela.data": {
+      "bytes": 132087808,
+      "sha256": "e7e57e963d119f7c8b65218ac92a0cb16ef46754eea7983f201e546a8d19ea8f"
+    },
+    "Resources/favela/favela.toc": {
+      "bytes": 430411,
+      "sha256": "05e9301fd277542a88051c8e3ff946a85433e42055a98592412bc52c9bd44696"
+    },
+    "Resources/favela/favela_en-us.data": {
+      "bytes": 32768,
+      "sha256": "cb9fbe05a8608eba52139acf6e7bea705cc7f3b10fbf341bf6a73acb982f177d"
+    },
+    "Resources/favela/favela_en-us.toc": {
+      "bytes": 570,
+      "sha256": "2a63b95dcb75d51ea9d7d8b0416958565f72c8ae7c596da39474ddd4298c917b"
+    },
+    "Resources/fp_dwarf.data": {
+      "bytes": 3473408,
+      "sha256": "3fef6e0704d90e06b92fbabfc685e1a7258140a1e28809e20f24543e309e6025"
+    },
+    "Resources/fp_dwarf.toc": {
+      "bytes": 4141,
+      "sha256": "30260ed3299d05b8ca2f44715820f810739706af5302459c36641f984904d910"
+    },
+    "Resources/fp_elf.data": {
+      "bytes": 4685824,
+      "sha256": "893c44be6f1ef2ad1163368ed859c296249e23aed160a4b54cdc2d8383816bc4"
+    },
+    "Resources/fp_elf.toc": {
+      "bytes": 4851,
+      "sha256": "c2408cfe609069be2db1e02617efa320cf402573d27ad698276e6a36f7818c89"
+    },
+    "Resources/fp_human.data": {
+      "bytes": 2195456,
+      "sha256": "b7507b50780bce5f56cf2e847f724a101a5f1b966fb6f594437486758fb6e315"
+    },
+    "Resources/fp_human.toc": {
+      "bytes": 3828,
+      "sha256": "8e44e5b7550ef9bf39f6eab58ad85e36ec270e9779ceef100d24723979e4e5cd"
+    },
+    "Resources/fp_troll.data": {
+      "bytes": 2686976,
+      "sha256": "63970ab057db9c744cf18e892b4977751abd8485f933de4370299b205aafe0ea"
+    },
+    "Resources/fp_troll.toc": {
+      "bytes": 3917,
+      "sha256": "41c1a24b207cb2883673681c63113235ff30021a19115e1d032370b2a42a053d"
+    },
+    "Resources/game.data": {
+      "bytes": 110888592,
+      "sha256": "9908610822ef06277d51dcf431b382a1e9ccad14c2fe3a25bbf0806adb372dfd"
+    },
+    "Resources/game.toc": {
+      "bytes": 741815,
+      "sha256": "c3b18109270c26cbf1bcf7678bff107a74b6b0bdf6e6fccc29d858b72810452c"
+    },
+    "Resources/lobby/elimination.data": {
+      "bytes": 58228736,
+      "sha256": "a602ce96afb01916e75cc39982a267294a2034bd53a4181236c36a1e67dd25ca"
+    },
+    "Resources/lobby/elimination.toc": {
+      "bytes": 52570,
+      "sha256": "cc22ec47dbbf1b51a6738692579f35817ae0772e0d4f1f79e687f9071759a68a"
+    },
+    "Resources/lobby/extraction_mission.data": {
+      "bytes": 58687488,
+      "sha256": "aa5a578fefa6ba1ac75d51b68c716e0ed3d4c09f24ff5261f07c9d01a6006515"
+    },
+    "Resources/lobby/extraction_mission.toc": {
+      "bytes": 61758,
+      "sha256": "eeaf7b11ce747825267e2196a4eb012d86742634bd9fa8acefafcf15250344fe"
+    },
+    "Resources/lobby/lobby.data": {
+      "bytes": 67534848,
+      "sha256": "ccfe66be6b8ae50cc177d37a92c61072d997db7160265f1343abfb1e849e53b4"
+    },
+    "Resources/lobby/lobby.toc": {
+      "bytes": 239133,
+      "sha256": "09bebcfe28690f5b0e8f08d2ebf1ec1c5740a5d2897632309e7b3501afbf28d2"
+    },
+    "Resources/lobby/lobby_en-us.data": {
+      "bytes": 32768,
+      "sha256": "cafe65ce28eab6e30614256d1e766d38468b5fa629a19756144ac0b660adccbe"
+    },
+    "Resources/lobby/lobby_en-us.toc": {
+      "bytes": 569,
+      "sha256": "9c31dd64dcc5caa67f6213792245520594dbc1db9599f0ac5d99fdd26843dabc"
+    },
+    "Resources/lobby/small_elimination_mission.data": {
+      "bytes": 58425344,
+      "sha256": "54f05736250ad4c87bba5eff5e3a9fc9093814c6de3e1e3b9531775219f31f1c"
+    },
+    "Resources/lobby/small_elimination_mission.toc": {
+      "bytes": 59882,
+      "sha256": "0964b9cece7063f0fa1cd7c3700973aa1802ea787d62edecd4dc562d52946248"
+    },
+    "Resources/logo_pc.bik": {
+      "bytes": 20396172,
+      "sha256": "ee58317e33d05ec39bb4bdeba486088c5b6ed4ab1b5e41ee0b04e8dc7b036e4d"
+    },
+    "Resources/lower_station/chapter1_gameon_mission.data": {
+      "bytes": 23691264,
+      "sha256": "fa7480c9640fb6f67ca0a93bb3326282eeb8f3a97b2e0b543f2add4a53ee3af5"
+    },
+    "Resources/lower_station/chapter1_gameon_mission.toc": {
+      "bytes": 17388,
+      "sha256": "d79c508701d097904d71093c08f7db82e6c7f99d4fa22a22f57f3d8aca7390a6"
+    },
+    "Resources/lower_station/chapter1_mission.data": {
+      "bytes": 28508160,
+      "sha256": "beccc62c081855614a6103a83c174dfd8f6e6f864c8be75f6b7a4e4ffec16537"
+    },
+    "Resources/lower_station/chapter1_mission.toc": {
+      "bytes": 35177,
+      "sha256": "6798c9cf258af3d6829c8c21efcbd674ae031a1704e29d3dc45010aa61f91740"
+    },
+    "Resources/lower_station/chapter2_gameon_mission.data": {
+      "bytes": 23953408,
+      "sha256": "1695413f7f05ddfd391ca61d6e769c1a2f08b22a04d59f89f2898e3ef3fc0b6e"
+    },
+    "Resources/lower_station/chapter2_gameon_mission.toc": {
+      "bytes": 17366,
+      "sha256": "23673b10749d0c9e05a13cf057f2948fbf565b2a7b19791055349f3f03f48766"
+    },
+    "Resources/lower_station/chapter2_mission.data": {
+      "bytes": 25133056,
+      "sha256": "b4a7ab36ca6bf0dbcb9f3d82e126c129304b0149f2421c0a2414c60f7f2e4512"
+    },
+    "Resources/lower_station/chapter2_mission.toc": {
+      "bytes": 21965,
+      "sha256": "edce669f6ab8b6ca5447198b4438f39ea555d9a734e5e5abf593f68234d08a98"
+    },
+    "Resources/lower_station/ctf_mission.data": {
+      "bytes": 27230208,
+      "sha256": "3d0f8385c4bae78faf22edee18a530dbd174bc5ebeb3d60e78453a65ac940bea"
+    },
+    "Resources/lower_station/ctf_mission.toc": {
+      "bytes": 29216,
+      "sha256": "5495abd1be7a1a36e72e85a24e381e146ffe4be8bbdf6163c624f9a254ceff03"
+    },
+    "Resources/lower_station/elimination.data": {
+      "bytes": 26411008,
+      "sha256": "5bedb55a8bce47ad6d78a85307a596b051d25ffb2db74c3a23b2da176e10397c"
+    },
+    "Resources/lower_station/elimination.toc": {
+      "bytes": 22635,
+      "sha256": "c018f5a9dabbe7070102309a8d9b062802ef1985c218c02c2826ac7f13702bd5"
+    },
+    "Resources/lower_station/lower_station.data": {
+      "bytes": 90243072,
+      "sha256": "6f7de450daa4f950085ee26f588f7befff460e64ef66f657e7698c238f04deda"
+    },
+    "Resources/lower_station/lower_station.toc": {
+      "bytes": 273323,
+      "sha256": "76f97a8d459c4e70cbf0fc551149a77bedf5d3d70bcea74655a9cd26597f5e78"
+    },
+    "Resources/lower_station/lower_station_en-us.data": {
+      "bytes": 32768,
+      "sha256": "bd29e4b11fcc77951c42c8b4d8b1dc454e5201d15fa0dab35e4c1c10d12c3881"
+    },
+    "Resources/lower_station/lower_station_en-us.toc": {
+      "bytes": 576,
+      "sha256": "4ebd314784bbf0dc243e1f9f2e8fc511921df77529cdbc82dacf50991d0f3e7d"
+    },
+    "Resources/maelstrom/elimination.data": {
+      "bytes": 22773760,
+      "sha256": "e928e408e9a1684f7151ed8fb96d6c5d7122e03d0296a78d7e21f77ec539ccf4"
+    },
+    "Resources/maelstrom/elimination.toc": {
+      "bytes": 20127,
+      "sha256": "457515d780145b831754a0be25cbe2d7f6ccd6d5fb94d833caa3c94e5caf5fdd"
+    },
+    "Resources/maelstrom/extraction_mission.data": {
+      "bytes": 24215552,
+      "sha256": "6bdbf3d93bf2bae4dd6e0ecddd3fba31add9b070f36b30539bf474757aad8b01"
+    },
+    "Resources/maelstrom/extraction_mission.toc": {
+      "bytes": 30786,
+      "sha256": "cdb68d0aeef526c9bc3a10bb7edd1e480a4ed4b95fcf56cc35ef00047a89d563"
+    },
+    "Resources/maelstrom/maelstrom.data": {
+      "bytes": 114229248,
+      "sha256": "6a9834e31654b4b126f7d37b495ec32c51b72302b112764230b3f815db1d3ff8"
+    },
+    "Resources/maelstrom/maelstrom.toc": {
+      "bytes": 301430,
+      "sha256": "df47a8d5686d559d2435e62ed4595fae4b0322f1a7cd29fd80c79db2c1becafd"
+    },
+    "Resources/maelstrom/maelstrom_en-us.data": {
+      "bytes": 32768,
+      "sha256": "1af12d84854fd634fbcd036a4e3f3f884c97a5dba4d0be791333ee5f5efef1e4"
+    },
+    "Resources/maelstrom/maelstrom_en-us.toc": {
+      "bytes": 573,
+      "sha256": "5e8f1ce64bcd79678f6979938db882833519f45ba5007294c7ac5f9de38f2c69"
+    },
+    "Resources/nerve_center/chapter5_gameon_mission.data": {
+      "bytes": 63340544,
+      "sha256": "408da19356e09a12e01505abd36b7c3c84351cc144f096cb5c40eda6cb439a5a"
+    },
+    "Resources/nerve_center/chapter5_gameon_mission.toc": {
+      "bytes": 62653,
+      "sha256": "eb88062e400a0c451eb7e262f769eca8411bba5072e36b35f594d69291b513a4"
+    },
+    "Resources/nerve_center/chapter5_mission.data": {
+      "bytes": 60948480,
+      "sha256": "3c045190c0b59515f76ed3fa22ba93e1a7f4ae3c2ed2cd0512810bed3aea0298"
+    },
+    "Resources/nerve_center/chapter5_mission.toc": {
+      "bytes": 60325,
+      "sha256": "a2cd762c0e598978009ed5d4368a91142f7eb3f649d65f54a32c3dfae230ba23"
+    },
+    "Resources/nerve_center/chapter6_gameon_mission.data": {
+      "bytes": 63897600,
+      "sha256": "18dec153c6598dd21180197b85f62d71be1842253bcabe94542bce07a59423f8"
+    },
+    "Resources/nerve_center/chapter6_gameon_mission.toc": {
+      "bytes": 62632,
+      "sha256": "505da2af5066bc76e2fddeb6c16c09de8ec761dbfb8fb3385553d59c0d8c2be9"
+    },
+    "Resources/nerve_center/chapter6_mission.data": {
+      "bytes": 63471616,
+      "sha256": "5a8a4132605e72a8baf59b4b576f9faf58b99c10f361d71abbdd376d848d1de6"
+    },
+    "Resources/nerve_center/chapter6_mission.toc": {
+      "bytes": 68777,
+      "sha256": "54957f5dbc2cd15d39815a84f9d7575c6bfcbff0e3884be5e1c817965b349953"
+    },
+    "Resources/nerve_center/elimination.data": {
+      "bytes": 63340544,
+      "sha256": "0cb809e3df0c49967ff79ec71053d95eda08ee70f012913e7e900f4c8edbdfd9"
+    },
+    "Resources/nerve_center/elimination.toc": {
+      "bytes": 56791,
+      "sha256": "44ed791af4bc787b00601dcb60448e37690a2fe9f71242624bae45e8a300b2c2"
+    },
+    "Resources/nerve_center/extraction_mission.data": {
+      "bytes": 64323584,
+      "sha256": "66e3754987ebbbdb629672393b6fb8f069f837b8a684469625aa91eee51262b9"
+    },
+    "Resources/nerve_center/extraction_mission.toc": {
+      "bytes": 66922,
+      "sha256": "e20c146b253f027dde090cfcd1087bfa9bc6fe49678663154d8a99d32ce933ba"
+    },
+    "Resources/nerve_center/nerve_center.data": {
+      "bytes": 54591488,
+      "sha256": "000852eebbf51edfd60ed2ece37454c8124682d1bf0053f291676bd5a788d61f"
+    },
+    "Resources/nerve_center/nerve_center.toc": {
+      "bytes": 225206,
+      "sha256": "19f571a7f082e2ee48171d79a198845ce0f129dad9bf3291ec9cca758b55c829"
+    },
+    "Resources/nerve_center/nerve_center_en-us.data": {
+      "bytes": 32768,
+      "sha256": "a9105418b8b04e0b5e866369999223bce03372a0fd24e567b80449351744ed4e"
+    },
+    "Resources/nerve_center/nerve_center_en-us.toc": {
+      "bytes": 576,
+      "sha256": "04f0671b5202dd4358560525af639f32611e92a571fd5b40d5c74bfb03e16c33"
+    },
+    "Resources/nerve_center/small_elimination_mission.data": {
+      "bytes": 63897600,
+      "sha256": "b99647134c314b890172835299c7da36dc20a8dd3d36ddd85415b7ea4beae003"
+    },
+    "Resources/nerve_center/small_elimination_mission.toc": {
+      "bytes": 63789,
+      "sha256": "4a0cb16cab2da9cf247e2a5a699245c0c45101eddb46e9c83009ece4f8f50f74"
+    },
+    "Resources/notices_us.bik": {
+      "bytes": 2772120,
+      "sha256": "31231fd8922b78beb509cbe0abc8a66db3658e48d75aa232a0a8dafa0125b809"
+    },
+    "Resources/opening_en_us.bik": {
+      "bytes": 136891816,
+      "sha256": "7da9b7ee61497c71388274f438b4a3bb6fe11881dcca2bf7e206587c4c68402f"
+    },
+    "Resources/pinnacle/elimination_mission.data": {
+      "bytes": 2850816,
+      "sha256": "b67fb5f8cf7c6dd614c7849cece7aaf9172fafeff9aeab2d8b7411f5adc16bd4"
+    },
+    "Resources/pinnacle/elimination_mission.toc": {
+      "bytes": 7240,
+      "sha256": "7219d10d686a8214490a10fd2ac6a60019fc1f515f9550d580926e14bd088aa1"
+    },
+    "Resources/pinnacle/extraction_mission.data": {
+      "bytes": 4325376,
+      "sha256": "ab3c864e1dd93e4af9d83447c4a579cb26eeb5662fe7ef95c56fa0102b629310"
+    },
+    "Resources/pinnacle/extraction_mission.toc": {
+      "bytes": 17409,
+      "sha256": "32eca69720235016834137300976bdea0b67b822c9804b709868c23ee86597ea"
+    },
+    "Resources/pinnacle/pinnacle.data": {
+      "bytes": 118489088,
+      "sha256": "16c7979bde5d0c3523347b622e4f81aabc5431f09f09a345c0d2f70199cc2a7d"
+    },
+    "Resources/pinnacle/pinnacle.toc": {
+      "bytes": 222349,
+      "sha256": "3dbf2f86bbd6288c5ab54d3826fbd5d2e08cf918f24461119df246d3451ff60d"
+    },
+    "Resources/pinnacle/pinnacle_en-us.data": {
+      "bytes": 32768,
+      "sha256": "8c0d5378b5ff1387b9735af85f2eba898f7ab5aa6de10ccd7fc84068e7cb1cf4"
+    },
+    "Resources/pinnacle/pinnacle_en-us.toc": {
+      "bytes": 572,
+      "sha256": "88d54b9cc7d4f82bf730c3eb361c75cf0a25ef7d5ab2928a909d25f52d43c40d"
+    },
+    "Resources/poco/chapter3_gameon_mission.data": {
+      "bytes": 39550976,
+      "sha256": "effe7e7b89be22786eb7224f79871e4bca82dc084b6d8976ef72eab9fff0c938"
+    },
+    "Resources/poco/chapter3_gameon_mission.toc": {
+      "bytes": 47718,
+      "sha256": "b3ca21bce4de1635e615cdeb80c521e1921175d38f3bfe08e5d7207c921b2166"
+    },
+    "Resources/poco/chapter3_mission.data": {
+      "bytes": 40173568,
+      "sha256": "519975c3053813bab32ccd7463a6745f0da6261d1cd298c964604527ddc8bc94"
+    },
+    "Resources/poco/chapter3_mission.toc": {
+      "bytes": 49335,
+      "sha256": "a65913e49235c4abb576a3fcc732aa49973a0661104f04979e537dcf0f726346"
+    },
+    "Resources/poco/chapter4_gameon_mission.data": {
+      "bytes": 39616512,
+      "sha256": "942293a18fbb6d5a4b0d931aed14f79f1dfcbf0201b40edd5bc3c36b4bf83525"
+    },
+    "Resources/poco/chapter4_gameon_mission.toc": {
+      "bytes": 47750,
+      "sha256": "7359430f59470f3b8046170ce9b63818092c36e7e766a1e2c3db00515f12d7a9"
+    },
+    "Resources/poco/chapter4_mission.data": {
+      "bytes": 37486592,
+      "sha256": "2782e384fbba09e709d637d1d9e135b7718a9de280b9bc622f1fa57f3fd79527"
+    },
+    "Resources/poco/chapter4_mission.toc": {
+      "bytes": 44351,
+      "sha256": "af23e525afa593b2e6c04c9817803256fadfc7bded1e88a3036e32cfcd368a5d"
+    },
+    "Resources/poco/ctf_mission.data": {
+      "bytes": 39878656,
+      "sha256": "d7a5bc1a5833e26606444973143878c0d558f3ef3768ce0289764e72b5609e68"
+    },
+    "Resources/poco/ctf_mission.toc": {
+      "bytes": 47507,
+      "sha256": "27675d7f3d100f0926b5dc3eb41e461f6548c3bb98fa66c8629e1ec3bb109440"
+    },
+    "Resources/poco/elimination.data": {
+      "bytes": 38764544,
+      "sha256": "29c1488437093939d7fb93a550f5210b6e6c2ba1184189f46b8b3ffcd6aefd6f"
+    },
+    "Resources/poco/elimination.toc": {
+      "bytes": 40779,
+      "sha256": "357c994208d6a6e60a2958728228b200a260b0841bc4f2246805a2581edc2643"
+    },
+    "Resources/poco/poco.data": {
+      "bytes": 87752704,
+      "sha256": "4b0a72bab6f5adeb3290bbdbf06dbb06f929510560eefc445c63026f3142ea40"
+    },
+    "Resources/poco/poco.toc": {
+      "bytes": 351175,
+      "sha256": "b788e7977105eee706fb9dbd04921feb0617e726578b86b60277ede2595daed1"
+    },
+    "Resources/poco/poco_en-us.data": {
+      "bytes": 32768,
+      "sha256": "20bfa767b872d5785b7cae46a84162d79ac94dafffa4d8b670154de56bd2f9fe"
+    },
+    "Resources/poco/poco_en-us.toc": {
+      "bytes": 568,
+      "sha256": "09b9361302f026baaa32c204a73d7adffc710459315f661009df05ec2755251f"
+    },
+    "Resources/poco/small_elimination_mission.data": {
+      "bytes": 38928384,
+      "sha256": "6faee0b45d7674e55c75426d80b38dda596eadf2e01379e52755e2b42cc0d095"
+    },
+    "Resources/poco/small_elimination_mission.toc": {
+      "bytes": 45434,
+      "sha256": "9969ace3d39d06b3e8b60dd4a0a70a60d92a248c21dd106d765174582ab0d697"
+    },
+    "Resources/temple/ctf_mission.data": {
+      "bytes": 3473408,
+      "sha256": "32f0e2321363bc51b5c45687b97362b8f827ab1679cbb59d36d0a7d3d1df398d"
+    },
+    "Resources/temple/ctf_mission.toc": {
+      "bytes": 13281,
+      "sha256": "9de73027eafbcc288dac3e681b37cd2a3a1a040c0a9b67ab092bf8cf77f12e81"
+    },
+    "Resources/temple/elimination.data": {
+      "bytes": 2490368,
+      "sha256": "85f80c704530c13eaa7743e048f991052ab86221be687617c27da173302a1f34"
+    },
+    "Resources/temple/elimination.toc": {
+      "bytes": 7138,
+      "sha256": "a032b3f9e67edcc624634207cfebd64ad83e6a6295bad35be5db435742652ff3"
+    },
+    "Resources/temple/temple.data": {
+      "bytes": 131629056,
+      "sha256": "9be6d5614ce216efaeca206d9b3e461c60dd016589fcf32ae4312f07de230f7e"
+    },
+    "Resources/temple/temple.toc": {
+      "bytes": 216303,
+      "sha256": "27840f952c3028ec925c275f5e3f83f18ee2ef687d393d1a83af9df73cba20dd"
+    },
+    "Resources/temple/temple_en-us.data": {
+      "bytes": 32768,
+      "sha256": "030136186e5974cd2d86679a966e5364c27a82a99485dd791e190c39b19de492"
+    },
+    "Resources/temple/temple_en-us.toc": {
+      "bytes": 570,
+      "sha256": "468f088cdcbcb6303a4df6f2ca95b4b3d07d6279cbfd606f3d0671b17972f788"
+    },
+    "Resources/zigdig/ctf_mission.data": {
+      "bytes": 11534336,
+      "sha256": "b5665a05aae25e4f3bb42c15182a5f69d6556ccd23238169b54c6a3cf678d11e"
+    },
+    "Resources/zigdig/ctf_mission.toc": {
+      "bytes": 17451,
+      "sha256": "955ff019c4188f2959f1c5ce8e520143157be0a3c0b6b66228210360623f528c"
+    },
+    "Resources/zigdig/elimination.data": {
+      "bytes": 10420224,
+      "sha256": "dbb380e78d6d15cb90de5426175d1d4e1b4d252584f50df0c7aab2bf0fe73581"
+    },
+    "Resources/zigdig/elimination.toc": {
+      "bytes": 10710,
+      "sha256": "3bafb715213872961d8a35951af8caa1a52cc4ba8f10c3df6913fd16dfe93324"
+    },
+    "Resources/zigdig/zigdig.data": {
+      "bytes": 117342208,
+      "sha256": "d0b28445fbb8c1561b7fd3fac1fc38e3ecb10d495a43bcaed59ee0b5478e2aa3"
+    },
+    "Resources/zigdig/zigdig.toc": {
+      "bytes": 202897,
+      "sha256": "03060d2bb3ddb562525530e4c5fa2d0fbd61d5ea981493437d910342abcfce1d"
+    },
+    "Resources/zigdig/zigdig_en-us.data": {
+      "bytes": 32768,
+      "sha256": "63764b9a7effd64b9d68833a47052eeef94bfaa8f21b4ee774ad9da656eec5be"
+    },
+    "Resources/zigdig/zigdig_en-us.toc": {
+      "bytes": 613,
+      "sha256": "c7b4e8d43571c69f5719ffc3461d9ef750d80d14c6582d2ed27f197d2815980b"
+    },
+    "Shadowrun.exe": {
+      "bytes": 17565064,
+      "sha256": "c03c4e4e5b04ed972b013b5a124c8e37b339b5c58a1ae82ff1f2c0df95e6d567"
+    },
+    "Shadowrun.exe.cfg": {
+      "bytes": 465,
+      "sha256": "ca34778b80c5c69689149623003b577a9fbc890adf4c5cfd11c0a3cfe3d979ef"
+    },
+    "srcompat.dll": {
+      "bytes": 154504,
+      "sha256": "e3db353785ad9e03f00c0b79d1c6605c71a3a6cf20f2a03d89b99fb7988d8b4c"
+    },
+    "srs_shadowrun.dll": {
+      "bytes": 14336,
+      "sha256": "77b54b6851af801effce8dcc42c4b3b0a79f7d67975898371241023a64ad89be"
+    },
+    "xlive.dll": {
+      "bytes": 558080,
+      "sha256": "d269c55b567ff7a9aa53074d210f1410f86648e521d9dbefb2d769d792a48f14"
+    }
+  }
+}

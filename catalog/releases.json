@@ -1,0 +1,360 @@
+[
+  {
+    "version": "1.5",
+    "base": null,
+    "installedFileCount": 300,
+    "changes": [
+      "Official game 1.5 and launcher 1.0. The release reused the restored 1.7.2 test-channel game payload. The experimental lobby frame limiter was excluded. See docs/game.md for launch features.",
+      "Restored online match discovery, player hosting, direct-first networking with relay fallback, and a Linux-hosted directory and dedicated-server path.",
+      "Reworked multiplayer navigation, private host configuration and Match Info. Integrated HD menu and HUD resources, a mouse/keyboard ability bar, remappable bindings and in-game text chat.",
+      "Added view and graphics options and frame-rate-sensitive gameplay fixes, including weapon cadence, jumping and Gust.",
+      "Shipped a Windows launcher and installer with Discord sign-in, game update and repair, and a configurable FPS limit."
+    ],
+    "playerFileChanges": null
+  },
+  {
+    "version": "1.5.0.01",
+    "base": "1.5",
+    "installedFileCount": 300,
+    "changes": [
+      "Improved joining matches in progress at high framerates.",
+      "Improved private-match lobby connection times.",
+      "Corrected private-host relay registration.",
+      "Match Info now shows everyone's ping and connection type to the match host.",
+      "Ping values refresh once per second for easier reading.",
+      "Moved the Match Info Back button inward to prevent clipping."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 465408,
+          "sha256": "f48a69f3970ca49a1d535dac1b0315c53057b3eba8200781f47397473fabc40d"
+        },
+        "after": {
+          "bytes": 496640,
+          "sha256": "5bb4241571f065d908b02a86475322d0a62430369beb149c7dd26c2f3ea0bc95"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.02",
+    "base": "1.5.0.01",
+    "installedFileCount": 300,
+    "changes": [
+      "Fixed the training reminder's ignore choice not staying saved after restarting on affected profiles.",
+      "Increased profile save capacity to prevent the reproduced overflow.",
+      "Retains all gameplay, joining, and match-info improvements from 1.5.0.01.",
+      "Affected profiles may need to select Ignore once after installing the update."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 496640,
+          "sha256": "5bb4241571f065d908b02a86475322d0a62430369beb149c7dd26c2f3ea0bc95"
+        },
+        "after": {
+          "bytes": 498176,
+          "sha256": "cd912aaa70e379c0c3c3e02e0abd36d99d33f1767268dc1a2a5064c849c3f004"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.03",
+    "base": "1.5.0.02",
+    "installedFileCount": 300,
+    "changes": [
+      "Improved network update pacing in small player-hosted private matches, including matches using relay connections.",
+      "Corrected host bandwidth reporting so guests receive the appropriate network allowance while the improved small-match fallback is active.",
+      "The improvement applies automatically when an updated player hosts.",
+      "The host policy applies with one to four connected guests. Larger lobbies retained adaptive behavior in this release."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 498176,
+          "sha256": "cd912aaa70e379c0c3c3e02e0abd36d99d33f1767268dc1a2a5064c849c3f004"
+        },
+        "after": {
+          "bytes": 503808,
+          "sha256": "6b488c3f5c3b7973cb32243b64d116ae8777524261487ae0372c115492b6242c"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.04",
+    "base": "1.5.0.03",
+    "installedFileCount": 300,
+    "changes": [
+      "In player-hosted matches, Tree of Life seeds now wait until they settle on the ground before sprouting. Gust can still knock a seed around while it is airborne.",
+      "Private hosts can now adapt their bandwidth budget in larger matches, including 4v4 and 8v8. The host can raise its budget as players join and reduce its sending rate when the connection gets congested."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 503808,
+          "sha256": "6b488c3f5c3b7973cb32243b64d116ae8777524261487ae0372c115492b6242c"
+        },
+        "after": {
+          "bytes": 508416,
+          "sha256": "146fbd0b6893b3698c4e02327f8a872d500ba855bc7487aae100c7721f550820"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.05",
+    "base": "1.5.0.04",
+    "installedFileCount": 300,
+    "changes": [
+      "Fixed a crash when a training bot match ended after the final round.",
+      "Mouse and keyboard ability hotkeys now work in guided training and training bot matches, including Teleport and Glider.",
+      "Tutorial prompts for Teleport and Glider show the player's assigned key.",
+      "Summon now defaults to 6 on the number row. Custom bindings are respected.",
+      "On fresh mouse and keyboard profiles, G throws a grenade and Y drops your weapon. Throwing a grenade with G no longer also drops the weapon.",
+      "Addressed death ambience that could keep playing after resurrection or into the next round."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 508416,
+          "sha256": "146fbd0b6893b3698c4e02327f8a872d500ba855bc7487aae100c7721f550820"
+        },
+        "after": {
+          "bytes": 514560,
+          "sha256": "385894786981d614c468875a43a43b06fcb7c1193b93d081fb65c418b1701293"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.06",
+    "base": "1.5.0.05",
+    "installedFileCount": 300,
+    "changes": [
+      "The FOV slider now widens first-person arms and weapons as you turn it up. Teleport keeps its original effect, and the katana keeps its third-person view.",
+      "Added a Bloom toggle in Video > Advanced, between Anti-Aliasing and Vertical Sync.",
+      "Fixed VSync forcing 30 FPS. It now follows the display refresh rate when the system can keep up.",
+      "Tree of Life seeds sprout sooner when rolling slowly on a slope. Fast-moving and airborne seeds still need to settle."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "dxvk.conf",
+        "before": {
+          "bytes": 234,
+          "sha256": "9e9b456af930b502a2584d20888504b74819e9d6f3ec94386e33f79a545c4767"
+        },
+        "after": {
+          "bytes": 235,
+          "sha256": "e94f7eed446b3069edc033111a7cdc671263299f90f8c80ad98826128cfe4ae4"
+        }
+      },
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 514560,
+          "sha256": "385894786981d614c468875a43a43b06fcb7c1193b93d081fb65c418b1701293"
+        },
+        "after": {
+          "bytes": 526848,
+          "sha256": "6381c3645a8b65edf8be08b9cfc8dfd24f5ec737c03753dcd0ebb3b543c985ec"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.07",
+    "base": "1.5.0.06",
+    "installedFileCount": 300,
+    "changes": [
+      "Cleaned up compression artifacts on the Health and Essence bars across all HUD layouts.",
+      "Increased Dwarf Essence regeneration to 0.30 pip per second, or 0.20 with Smoke equipped and inactive.",
+      "Shortened regulation rounds from four minutes to two in Attrition, Extraction, and Raid.",
+      "Added private-match Host Options for damage protection, player damage, Mega Damage, Infinite Ammo, Unlimited Essence, Unlimited Money, ground speed, air speed, and accuracy."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "Resources/360wide.data",
+        "before": {
+          "bytes": 6859120,
+          "sha256": "92d2bd3c3ae6568b9af4091937eb94032c46b9996b16b742c56875a0f6d53962"
+        },
+        "after": {
+          "bytes": 6859120,
+          "sha256": "a476cc2b3244268281912922d2eff16a91427874d5cf1b7ee6490147db3af846"
+        }
+      },
+      {
+        "path": "Resources/600mouse.data",
+        "before": {
+          "bytes": 7350048,
+          "sha256": "e8852beb0e20d4a817e9bcdbfc58ae8a5eaca19c51b6034c8ec3913546b53079"
+        },
+        "after": {
+          "bytes": 7350048,
+          "sha256": "0205262a3b448f81b51d2314d231e66f6643bd7a929cbb924b049c591b98812d"
+        }
+      },
+      {
+        "path": "Resources/600wide.data",
+        "before": {
+          "bytes": 6826128,
+          "sha256": "a5b11ba6c18dacc98d3f4e9298c6b010ef5327562b7450f2059100378ed374df"
+        },
+        "after": {
+          "bytes": 6826128,
+          "sha256": "9ea1eeb32db28baf35e70d1d958da576f2ada7a42fd13e679d67c26d3a2fb900"
+        }
+      },
+      {
+        "path": "Resources/720wide.data",
+        "before": {
+          "bytes": 6858752,
+          "sha256": "cd4b6b83147b968c71184f74f53fa8e219455ad53d81c8138a24c6ba92443a1a"
+        },
+        "after": {
+          "bytes": 6858752,
+          "sha256": "3450ad0787441355120dde069ed9f7b9b76700972298e7252db15058c3e2f89f"
+        }
+      },
+      {
+        "path": "Resources/720widemouse.data",
+        "before": {
+          "bytes": 7382976,
+          "sha256": "e4fd6f52049b43d0f8a2ba070c158dd7dee27d556c4f505a374178597ef95bf7"
+        },
+        "after": {
+          "bytes": 7382976,
+          "sha256": "7f2875703049ae6873ebbda6b215cd3b8254883177f37dd725987f0412981f18"
+        }
+      },
+      {
+        "path": "Resources/game.data",
+        "before": {
+          "bytes": 110888592,
+          "sha256": "6c909623ea18fdd4ac9b02857f220921253533ee430fee118a98216829040dc7"
+        },
+        "after": {
+          "bytes": 110888592,
+          "sha256": "9908610822ef06277d51dcf431b382a1e9ccad14c2fe3a25bbf0806adb372dfd"
+        }
+      },
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 526848,
+          "sha256": "6381c3645a8b65edf8be08b9cfc8dfd24f5ec737c03753dcd0ebb3b543c985ec"
+        },
+        "after": {
+          "bytes": 567808,
+          "sha256": "626b6959dac007a32ea0eafad5e24c8f028e1043ce32c643ca20108e61e5776a"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.08",
+    "base": "1.5.0.07",
+    "installedFileCount": 300,
+    "changes": [
+      "Private hosts can see all 21 match settings together. Click a number to select it and type its replacement. Restore to Default resets the draft. Apply saves changes in an existing lobby.",
+      "Customize race HP and each gun’s base damage in HP. Player damage, ground speed, air speed and accuracy use percentages. Guests can open Match Info → Match Rules to see what the host changed.",
+      "Attrition, Extraction and Raid use the original four-minute regulation rounds. Private hosts can enter 1–60 minutes. Raid keeps its one-minute sudden death.",
+      "In-match chat uses RNA and Lineage colours. Chat delivery recovers better after an interruption.",
+      "Fixed a case where death audio continued after respawning. Weapon events that exceed one update’s capacity carry over to the next update.",
+      "Match reports collect Tree casts and round-end shot counts for investigation. Startup cleans up recognized old player trace files."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 567808,
+          "sha256": "626b6959dac007a32ea0eafad5e24c8f028e1043ce32c643ca20108e61e5776a"
+        },
+        "after": {
+          "bytes": 551936,
+          "sha256": "1978b25bf77e677c6a57b68f205aba846c2d2571f6981734b33e74b78c300de2"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.09",
+    "base": "1.5.0.08",
+    "installedFileCount": 300,
+    "changes": [
+      "Private-match settings apply to guests in the connected room. The client includes the Unlimited Essence payment fix, death-audio recovery and direct sender address correction.",
+      "The public and ranked servers include the network receive fix and server observations for Tree, Strangle and Summon. The ranked reader and DLL pin match the new server template. Guest scoreboard reporting covers the game's usual ranked join.",
+      "Ranked rotation groups full and small variants for recent-map preference and Best of 3 selection. A BO3 starts with the first assigned map, and each map requires a fresh ready check. Result validation checks the map, mode and assignment. The installer verifies the exact ranked executable and its BO3 launch instructions before stopping services.",
+      "The ranked worker reads large result reports in a bounded stream and records a specific reason when a result needs inspection. The result reader can bridge short polling gaps when independent samples prove the same match, players and round state on both sides. A roster, map, mode or receipt mismatch can still require inspection."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 551936,
+          "sha256": "1978b25bf77e677c6a57b68f205aba846c2d2571f6981734b33e74b78c300de2"
+        },
+        "after": {
+          "bytes": 552960,
+          "sha256": "e15da3e8f5303e07f1a1c0ef7c99e6b3289f679bcd8375e0a07f840c2698faa9"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.0.10",
+    "base": "1.5.0.09",
+    "installedFileCount": 300,
+    "changes": [
+      "Fixed a bug where you could join your first ranked lobby, then have to restart the game to join the next one from the server browser.",
+      "Fixed two reasons a ranked Best of 3 could stall between maps. Ranked can now verify the previous map’s result after a brief gap in the scoreboard data, and players who ready up while that check finishes keep their Ready status.",
+      "Fixed a case where a completed Raid match went to Needs Inspection and awarded no Elo after a team scored in sudden death.",
+      "Ranked now keeps the reason the bot sent a match to inspection, even if an admin cancels it later.",
+      "Fixed the mouse and keyboard assignment lesson in Chapter 2 of Training. Tap Equip Ability (default Alt) to open the Assignment menu, point at Tree of Life or Resurrect, and press 1, 2 or 3 to assign it. The lesson now recognizes the assignment and cast."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 552960,
+          "sha256": "e15da3e8f5303e07f1a1c0ef7c99e6b3289f679bcd8375e0a07f840c2698faa9"
+        },
+        "after": {
+          "bytes": 555520,
+          "sha256": "0a7677036716297458725cbd7c6580fbf079596cfc2cc2e0f00a05e6571e065b"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.5.1.0",
+    "base": "1.5.0.10",
+    "installedFileCount": 300,
+    "changes": [
+      "Fixed a private-match timer issue that could give players different countdowns. The guest keeps the host’s custom round length through the transition into play. The round clock now stops displaying negative seconds while the guest waits for the next phase.",
+      "Fixed the Assignment menu for mouse and keyboard across all six guided Training chapters. Press Equip Ability (default Alt), point at an ability, and press 1, 2, or 3 to assign it. The lesson recognizes casts made with the assigned ability.",
+      "Added a recovery for the death audio that could linger after a revive, including when the game gives the player a replacement body."
+    ],
+    "playerFileChanges": [
+      {
+        "path": "xlive.dll",
+        "before": {
+          "bytes": 555520,
+          "sha256": "0a7677036716297458725cbd7c6580fbf079596cfc2cc2e0f00a05e6571e065b"
+        },
+        "after": {
+          "bytes": 558080,
+          "sha256": "d269c55b567ff7a9aa53074d210f1410f86648e521d9dbefb2d769d792a48f14"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,2597 @@
+[
+  {
+    "path": "launcher/Native/build_info.h",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "23717a7c9ea8a32ae0702302e647fb1750432e9945c9426b1720e2bdb904a43c"
+  },
+  {
+    "path": "launcher/Native/install_policy.h",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "f2ce042fb95fe6183cce3b2af59bce17ba2c24a620d83c8dd9fc02e87fe81be9"
+  },
+  {
+    "path": "launcher/Native/package_manifest.h",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "971b9acaa5a77f7268e42779f174588ec890ae276089292a7ed68f93293284e1"
+  },
+  {
+    "path": "launcher/Native/permissions.h",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "8c5e52d671652b649d2d9028dc469eb10395a6c3d3465dfa5e4574998a0e0f6f"
+  },
+  {
+    "path": "launcher/Native/setup.c",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "f191a77f34f1fb28739bcea9766c03c361a0efd3a060cdf072685322f1cf7dd4"
+  },
+  {
+    "path": "launcher/Native/setup.manifest",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "8cb4ee600caeffdc5b00b1f7315aae7f886f54b8c721b2c5cb9290523c9eb464"
+  },
+  {
+    "path": "launcher/Native/setup.rc",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "b1580487d98bce2dffd68db15ff2e78e6eb3e4e82a18d12102024dc899c9ab1a"
+  },
+  {
+    "path": "launcher/Native/test_manifest.c",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "9a17cfeac9c4350823f45648847c16b139353fee8147f7832fc1d909982b9585"
+  },
+  {
+    "path": "launcher/Native/test_policy.c",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "1d5ab19bb414590c93d63fe94911790e804501e0ec50841c7692ce53cfe0b8ff"
+  },
+  {
+    "path": "launcher/Source/RemovalTests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "9b4d403b118580d67f33da2f9047b9779c7f427c96f0bcd6649a2f3bd179cc84"
+  },
+  {
+    "path": "launcher/Source/RemovalTests/RemovalTests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "dec50796076f6ad50ce5af8222d9179a156cf5f2385c8750ed86847966e07526"
+  },
+  {
+    "path": "launcher/Source/ResourceTests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "73ab6fd46bc0c85a011cc318951b51c37d5d1694a415e127e38a62e20d6827a1"
+  },
+  {
+    "path": "launcher/Source/ResourceTests/ResourceTests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "a1b3e3f0e3c871a8a91bb1cdd2dd51e110989470b48156e31f8c3cb0855a104a"
+  },
+  {
+    "path": "launcher/Source/RuntimeProbe.c",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "665fda5586e9ee4f01dc99a085e0419a23bd33a55a0c49903f2f02d561b15f53"
+  },
+  {
+    "path": "launcher/Source/Setup/InstallPaths.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "97a2f1544a78d3087710022fa36c7977c1adee5cd1a641e75d0ba7bdecc927da"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/CommunityClient.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "0a321f8cabb794f029caa738d143b3c0084f06b149ce9bcb62eb8720e60c1b8b"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/DiscordAuthClient.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "bb27c81394c581f5895134602f451360e82d55f9706854025acf0c3c465a69e9"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/DiscordPresence.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "260303387a82f6828b25814d95412ff16b4eaeaf5f6e6d51cf76431e7742b301"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/DxvkSetting.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "e7ec735d9fd30c33f32f9f561cd2d68b8fb3c1710f986d2ddfc84b897ff48ade"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/FpsHudSetting.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "9a52429205d6a03cd7282af98e16acba58c32202659a4af400de9001ebda90a8"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/FrameRateSetting.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "99f768f76abbb16164753f1512912427c761aef814a00732759a7f7da9799262"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/GameManifest.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "ddf1124f937177e2ad4456c9f078069b9a07e79a20d54c76cb875e2627c844db"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/LauncherPayload.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "38ce93a9d3455777baa26a868e7bb73e99d0438c679fc0b8ec5010f66ca5da1c"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/LauncherRelease.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "24f502d3c13a88da790517943a024205be716cb83f2446b984e8169f187f0ae5"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/LauncherReplacement.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "86a91767cd23f9f4037e3651b95141e5ba072da042ed47d10b071c61a4c49016"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/NativePresenceReader.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "3ba741cbcfe068d14f2a91f789552cb4278453ba85f95dce602cb026d8c84aed"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/PrerequisiteSetup.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "15ebea429916705acf6ac7422e6665e42b1246b8aa7232a62ad37f962fb0ec92"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/ReleaseCleanup.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "71a27f6ee980154b9985a6becbc84f32ff14c22016f5ec4bb546453ccd8c0fc5"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/RemovalPlan.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "c66044f97cb4df465721ca399df6cd1a0de43102a4c4a0c55518553c4382a47d"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/ScopedProgress.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "c01f40a9e719893fceb5323686b61bd0da9c887ef609e01c91310d66de836c87"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/ShadowrunLauncher.Core.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "2fdbb0ccdef922bfda5b379cbc768b7c0c1cfce3b8a8f7dcdacecb06b4e736d7"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/TemporaryRuntimeProbe.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "e54d771334c5fa2af4520e57d3be45930f6789cb105439474a301d45cc9dea62"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core/UpdateService.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "b64b5d9c65a0c74ddac6d8e85ff6b6573785203f0bfe145834cec12636c3e52e"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher.sln",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "f6fccf6003937559ccebb416de12301f9d8e7ffa976d88fd81a1dce5752750df"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/App.xaml",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "1c52310ee81f1d8a044e0aa4732310881c230a962936309adc4b11e2fc472775"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/App.xaml.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "3221f41c4d2dfb1c40e88a9c6cc53dfaa700cb07c3fce9fdd05dff3a3a4b15df"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/AssemblyInfo.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "0ac596df13aac629a714fd9ecd7b49d53a2db8f788524db8783925bcdadf8817"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/BootstrapInstall.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "d34f99f5f00629f5cd02ec8ecb838de802c6b94b2144f9c6e7ce2d32d95bef05"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/CommunityPanel.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "44f87f63828063819721caf957975ef35efac0c7dbbe434bba2aa9aa09bcd982"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/CompactTheme.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "03bee58cccc96e4cb688998bc85eca8d8f315a62b7eed260d9d8d1ddaa0ade12"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/GameLaunch.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "45c9778b0a351e0ff404941b54492c028e9ded0ab4f50bf7e6fd40a0b1868dcd"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/GamePresenceProbe.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "184d22f6ad2a9e41b7fada1a083f0b226e8c7445df44c794cbea228fc6defd88"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/ImageProperties.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "af15cbe64f7b9df6759d8b658e4cdecf543e932ea3637af586f55ae1d1d3f846"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/LauncherSelfUpdate.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "b4b4654527675a0e0180bb9eb3b037d2c74eb4e6767d0c2c4301f0ab9d788a64"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/LauncherSettingsPanel.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "33ed62748fd8e77daa001e9e672e4bbf41e75e5b79e24ede66d33ab06353a243"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/MainWindow.xaml",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "66407fc4af1c5196fbed3d24be704fb207e0a7ff8c7d4228ae1514b4a2783d39"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/MainWindow.xaml.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "091d1f6207308d54ae5ece80da891242fa60dd73aa663606d8cc79e05d0f6752"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/Prerequisites.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "1558768240118227313398b307609576a732cd597626551658c7bf3fa408c27e"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/Properties/PublishProfiles/FolderProfile.pubxml",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "b5195fb6c86c938d54721956c58be18e964fae5b8e1c73d8ceb8d284a5acf3e4"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/RichPresenceHost.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "97e6b85b21ca025b2ac916bd7ed4007f2dbd9688e2123ec4fa79f3c3eb6501b5"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/RuntimeSupport.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "bebe2b990f0e8f02abc3965b8b93f9ebc9fe4e950962291ab9b71da9564d9ebd"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/SavedDiscordSession.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "9925849694dcdbbcc1846d87a6fa6dfd21c41edcb8f6373106bff117eeaf21cd"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/ShadowrunLauncher.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "2ae1fa2f94259869993b99624d743c7bb4ed9d29600d51139b5c7ab598649f96"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/StartupDiagnostics.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "68120d5b3bad0d21b3be9563d41171754d58eba36c41f03128f71bd2da32c0c5"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/UninstallWindow.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "4827e709349c83ae57ba36a1f0b1f8fb8c23efed0dbd13e7ea1d1363f4e94aa0"
+  },
+  {
+    "path": "launcher/Source/ShadowrunLauncher/ShadowrunLauncher/launcher-config.json",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "6158c481b30422fb9b624225d004e2eb607bcaee95b5518b456fcba4cfc6787c"
+  },
+  {
+    "path": "launcher/Source/tests/Dxvk.Tests/Dxvk.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "533a1f4921361cfe427440505e0bc35568cf0b6c6ad540b5afbe09b363f922f7"
+  },
+  {
+    "path": "launcher/Source/tests/Dxvk.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "d11965d4c3b2f16525ffd345c3c64c6194f75ab026759cf67a40636f91b237ff"
+  },
+  {
+    "path": "launcher/Source/tests/EmbeddedProbe.Tests/EmbeddedProbe.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "533a1f4921361cfe427440505e0bc35568cf0b6c6ad540b5afbe09b363f922f7"
+  },
+  {
+    "path": "launcher/Source/tests/EmbeddedProbe.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "80b9d14fa1d5a932ed70f87162d4733b87997a467bc346df2e416261af2db78f"
+  },
+  {
+    "path": "launcher/Source/tests/FrameLimitFix.Tests/FrameLimitFix.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "533a1f4921361cfe427440505e0bc35568cf0b6c6ad540b5afbe09b363f922f7"
+  },
+  {
+    "path": "launcher/Source/tests/FrameLimitFix.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "99ec03b53bc7742b06f7c29f85872ca4c2190ba38adae32ce1d1d946ba273db1"
+  },
+  {
+    "path": "launcher/Source/tests/LauncherPolish.Tests/LauncherPolish.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "533a1f4921361cfe427440505e0bc35568cf0b6c6ad540b5afbe09b363f922f7"
+  },
+  {
+    "path": "launcher/Source/tests/LauncherPolish.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "c50c9d20dd1e103a99ab04fbb5e081ad0f5c16b04923f57156a51ed2dccea6e7"
+  },
+  {
+    "path": "launcher/Source/tests/PrerequisiteSetup.Tests/PrerequisiteSetup.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "533a1f4921361cfe427440505e0bc35568cf0b6c6ad540b5afbe09b363f922f7"
+  },
+  {
+    "path": "launcher/Source/tests/PrerequisiteSetup.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "077de0dc64042f6459f566b634a43f692eefba38eae7cc68f1693beb3d4661db"
+  },
+  {
+    "path": "launcher/Source/tests/Release15.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "5439f7843afe6db13e4c38f44d4c8c2990c61ced3270156e1be51e7d23d86c0a"
+  },
+  {
+    "path": "launcher/Source/tests/Release15.Tests/Release15.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "8db9c2c5a921365c0f9d4405004138608befe25297c444461206b6dfef18ec69"
+  },
+  {
+    "path": "launcher/Source/tests/ShadowrunLauncher.Tests/Program.cs",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "511620c63943b7e3c1fbf10ada571df00409e756d77d12afe480e459bfddc2ca"
+  },
+  {
+    "path": "launcher/Source/tests/ShadowrunLauncher.Tests/ShadowrunLauncher.Tests.csproj",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "bab2ec15616bb356ee59218aeca90239ab56f050ac84f74122ebda40f2f9c5ae"
+  },
+  {
+    "path": "launcher/Tools/Check-Permissions.ps1",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "5a07d51f2010aa2c9ad1daa3147b31a354584993b7bdf3bad4c325e156c7f3c6"
+  },
+  {
+    "path": "launcher/Tools/Check-Publish.ps1",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "ef2cd14eafba0b60b2d97bd012c10af2364f3d890d25b2f81886b8ab51a4fd48"
+  },
+  {
+    "path": "launcher/Tools/Common.ps1",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "ca84fc4447ef6d1190b026d1468133299b21978311b731872ee03bf5417d0f26"
+  },
+  {
+    "path": "launcher/Tools/Publish-Launcher.ps1",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "26c6fa83cb5151267f43de576ae7a7f7e0874b6c794ed9ad02fa66b1dad9fe51"
+  },
+  {
+    "path": "launcher/Tools/hosting.json",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "4dfca2d6e9c82fe4718ccf53a4e5ed29aef34f44fa0f5989d9aff60bfdaf8502"
+  },
+  {
+    "path": "launcher/Tools/publish.py",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "08b222ae3ad2791bda63612b7a704909573a3e4c6bcfcf7fb0e9a03c7383aa16"
+  },
+  {
+    "path": "launcher/Tools/test_publish.py",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "5d0b1052fca850871d8fa830913b92efa175f2f8c32bf62b03a7daea347a515c"
+  },
+  {
+    "path": "launcher/build_release.py",
+    "source": "launcher 1.0.1",
+    "catalogSha256": "d14fec265db725be2dab41a8bfb32bc4e8de5df699d855c2a5be9190ec1a7912"
+  },
+  {
+    "path": "launcher/resources.json",
+    "source": "launcher 1.0.1 resource inputs",
+    "catalogSha256": "51e77e4af2ad101606f3da07c8881c54a7fb97af66a4f824e85ff61b87520728"
+  },
+  {
+    "path": "launcher/setup-inputs.json",
+    "source": "launcher 1.0.1 setup extras",
+    "catalogSha256": "b762e59df7afe6aabf987e7a427ecd9d7d71d2d7f4a0058b634d27609af3e861"
+  },
+  {
+    "path": "native/client/ability_capture.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f3ab9cff72771c7ac56f91eec2d9f0010a89b01ed2d580381bb104ee28aeb292"
+  },
+  {
+    "path": "native/client/ability_models.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "693bfb05c8e9ddfb18104bcd3b9b93a098f161d9f09a365cec6e0367ae461d07"
+  },
+  {
+    "path": "native/client/account_a1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "9e7f5c135aa01bce9ef9a3739aa393eb133e7ce75b97d3e5e72d1f274f5c7aff"
+  },
+  {
+    "path": "native/client/admission_client_a2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "3879b4b1b6ba8a09bbadc5d7a5b0669f2d209dc19c3f8f24905ae2e74f06ebe7"
+  },
+  {
+    "path": "native/client/arm_lens.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "408d312c80156537d642e0f1fe2550dd37640aa4b26b5f69092bc3386adbe816"
+  },
+  {
+    "path": "native/client/arm_model.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "44515d772ee0d74da1043ab1b445f2aff8e3de9b81b653e1fe16609c12a83467"
+  },
+  {
+    "path": "native/client/browser_asset1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "7ac6c4e808dcc0c0e51fcbb733211a7bbf239228f44e54119eb10194af91b043"
+  },
+  {
+    "path": "native/client/browser_asset_data.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "2e62718c3539a809381f7ea8895c69192acebe5adcb17d69f3907094b0d84889"
+  },
+  {
+    "path": "native/client/browser_map2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "24c7b7ab6e25972ba84ab57f52806facefa28e5f6d5076dbdbe6f6d18ec8b41c"
+  },
+  {
+    "path": "native/client/browser_ui1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "a5f37ffffe62e7c2792ab619e447d245741237dac5a3ca6369a6763874d62304"
+  },
+  {
+    "path": "native/client/build.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "25aba5e35df18aa010cca7a253f83ccbeef252b4463988f37a9692dc21445f2a"
+  },
+  {
+    "path": "native/client/build_a1.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "314c9e205868fb98bf16abacb1672ca1252b7dead7cd2ed01a4b71d857eff24e"
+  },
+  {
+    "path": "native/client/callback120.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "763aee605b0ea9969774488aadf29e38b8f6e1f24da04912f25f1f943dc4f7a4"
+  },
+  {
+    "path": "native/client/cash1_hud.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "923f9d1b5b206cc0c70f95446a379e674ea9d1e1515dd2a5a840a69c74f9d18d"
+  },
+  {
+    "path": "native/client/cast124.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ecf83bdfffb0236fea9fe7ca70b0f72b73a2eb66a85c069e0019ef66506747d1"
+  },
+  {
+    "path": "native/client/chat_display1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "232465c4f8239c4258e9eab6d20e9716faf2061d83748aad8016e4b4853a743a"
+  },
+  {
+    "path": "native/client/chat_display_signatures.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "762f490bdd41faf452752436bfdbde658e3fdff5aa4227fc5488c34e24a801cc"
+  },
+  {
+    "path": "native/client/chat_font.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f2bc2ff271ebc9ab0eca44c7a671ddad658675fb8956f30b73c6c68522a3b8e4"
+  },
+  {
+    "path": "native/client/chat_join1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ca5ee9134535d80c8cfbcceb029535bed16d0679a092ebc30ee70ff1d4dcef41"
+  },
+  {
+    "path": "native/client/chat_lan.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "a2878d4dafe34208824d805d0b5d9c3da8d9528c7721e091aa2182fcf9e51eea"
+  },
+  {
+    "path": "native/client/chat_live_font.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ade7cec8787aa4a69ddda822eb994b98da4e2ecbd08fa1810e77de77822d0638"
+  },
+  {
+    "path": "native/client/chat_local1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "2f69be90476dc78ffefb5a2d461e0c8445c75eea475fcac455356626feb1d54e"
+  },
+  {
+    "path": "native/client/chat_local1_signatures.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "4c515826d341d67d9acabfb43e818a90effb4155845aeba42ef81a9905ab96c8"
+  },
+  {
+    "path": "native/client/chat_local1_state.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "4f220d7cccc27e640ec4ba1c77cb13c4c7af018d1ab39135745fc820c676cccc"
+  },
+  {
+    "path": "native/client/chat_net.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e83904a0db75f3e0f9860f978f11ad727b5176e4ab8157b6efdf1513147a3e59"
+  },
+  {
+    "path": "native/client/chat_visual.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ecea9868f3006b805f76b111517f2f523cabc290119e2b46971e1e8ec9173ed8"
+  },
+  {
+    "path": "native/client/client121.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b5f98e05519a3505fb213b458b11b3b9c04a8acbf2a37e16f831658fd246c8c4"
+  },
+  {
+    "path": "native/client/client_identity25.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "6d7997c9b13168ed262d8977586cb15d3561841709b32c317cc8caeaddf972e3"
+  },
+  {
+    "path": "native/client/death_audio.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5d7502ec19a836252eab168e53baf5e2d64f299f25d5557d55ca174565b0af50"
+  },
+  {
+    "path": "native/client/dedicated_guest_room.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "fb55e35d2fd5943e3a5f10ccb6d7b2d496d8fe9b1f2a3bb8ba323be82253b527"
+  },
+  {
+    "path": "native/client/diagnostic119.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "109ecad7b0dd82a13fe656f04aa7bcea994d0850b30cbed68fb43fb47ea503e6"
+  },
+  {
+    "path": "native/client/diagnostic211.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "061da93970e409e659043c6fb5628fb3745d2c4e4dfd2f985ee541878bec24c9"
+  },
+  {
+    "path": "native/client/diagnostic212.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "d90178b0c882d4a928a4dd3e9097998e1fe535576374cf2e3cd866f0c9ff0f2e"
+  },
+  {
+    "path": "native/client/dwarf_essence.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5d19cc0d7e17dc8cb000ad09212baf650194e8d949875b5a77a4a5122fa2e588"
+  },
+  {
+    "path": "native/client/dxvk_interval.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "c3794bf2677cfffc7e14c9734ce9d8796021a4e9e3f5204b952e650caf4f3793"
+  },
+  {
+    "path": "native/client/fire1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "82548e6cd4cdd7bea5a8f38af77f33750cd9d4f4312576ebdd36d032f9430339"
+  },
+  {
+    "path": "native/client/fire2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "36ae632dbe2e9e7dfb30e7725df78ba24e68466cb4232dcbac51a4eccedc178b"
+  },
+  {
+    "path": "native/client/fov1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "29eff3324fc83e14fe58bb8bd75bb23b15c1980e3cca443c11bebe98d0b1c739"
+  },
+  {
+    "path": "native/client/fov_asset_patch.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "db3cd5e7a93ac18df07b5905e2e88fe054a1778846612ea8c5763abbb665e69c"
+  },
+  {
+    "path": "native/client/fov_help_patch.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "caf2976ef599a7caadb7440907b18a63189a9a0f82d722e0a6783bda73b2bda3"
+  },
+  {
+    "path": "native/client/generate_chat_font.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f7882abdcb7fcf305b0101b6a280541fc3ae26d2c11f6436b2e62e9380ae1fee"
+  },
+  {
+    "path": "native/client/generate_kbm5_template.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "df82e9e7662b4e86acf19053beeb7aaa70d2005773c6a5d2d94b3c4b08ccda31"
+  },
+  {
+    "path": "native/client/guide72.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5d6de5eac7eba9b04bb6dcc9adab51bb85a2ffffc9eec43a0810f329a861f7c0"
+  },
+  {
+    "path": "native/client/gust1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "371691058fd67afcf66b83470e60981fe2d1c025ee3e70028a9a0b8da278fcc5"
+  },
+  {
+    "path": "native/client/gust2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "0fbf6c40ef61f44b4ebd77018a167e4e48af5bd98bc16efc78dc098c282d900e"
+  },
+  {
+    "path": "native/client/gust4.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "91f49b4e50482ff96251d1f1564582953c809d345a3cd2e7294e1cadcbb317df"
+  },
+  {
+    "path": "native/client/hd1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "6b47fea55531de773f15ada9acdb10fa3558e72fc07e4cf994232fbd5bf9e4a3"
+  },
+  {
+    "path": "native/client/hd1_assets.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "8f8c7f4b3d4d34e7d2b07e3c70cc0be11f7c3a57f2d9ceb4bdf578094dde5eb0"
+  },
+  {
+    "path": "native/client/hd2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f05fbae46881966437271fc005abc470b27f19c27639cf7820e89d5720050cfe"
+  },
+  {
+    "path": "native/client/hd53_video.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "6c03e2b55617cfe6d9bb583bc0a6bde1092d016f65143c1a1ce0de2b460b2d63"
+  },
+  {
+    "path": "native/client/hd58_native_pink.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "2ec045310129be917adb8ce957e80dbef02e243db24d3ccc70b0b3631395c9c8"
+  },
+  {
+    "path": "native/client/host1_crypto.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f37f04ebfba23cdd529e5653cde228a54f7b2d907b7df8a75e9f9fa62a8fa16a"
+  },
+  {
+    "path": "native/client/host1_net.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "436d519630142ebe32e5821e0631cccfcdb7d89da0e7273d0c299b5723e4aa81"
+  },
+  {
+    "path": "native/client/host1_ui.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "8691aa9ef910c05f99937530aa904ff34e737a07aabfc7cba0744d80a3ea874a"
+  },
+  {
+    "path": "native/client/host_assets.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f1ccb581c34d34e6df23ca038382e81fe69e8b857818148607785433a6486992"
+  },
+  {
+    "path": "native/client/host_capacity1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "3317903945ccd6916dda84f25c88adf523a89d3055123c29c112ca0e681abd3c"
+  },
+  {
+    "path": "native/client/host_metrics1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "44a08d73ce4dca75b5cd1175e9fc30f0422005c27c8026c9e0392cc6a29211c0"
+  },
+  {
+    "path": "native/client/host_rules_assets.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "17b38bd36b2894c8464f72bffdf25c3cec0842b5534a64c6df73eb5d8343aa2b"
+  },
+  {
+    "path": "native/client/join_progress1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "017694089d9b1c8c6608c2e8b0e95ad3a70493315fdad414a06278a84dc5fa9c"
+  },
+  {
+    "path": "native/client/join_progress2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "7d1a49e0a8e33a4fadc9f53e309f43b4cdcbbae92bdf1fff7d4130c0c5279e8a"
+  },
+  {
+    "path": "native/client/join_progress3.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "925046e32176a1f712f6e50ffd6e164a5bb91314772a7770546f32ce5f0afc98"
+  },
+  {
+    "path": "native/client/join_progress3_readiness.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "59f4111d0b44d6c73eb7be341baadf04072655fba941c84f97e7f51e80daee23"
+  },
+  {
+    "path": "native/client/jump1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e029b2a8a018e8fd58838ca7f414250d041241c4dadb6232abf00d2ae69f6209"
+  },
+  {
+    "path": "native/client/jump2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b0aebbf7dab213adaa623e092e13a2ed23345b20817a7cd84b45d839a4a4a1ed"
+  },
+  {
+    "path": "native/client/kbm1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "caf734860377801666de7783461fcb21d95ab2ef386054c6a55a4be22c2207b0"
+  },
+  {
+    "path": "native/client/kbm10_badge_trace.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ac8ccdac9fb3777ae1f307ccd35b197467a2809c228762433a7a0b98a546bf2f"
+  },
+  {
+    "path": "native/client/kbm18_prompt_panel.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "224bfafbcccabbbe9a4f98b3ffedc039821d11604363436dbbd8b873da37bc9f"
+  },
+  {
+    "path": "native/client/kbm2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "921ba184f2cab58656ab7733249c39f7dbe78b0040aa7e47fa429fded1bc6139"
+  },
+  {
+    "path": "native/client/kbm25_hud.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "7b1f1e9a84749ec3a55c3644adf32abbe1223526172bdc785bddfbd5b392582d"
+  },
+  {
+    "path": "native/client/kbm25_input.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "611ed149517092590af2374724d36de2a1c3e902d75d2a08126f49862a104502"
+  },
+  {
+    "path": "native/client/kbm25_menu.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "c1ad2b27b446769355476cf62c254e46aa9b1dbf4406cef63ba9ef31972dce40"
+  },
+  {
+    "path": "native/client/kbm2_test_probe.c",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "0c9284fc1b5626a5e38a3b822c8b5c1acf30bca36dffe8a2f4874ac66c7bf601"
+  },
+  {
+    "path": "native/client/kbm4_hud.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f6ac6915d0a9bc952e881e23b37c74f287d147d839830927428dd46416508615"
+  },
+  {
+    "path": "native/client/kbm5_native_hud.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "6e9de954ecc765a1afa7589bdb0db907f3ae8ff273aaecd4ed180fe717a221c7"
+  },
+  {
+    "path": "native/client/kbm5_native_template.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1167a90bf845443b18653fe3b3c8449232a23836e8488ab1111c9aacd5cbc62f"
+  },
+  {
+    "path": "native/client/kbm9_key_tests.c",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "93064aecf347a4d5cdd124091320266e5b0dbcfd00c9cfe26983e0371f996114"
+  },
+  {
+    "path": "native/client/keyboard_defaults1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "27a67db12baf8f21f3f4a15bf39eac65f989b16fbf1e98839c362744529182f1"
+  },
+  {
+    "path": "native/client/lobby_join1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "eb45cd2d058d069d13e932ebab604cace0aff654da05e7190f5aa6d26eb2e71a"
+  },
+  {
+    "path": "native/client/make_browser_asset.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1ed9ab74c7c2b936030804dcb980a6c738600d2ceab1632f59ff74c97556689e"
+  },
+  {
+    "path": "native/client/make_chat_display_signatures.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "22daa2df7c053141b4d11f2775c3afc1ae5623b8c011526f1f2e8d4f5a7bd33a"
+  },
+  {
+    "path": "native/client/make_chat_local_signatures.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "c72a9373d607512f5763aa3403e49d0030196203bffd86d31cbeca113f501924"
+  },
+  {
+    "path": "native/client/make_matchinfo_asset.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e4f3bd8c3b233a943d696cfc770ebe961bfa708594fa673142a45f7745e85c93"
+  },
+  {
+    "path": "native/client/make_matchinfo_map_signatures.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "a4324b40d30a5927fb8a05bbca5007b37f57c24bee53829ff972c21a2e9ddc6f"
+  },
+  {
+    "path": "native/client/make_matchinfo_signatures.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "20e29ea566add0a6cdae7ad16d53b5b7479569b780ea23014cb7583075d93b35"
+  },
+  {
+    "path": "native/client/make_rules_assets.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "64a1689f85c6a19b8ec1041b60215736a434965c02fc1cfc4e9b66c70701cb98"
+  },
+  {
+    "path": "native/client/make_video_bloom.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "43ea0e70885ff02699f7ca7584d5198adb2f76db619fd8aa73bd4675979ba9e3"
+  },
+  {
+    "path": "native/client/matchinfo1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "387886806d40ce8bc871e265bf1c95a71f3e5c3f5bef69de04393d8e662d8a0d"
+  },
+  {
+    "path": "native/client/matchinfo_asset.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "62fe7a45c6b682eae4cc9a5b5e8840f5fc9e83080625d6a538be86ba59cf06d7"
+  },
+  {
+    "path": "native/client/matchinfo_map.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1192a5a7246d40dd835c021e7c9b25a984d7cda021c2e8153a76401abf04f0c1"
+  },
+  {
+    "path": "native/client/matchinfo_map_signatures.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "3c7b703c98d3e087d507147b967f45463a399cb7a4412cbc8fbb246c00496016"
+  },
+  {
+    "path": "native/client/matchinfo_roster.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "2f4bc79690e9abf116a5f3e5b667508837ef68d13b5d5f7e586c74d0b0900eca"
+  },
+  {
+    "path": "native/client/matchinfo_server.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "667bf018036c13c0b1e2eb3743791167090de782b87fa7a8f4222db28e5e38cc"
+  },
+  {
+    "path": "native/client/matchinfo_signatures.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "2d69d2f67ebe10112cdee19e4af4811fdffb42620249505b2c8f361678174645"
+  },
+  {
+    "path": "native/client/menu1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "720df2d5e1984058efbd2d44fb0c8e73bcdaa5a074b1acd6339ebe4247052d5b"
+  },
+  {
+    "path": "native/client/menu_assets.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "7367e5538d73bcbbdc6fc82048c2f4aa06c2cf4bb5f6b6fdd5bab9181c38984d"
+  },
+  {
+    "path": "native/client/menu_hd15.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "005c23c28f8e27120d4c67e6bb50fea7f1fb48fdcf5f5e58105e2594129c8b34"
+  },
+  {
+    "path": "native/client/menu_native16.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1fce9e656aa06c457dcc6b0252b77a6960b0e099271b9610e7ae6b5572dedec6"
+  },
+  {
+    "path": "native/client/modding_mu1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "a60e2aaa6e843fe21a2c5eba5ef6496c8fbac2ece5dc1baf3529e296da813bda"
+  },
+  {
+    "path": "native/client/multiplayer1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "cc3260e397ba478cd4ff78ba5d2369dfb5d69d8d1cac261553a8f0874f572bd7"
+  },
+  {
+    "path": "native/client/network_diag1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5e163e919152a901e604acd2f722e327be16735a6bf011ba958e39444e222cc3"
+  },
+  {
+    "path": "native/client/network_pacing4.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "09a89aa59f6e6cecf712d0ddd824b8bab0272ec5036673dc3d9bb5b357157920"
+  },
+  {
+    "path": "native/client/network_report1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b81388638a282e140173a4a08b46e2c54ff3d8d10879efbe17cfaf29df588a98"
+  },
+  {
+    "path": "native/client/patch_mp1b_lobby.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1adaaa17e6c1fcb5f36dda03d973d768b30df5ae069f870e2fd835ea4f4d4624"
+  },
+  {
+    "path": "native/client/patch_mp1c_hd_lobby.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "3a8f7038b986c8f9df0c9aa2a8cb4fe8d3e3209d060ae2b9ab12602f72dfcfd3"
+  },
+  {
+    "path": "native/client/pf1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "232800fc21d8841d51f6aac28e61d212c4c3b34f4b84c593f08213a3f6aafac1"
+  },
+  {
+    "path": "native/client/player_trace_cleanup.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "072f0930b769b11c78b2fb57996b8f7332f0f1581b0a62fc63bf1c75df7fcfcb"
+  },
+  {
+    "path": "native/client/pm1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b3b00cd2b4485e2ffc64578d5bbb71ea2c0d7dab1053a51a96cc72dd526ea886"
+  },
+  {
+    "path": "native/client/pm1_render.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "eae58bfa84e0a477940cc7e234a1825e298ddb070d499e27b37258bcc526e166"
+  },
+  {
+    "path": "native/client/pm1_signatures.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b9a11cdfd97b56dce07a6473aff181a3d07345d505f22960d2c15e8ffda2745f"
+  },
+  {
+    "path": "native/client/private_bandwidth1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "9bebb076989ad8c40cdb908970ffd8a496c82bacb51e6e5fd51d6c7a8e1c0f43"
+  },
+  {
+    "path": "native/client/private_bandwidth2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "bc4a6f31266d68c8d6e9315cbfed6ab6684a17843267ab0cbc11f1da37785452"
+  },
+  {
+    "path": "native/client/private_name1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5568f853f79473780b7204631834d9fa49d60190c8bfeb5e968df0434903cc39"
+  },
+  {
+    "path": "native/client/private_rule_models.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ee70a8f966438993d421edc091c42594b664440197235ba3042d60dbe03f28b0"
+  },
+  {
+    "path": "native/client/private_rules.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b7853fd5fc1241851e1d9ccefa202572a5aacca0bf8362917804aa5c5954b4b1"
+  },
+  {
+    "path": "native/client/private_rules_sync.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "61fe50b71a9241466c92a3469e1111bbbfdd6d832ab57b480e4da103a0e9b5fe"
+  },
+  {
+    "path": "native/client/private_rules_ui.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1c2f36b5110273a9724c72b9382ae698a48739c749149d05508b2aca106ea36d"
+  },
+  {
+    "path": "native/client/profile_pa1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "03a556ebcf368a3ce0ec8adc5acb0cab57fa9db5841ac5505e9694e858929f59"
+  },
+  {
+    "path": "native/client/refresh_rate1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "783b93123c183dc9da8f9d0d15393f876703f758bc8be740469fbe49d1b5fe60"
+  },
+  {
+    "path": "native/client/reject122.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "0453398bb663a8f7ee71500e4ae24e5fb5f30ec69067ee0fdb74e86abaf84cd0"
+  },
+  {
+    "path": "native/client/reject125.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "630244441514783e71e5060e3bccdf67b3a26bdc446afd0949c437405a7c5850"
+  },
+  {
+    "path": "native/client/round_timer.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5cd9024da9ab6087c23a9edeb8af24202df17c457abb5c78a00d21ab4fb75c83"
+  },
+  {
+    "path": "native/client/route_diag21.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e1f9f3ebd6dc91bc8b28dae9b6443b62cf4fddcef904817aa9bfc285f1645d42"
+  },
+  {
+    "path": "native/client/route_report21.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "3e88165d0adece8b340008a2ef97d2bd0cf13e2918ead7cd9cdfad8801089e2a"
+  },
+  {
+    "path": "native/client/rule_fields.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "bb68b2663509810c5a45b02dfd5d7cb3c5f23fb64111eb8d1b3b64ffb973fa34"
+  },
+  {
+    "path": "native/client/rule_ratios.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "4a64932477b72119e2fde501e7e7b5657a874f521041b7cbe11b1ac066b4d7fd"
+  },
+  {
+    "path": "native/client/rules_number_input.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "ec9d6dd47679c801eb70bd8cb17ec2e90a680fe65f2dc39384267953c643f145"
+  },
+  {
+    "path": "native/client/runtime.c",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "61c86c59e6429726cff6e5c773e46953ab743b246265d4ac073b7f1599cbcfca"
+  },
+  {
+    "path": "native/client/score_client.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "8e8f27119ef23f08394cf54f4e3572713461e70ca07aef496d40f6c614849393"
+  },
+  {
+    "path": "native/client/selector177_mesh.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "762f7893500da426dc55ddbb28db4f927c2bc85920578f8ba65dabc9b116fb8f"
+  },
+  {
+    "path": "native/client/selector_trace.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e1758df314217d820762f510eac1e9adbf7c53a16e3035f11d5b7f2e666be34a"
+  },
+  {
+    "path": "native/client/snapshot123.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "9a25508c4e9989d6deb78ad740a4a4aaf33d7160343e6e427fff9e24e60565f9"
+  },
+  {
+    "path": "native/client/tree_ground2.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "fd497170313214f38bbffa047d486239790dcac58828f0af9b1cb968fcd34098"
+  },
+  {
+    "path": "native/client/turn_jitter1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "1bd8489fb9fc115076ede87144fdfd000a77aa0f32d83449b0622e3dacac7ec7"
+  },
+  {
+    "path": "native/client/tutorial_keys.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "bd0062fbe42ae20d8fa8802ac0b40513cddcd2322cce62d9624e34c801c4f9b2"
+  },
+  {
+    "path": "native/client/upcast127.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "86f6d6d79bcf8f249658e8813b32cfafb02842e9e39cdfaa9b3d666dc1b1d79f"
+  },
+  {
+    "path": "native/client/verify_kbm25.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "c5698a3d7bdb69dfdf70f73da21de94d40f6d021e9332075a8ee17b0cae4a3b9"
+  },
+  {
+    "path": "native/client/verify_kbm3.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "80f2ba60d3e5d35a3b2ee29d5170f4ef2880b3770fef9e7f8b43e0082cae7c30"
+  },
+  {
+    "path": "native/client/verify_kbm5.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "980341b30b4b8f8e91cb308ec3973492ed93b93d974ef7e1214987eb30097afb"
+  },
+  {
+    "path": "native/client/verify_tutorial_assignment.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "53cb568c7c817cdbcd11b449b35b9692d8e5f758a7d6413bf478d02e8d5e5ec8"
+  },
+  {
+    "path": "native/client/verify_tutorial_keys.py",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "4464380c6714d3f41db68ffb9f5dc0ac0cd6c5700e4e91a8fc5407b132a11b74"
+  },
+  {
+    "path": "native/client/video_bloom.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "bfa6ad2fd73b83189e6a12ae93b73c20451cc9a082e6c2973631961354332bb7"
+  },
+  {
+    "path": "native/client/video_bloom_assets.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "b1a70139c7e6859b4c3304219b84380a77b9c4e4812ddd8be03f06e6c8e3b0f0"
+  },
+  {
+    "path": "native/client/weapon_drop1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5f81a482293bdb0622c29135f76be095874225da952efe59a0ae829887486f5a"
+  },
+  {
+    "path": "native/client/weapon_event_batch.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "cf2de199acf0c5b673879e89cd576c3856a5db2ae2df5ffb1e2d3966a7c5c904"
+  },
+  {
+    "path": "native/client/weapon_path17.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e4a8af9979db3531f8852f752095933b556eb9c0fdb586695ae919553e0eff28"
+  },
+  {
+    "path": "native/client/weapon_path_log17.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "aaf1e10f3e13c58f839a7f34bac3f9fcd943be6b97708d4e53f713e19ce5e1a2"
+  },
+  {
+    "path": "native/client/weapon_physics11.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "9d6cfcb359014eb26a3a2065794ce90e52963b4dedad0a1a7c06d78507d0948d"
+  },
+  {
+    "path": "native/client/weapon_settle13.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e6a06b260c47610d5d0eb5a49c241e8e5202ee15e21bd576f3947f92379745e2"
+  },
+  {
+    "path": "native/client/weapon_sleep14.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "74d3d2c75c0dcda8a704c95bcb45c2ce65f682cdedadc94f4b92a342c003b86f"
+  },
+  {
+    "path": "native/client/weapon_slot_guard1.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "f885c9487255aae6a01ed78b286f4055b70bb6ca7fb4635a817c7f22259cea1f"
+  },
+  {
+    "path": "native/client/weapon_wall18.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "61e57a3ec7ed60694a014c694f145a36806305372c2172525e9a39e424819282"
+  },
+  {
+    "path": "native/client/weapon_wall20.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "bba964d9c789350296254178e9cfd8dd1962d5f1abe00964cc8df1ceacd32859"
+  },
+  {
+    "path": "native/client/weapon_wall6.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "c43778d12ac90832484a2af619e28c72cc803d37b14d8f824e49d3be5f99f85d"
+  },
+  {
+    "path": "native/client/weapon_wall7.inc",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "e0bba9f6cfb8474df41bf1ad497ca196a3276b5ccd3b034f8d047a3984be1cce"
+  },
+  {
+    "path": "native/client/xlive_generated.c",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "6bec7ccf157fffc7a94f2bbd5f2ccba8c6675b84aeb175afb7eaac886d24c60d"
+  },
+  {
+    "path": "native/client/xlive_native_094.def",
+    "source": "client 1.5.1.0",
+    "catalogSha256": "5ef74f0f33a916226904098b548a08305570228bec2b666e22ec3db5bf196674"
+  },
+  {
+    "path": "native/public/admission_server_a2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "6bf2418b8e54b2b57a409b7736dc3191c69b060f5f570243cd9dccfdb414cbf9"
+  },
+  {
+    "path": "native/public/build_tol6.py",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "f4cc66baabbbf94a75dc8cdfd6b3dcffa7e96f9b92f6eff31ac7ba70bf2415fe"
+  },
+  {
+    "path": "native/public/callback120.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "763aee605b0ea9969774488aadf29e38b8f6e1f24da04912f25f1f943dc4f7a4"
+  },
+  {
+    "path": "native/public/cast124.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "ecf83bdfffb0236fea9fe7ca70b0f72b73a2eb66a85c069e0019ef66506747d1"
+  },
+  {
+    "path": "native/public/client121.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "b5f98e05519a3505fb213b458b11b3b9c04a8acbf2a37e16f831658fd246c8c4"
+  },
+  {
+    "path": "native/public/dedicated_decoder_guard1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "0c091cd50abb434dd5e472b688991bf78dd19fb4eab2cf930533edd40701b0d5"
+  },
+  {
+    "path": "native/public/dedicated_perf1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e0c1d32f825bd151142774b4a8aae2aa3981c9eee93559925a5e46e43bf469dc"
+  },
+  {
+    "path": "native/public/dedicated_perf1_state.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "699a111958f4f469eea165325cf48f874278d589d2ed6576a32daf352926ef7a"
+  },
+  {
+    "path": "native/public/dedicated_route_diag2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "a90ddc7d9a32fd0d0f81e259c09af513a14553f78cbb1e13f564d664c45f0b76"
+  },
+  {
+    "path": "native/public/dedicated_route_handoff3.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "3823455ca84b27136765f55aca43109ac3e2083f7bca46b7287e172eb20184df"
+  },
+  {
+    "path": "native/public/dedicated_route_reuse2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "48b0195fa6ae275c63b8a929c8316653a45f7678978ed3e4226636e3ca53782f"
+  },
+  {
+    "path": "native/public/dedicated_send_lifetime4.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "b9768c5fb60159c4ee89b934eb684843be10ec6da87c73c61005cadbbe1aa955"
+  },
+  {
+    "path": "native/public/dedicated_slot_retire1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "5c882347827fca6b8890564bc4718ae530bb2f9df5e228e45a13f405c09fa367"
+  },
+  {
+    "path": "native/public/dedicated_smoke5.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "286a3a7171622ffca42228f792f8d55bd4a45b33ca5648ad1dbe5646ec702dce"
+  },
+  {
+    "path": "native/public/dedicated_stall_guard2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "3e1a3c60f0434804fecf62b24d488cc93fc198337e74ba48460a52f1d2cc6fc6"
+  },
+  {
+    "path": "native/public/dedicated_wall6.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "abde7f315b6b4693f1924774fb86a05938ab8f7488512ad1d4fa95a7e9beb05e"
+  },
+  {
+    "path": "native/public/diagnostic119.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "109ecad7b0dd82a13fe656f04aa7bcea994d0850b30cbed68fb43fb47ea503e6"
+  },
+  {
+    "path": "native/public/diagnostic211.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "061da93970e409e659043c6fb5628fb3745d2c4e4dfd2f985ee541878bec24c9"
+  },
+  {
+    "path": "native/public/diagnostic212.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "d90178b0c882d4a928a4dd3e9097998e1fe535576374cf2e3cd866f0c9ff0f2e"
+  },
+  {
+    "path": "native/public/dsr1_test_probe.c",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "b3757524229385f34d6a84b4e24e15759b690d82f4ea75afbf688e1443f70d8d"
+  },
+  {
+    "path": "native/public/dwarf_essence.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "a6153de050adf0eca700d3d28e313d28f87fe821bfd0d8fda225b5c0c5c16c6a"
+  },
+  {
+    "path": "native/public/fire1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "085c5eb16a3f7b3cd62b8535e0c69181b9e9140b5298ae4ee28db054ff8d943a"
+  },
+  {
+    "path": "native/public/fire2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "f5035994c362c9e48006507ec3f27beaad08c0e4e78a7fd1dcb1d12d3cd9c5e0"
+  },
+  {
+    "path": "native/public/fov1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "6b3f3ce1bfa1a409e14b59c977b58ebf500dd86fe7f142a41dfa46287b57a587"
+  },
+  {
+    "path": "native/public/fov_asset_patch.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "bbbd05ea54eca39e706043aaea9405192e81cb44c183b83b80ab653f6ebd303c"
+  },
+  {
+    "path": "native/public/fov_help_patch.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "caf2976ef599a7caadb7440907b18a63189a9a0f82d722e0a6783bda73b2bda3"
+  },
+  {
+    "path": "native/public/guide72.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "acc26d4f8e7a0ab9ca88c2fd53ffd79533f284d10f25dad5b736c60c3321bb8a"
+  },
+  {
+    "path": "native/public/gust1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "371691058fd67afcf66b83470e60981fe2d1c025ee3e70028a9a0b8da278fcc5"
+  },
+  {
+    "path": "native/public/gust2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "0fbf6c40ef61f44b4ebd77018a167e4e48af5bd98bc16efc78dc098c282d900e"
+  },
+  {
+    "path": "native/public/host1_crypto.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "f37f04ebfba23cdd529e5653cde228a54f7b2d907b7df8a75e9f9fa62a8fa16a"
+  },
+  {
+    "path": "native/public/host1_net.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "d865ba7f1099cc2c3387f6f9bea017f8c781386eacf837005e6229296ead1794"
+  },
+  {
+    "path": "native/public/host1_ui.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "4664e457bd0c2af715528932c3a55b7d1144dec15792216221d252aaa8c5d500"
+  },
+  {
+    "path": "native/public/host_assets.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e3a55629307836148236f032ac658decafdee39895e36d6a85df8acf0a472f78"
+  },
+  {
+    "path": "native/public/jump1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "b5617a0ad77a9b0d0226b2757e982cebbdbe234a0d4f12cd1eb0a1a19eddf549"
+  },
+  {
+    "path": "native/public/jump2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "72f74f4c95666a5636586597c97af2afc5e0d8bb1b87df31ff432948b97cc335"
+  },
+  {
+    "path": "native/public/match_sink.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "2abbaca8b5dfb63a92efb52a6390bc55028da5af6882ca8125427b54c367cf1b"
+  },
+  {
+    "path": "native/public/menu1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "87d452d5e2a9e3e6f6b2c8b56e8808889bc77b5213ed8644c04ff635c47b3f70"
+  },
+  {
+    "path": "native/public/menu_assets.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "7367e5538d73bcbbdc6fc82048c2f4aa06c2cf4bb5f6b6fdd5bab9181c38984d"
+  },
+  {
+    "path": "native/public/public_map_lifetime2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "9d2b2bd4697980614266f82562f6c31d1343e2b2927eae9c23f95762f8d93c07"
+  },
+  {
+    "path": "native/public/public_map_lifetime2_state.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "34bb7b2c42792fcb3129d5609ccac5d5c2305036de9bf477f73b501049accb99"
+  },
+  {
+    "path": "native/public/reject122.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "0453398bb663a8f7ee71500e4ae24e5fb5f30ec69067ee0fdb74e86abaf84cd0"
+  },
+  {
+    "path": "native/public/reject125.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "630244441514783e71e5060e3bccdf67b3a26bdc446afd0949c437405a7c5850"
+  },
+  {
+    "path": "native/public/round_timer.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "3fa731c6946ef635af00bf5509cc40c8747721fbcd57a1f29d7b3800e58fd106"
+  },
+  {
+    "path": "native/public/runtime.c",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "8a1b8c381286090073f59aa79a19e9c88868424833b203efc4151caeefcab218"
+  },
+  {
+    "path": "native/public/score_observer.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "f158fea9b8535cf5271bb062ea8edb145f250a86c45d43d75a1f7b4b7f45bd46"
+  },
+  {
+    "path": "native/public/score_server.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "421e6abe07bce02f3e5096e3da90fa98d1df6e4892eebdce57d02e40bd701323"
+  },
+  {
+    "path": "native/public/selector177_mesh.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "0807780a4de48c26dc662bab34ab41149ba6a87402283cb2d64b7fffeb8077c9"
+  },
+  {
+    "path": "native/public/selector_trace.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e1758df314217d820762f510eac1e9adbf7c53a16e3035f11d5b7f2e666be34a"
+  },
+  {
+    "path": "native/public/snapshot123.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "9a25508c4e9989d6deb78ad740a4a4aaf33d7160343e6e427fff9e24e60565f9"
+  },
+  {
+    "path": "native/public/spell_observer.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "6066fd3252c8c8d932452dec122ed0b789cd93fc9fdb2066a6855a4dae8aea0f"
+  },
+  {
+    "path": "native/public/tree_cast_recorder.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "d071f3cb775757cae7cd6ff035c803068f8324759e4e26a1db21ceeca22dcf40"
+  },
+  {
+    "path": "native/public/tree_ground2.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "fd497170313214f38bbffa047d486239790dcac58828f0af9b1cb968fcd34098"
+  },
+  {
+    "path": "native/public/upcast127.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "86f6d6d79bcf8f249658e8813b32cfafb02842e9e39cdfaa9b3d666dc1b1d79f"
+  },
+  {
+    "path": "native/public/weapon_drop1.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "5f81a482293bdb0622c29135f76be095874225da952efe59a0ae829887486f5a"
+  },
+  {
+    "path": "native/public/weapon_event_batch.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "cf2de199acf0c5b673879e89cd576c3856a5db2ae2df5ffb1e2d3966a7c5c904"
+  },
+  {
+    "path": "native/public/weapon_path17.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e4a8af9979db3531f8852f752095933b556eb9c0fdb586695ae919553e0eff28"
+  },
+  {
+    "path": "native/public/weapon_path_log17.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "aaf1e10f3e13c58f839a7f34bac3f9fcd943be6b97708d4e53f713e19ce5e1a2"
+  },
+  {
+    "path": "native/public/weapon_physics11.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "9d6cfcb359014eb26a3a2065794ce90e52963b4dedad0a1a7c06d78507d0948d"
+  },
+  {
+    "path": "native/public/weapon_settle13.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e6a06b260c47610d5d0eb5a49c241e8e5202ee15e21bd576f3947f92379745e2"
+  },
+  {
+    "path": "native/public/weapon_sleep14.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "74d3d2c75c0dcda8a704c95bcb45c2ce65f682cdedadc94f4b92a342c003b86f"
+  },
+  {
+    "path": "native/public/weapon_wall18.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "61e57a3ec7ed60694a014c694f145a36806305372c2172525e9a39e424819282"
+  },
+  {
+    "path": "native/public/weapon_wall20.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "bba964d9c789350296254178e9cfd8dd1962d5f1abe00964cc8df1ceacd32859"
+  },
+  {
+    "path": "native/public/weapon_wall7.inc",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "e0bba9f6cfb8474df41bf1ad497ca196a3276b5ccd3b034f8d047a3984be1cce"
+  },
+  {
+    "path": "native/public/xlive_generated.c",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "004fce64ec7717dc6a5d2b0563c38716b41a9a30e5326dd17ebf55883a6bd61b"
+  },
+  {
+    "path": "native/public/xlive_native_094.def",
+    "source": "public 1.5.0.09",
+    "catalogSha256": "2f1f2fcce1cc29060b3a28f3c5a635e4b4144224f4fe097a74c9ea646b39344e"
+  },
+  {
+    "path": "native/ranked/admission_server_a2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "6bf2418b8e54b2b57a409b7736dc3191c69b060f5f570243cd9dccfdb414cbf9"
+  },
+  {
+    "path": "native/ranked/build_server.py",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "3be941f1fc2a39ebdad188ae5c7ad3e8e3e6c91e5452c6d337167b67a755c5a1"
+  },
+  {
+    "path": "native/ranked/callback120.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "763aee605b0ea9969774488aadf29e38b8f6e1f24da04912f25f1f943dc4f7a4"
+  },
+  {
+    "path": "native/ranked/cast124.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "ecf83bdfffb0236fea9fe7ca70b0f72b73a2eb66a85c069e0019ef66506747d1"
+  },
+  {
+    "path": "native/ranked/client121.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "b5f98e05519a3505fb213b458b11b3b9c04a8acbf2a37e16f831658fd246c8c4"
+  },
+  {
+    "path": "native/ranked/dedicated_decoder_guard1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "0c091cd50abb434dd5e472b688991bf78dd19fb4eab2cf930533edd40701b0d5"
+  },
+  {
+    "path": "native/ranked/dedicated_perf1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "9b0cae3c28d6058b5926f5cefffb4da9d6fbc3e16c5681a62f8e7ad190174fb5"
+  },
+  {
+    "path": "native/ranked/dedicated_perf1_state.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "699a111958f4f469eea165325cf48f874278d589d2ed6576a32daf352926ef7a"
+  },
+  {
+    "path": "native/ranked/dedicated_route_diag2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "a90ddc7d9a32fd0d0f81e259c09af513a14553f78cbb1e13f564d664c45f0b76"
+  },
+  {
+    "path": "native/ranked/dedicated_route_handoff3.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "3823455ca84b27136765f55aca43109ac3e2083f7bca46b7287e172eb20184df"
+  },
+  {
+    "path": "native/ranked/dedicated_route_reuse2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "48b0195fa6ae275c63b8a929c8316653a45f7678978ed3e4226636e3ca53782f"
+  },
+  {
+    "path": "native/ranked/dedicated_send_lifetime4.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "b9768c5fb60159c4ee89b934eb684843be10ec6da87c73c61005cadbbe1aa955"
+  },
+  {
+    "path": "native/ranked/dedicated_slot_retire1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "5c882347827fca6b8890564bc4718ae530bb2f9df5e228e45a13f405c09fa367"
+  },
+  {
+    "path": "native/ranked/dedicated_smoke5.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "286a3a7171622ffca42228f792f8d55bd4a45b33ca5648ad1dbe5646ec702dce"
+  },
+  {
+    "path": "native/ranked/dedicated_stall_guard2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "3e1a3c60f0434804fecf62b24d488cc93fc198337e74ba48460a52f1d2cc6fc6"
+  },
+  {
+    "path": "native/ranked/dedicated_wall6.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "abde7f315b6b4693f1924774fb86a05938ab8f7488512ad1d4fa95a7e9beb05e"
+  },
+  {
+    "path": "native/ranked/diagnostic119.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "109ecad7b0dd82a13fe656f04aa7bcea994d0850b30cbed68fb43fb47ea503e6"
+  },
+  {
+    "path": "native/ranked/diagnostic211.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "061da93970e409e659043c6fb5628fb3745d2c4e4dfd2f985ee541878bec24c9"
+  },
+  {
+    "path": "native/ranked/diagnostic212.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "d90178b0c882d4a928a4dd3e9097998e1fe535576374cf2e3cd866f0c9ff0f2e"
+  },
+  {
+    "path": "native/ranked/dsr1_test_probe.c",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "583bf301781485b14ee7f2bbdb6dbea00981a01f939138b10052c0f0623c6061"
+  },
+  {
+    "path": "native/ranked/dwarf_essence.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "a6153de050adf0eca700d3d28e313d28f87fe821bfd0d8fda225b5c0c5c16c6a"
+  },
+  {
+    "path": "native/ranked/fire1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "085c5eb16a3f7b3cd62b8535e0c69181b9e9140b5298ae4ee28db054ff8d943a"
+  },
+  {
+    "path": "native/ranked/fire2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "f5035994c362c9e48006507ec3f27beaad08c0e4e78a7fd1dcb1d12d3cd9c5e0"
+  },
+  {
+    "path": "native/ranked/fov1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "6b3f3ce1bfa1a409e14b59c977b58ebf500dd86fe7f142a41dfa46287b57a587"
+  },
+  {
+    "path": "native/ranked/fov_asset_patch.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "bbbd05ea54eca39e706043aaea9405192e81cb44c183b83b80ab653f6ebd303c"
+  },
+  {
+    "path": "native/ranked/fov_help_patch.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "caf2976ef599a7caadb7440907b18a63189a9a0f82d722e0a6783bda73b2bda3"
+  },
+  {
+    "path": "native/ranked/guide72.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "acc26d4f8e7a0ab9ca88c2fd53ffd79533f284d10f25dad5b736c60c3321bb8a"
+  },
+  {
+    "path": "native/ranked/gust1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "371691058fd67afcf66b83470e60981fe2d1c025ee3e70028a9a0b8da278fcc5"
+  },
+  {
+    "path": "native/ranked/gust2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "0fbf6c40ef61f44b4ebd77018a167e4e48af5bd98bc16efc78dc098c282d900e"
+  },
+  {
+    "path": "native/ranked/host1_crypto.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "f37f04ebfba23cdd529e5653cde228a54f7b2d907b7df8a75e9f9fa62a8fa16a"
+  },
+  {
+    "path": "native/ranked/host1_net.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "37963fe60973d9b229821d95cd12ecc74919ca1f8e8ed1346c5fd88637c0ac21"
+  },
+  {
+    "path": "native/ranked/host1_ui.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "4664e457bd0c2af715528932c3a55b7d1144dec15792216221d252aaa8c5d500"
+  },
+  {
+    "path": "native/ranked/host_assets.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "e3a55629307836148236f032ac658decafdee39895e36d6a85df8acf0a472f78"
+  },
+  {
+    "path": "native/ranked/jump1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "b5617a0ad77a9b0d0226b2757e982cebbdbe234a0d4f12cd1eb0a1a19eddf549"
+  },
+  {
+    "path": "native/ranked/jump2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "72f74f4c95666a5636586597c97af2afc5e0d8bb1b87df31ff432948b97cc335"
+  },
+  {
+    "path": "native/ranked/match_sink.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "2abbaca8b5dfb63a92efb52a6390bc55028da5af6882ca8125427b54c367cf1b"
+  },
+  {
+    "path": "native/ranked/menu1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "87d452d5e2a9e3e6f6b2c8b56e8808889bc77b5213ed8644c04ff635c47b3f70"
+  },
+  {
+    "path": "native/ranked/menu_assets.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "7367e5538d73bcbbdc6fc82048c2f4aa06c2cf4bb5f6b6fdd5bab9181c38984d"
+  },
+  {
+    "path": "native/ranked/public_map_lifetime2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "389279c074e6c268247977e524c1aafba2ab297b1a210237268a94c992e3b87e"
+  },
+  {
+    "path": "native/ranked/public_map_lifetime2_state.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "34bb7b2c42792fcb3129d5609ccac5d5c2305036de9bf477f73b501049accb99"
+  },
+  {
+    "path": "native/ranked/ranked_assignment_rg3.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "a70e56b0c6461d105545cf74472d5bc46774bdf463017969fc7977695802201e"
+  },
+  {
+    "path": "native/ranked/ranked_bandwidth1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "b1bb02b6c60d3b3219fb13efc35756d594778b30c92c9598e829d2e14694f246"
+  },
+  {
+    "path": "native/ranked/ranked_counted_ri3l.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "6eaddfda64806c6705c08ba8f0791ff4413758564e48eee69ae005734dbdb1d9"
+  },
+  {
+    "path": "native/ranked/ranked_early_join_ri3j.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "360eb5e12ec736473de7967f1fca00efc33f5d54d03977e6e1e90458ab9ddf94"
+  },
+  {
+    "path": "native/ranked/ranked_instance_ri3.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "9df7009611a9ebd949f99c9b5bc52d2fde488acc77e19454336add1a63c7290a"
+  },
+  {
+    "path": "native/ranked/ranked_ownership_ri3k.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "a75c56b2a3d699cbea9f3b2b2695f247080a2a174a5fb9a393162415e0ba9d0a"
+  },
+  {
+    "path": "native/ranked/ranked_ready_rg1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "c627fac6a6d5fe443d19ed345567d993689ce2dc5f104bc5f428dd830088f1c1"
+  },
+  {
+    "path": "native/ranked/ranked_ready_rg3.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "448b39b4c054c4f2ecda57cdfeeaacac6008eafdd23b7e085869a3abaa7266b6"
+  },
+  {
+    "path": "native/ranked/ranked_reservation_ri3h.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "98cbe8ddf85c7b02bcd552cd8fac87b1531c3e92ca9152a0b88fff92372f3e90"
+  },
+  {
+    "path": "native/ranked/ranked_retry_ri4a.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "299880f75f95c67c2fd04ad309e9d58dcf58a67c1b3f13c37eb8357a3b60b872"
+  },
+  {
+    "path": "native/ranked/ranked_rotation.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "25820caa7cfcf030e9b39f892d0f70c5f671e32dd4b400d20b923249a0fa64ce"
+  },
+  {
+    "path": "native/ranked/ranked_team_rg4.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "65eb74e0748a30bf68845fdb8d1d6a431716c0c6c24a36713b5d21e499b65eaf"
+  },
+  {
+    "path": "native/ranked/reject122.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "0453398bb663a8f7ee71500e4ae24e5fb5f30ec69067ee0fdb74e86abaf84cd0"
+  },
+  {
+    "path": "native/ranked/reject125.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "630244441514783e71e5060e3bccdf67b3a26bdc446afd0949c437405a7c5850"
+  },
+  {
+    "path": "native/ranked/round_timer.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "3fa731c6946ef635af00bf5509cc40c8747721fbcd57a1f29d7b3800e58fd106"
+  },
+  {
+    "path": "native/ranked/runtime.c",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "8a1b8c381286090073f59aa79a19e9c88868424833b203efc4151caeefcab218"
+  },
+  {
+    "path": "native/ranked/score_observer.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "f158fea9b8535cf5271bb062ea8edb145f250a86c45d43d75a1f7b4b7f45bd46"
+  },
+  {
+    "path": "native/ranked/score_server.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "421e6abe07bce02f3e5096e3da90fa98d1df6e4892eebdce57d02e40bd701323"
+  },
+  {
+    "path": "native/ranked/selector177_mesh.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "d60c2f65333a8c6fb643d260773d247b4f9409af8959188b33ab321aac00ef5a"
+  },
+  {
+    "path": "native/ranked/selector_trace.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "e1758df314217d820762f510eac1e9adbf7c53a16e3035f11d5b7f2e666be34a"
+  },
+  {
+    "path": "native/ranked/snapshot123.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "9a25508c4e9989d6deb78ad740a4a4aaf33d7160343e6e427fff9e24e60565f9"
+  },
+  {
+    "path": "native/ranked/spell_observer.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "6066fd3252c8c8d932452dec122ed0b789cd93fc9fdb2066a6855a4dae8aea0f"
+  },
+  {
+    "path": "native/ranked/tree_cast_recorder.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "d071f3cb775757cae7cd6ff035c803068f8324759e4e26a1db21ceeca22dcf40"
+  },
+  {
+    "path": "native/ranked/tree_ground2.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "fd497170313214f38bbffa047d486239790dcac58828f0af9b1cb968fcd34098"
+  },
+  {
+    "path": "native/ranked/upcast127.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "86f6d6d79bcf8f249658e8813b32cfafb02842e9e39cdfaa9b3d666dc1b1d79f"
+  },
+  {
+    "path": "native/ranked/weapon_drop1.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "5f81a482293bdb0622c29135f76be095874225da952efe59a0ae829887486f5a"
+  },
+  {
+    "path": "native/ranked/weapon_event_batch.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "cf2de199acf0c5b673879e89cd576c3856a5db2ae2df5ffb1e2d3966a7c5c904"
+  },
+  {
+    "path": "native/ranked/weapon_path17.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "e4a8af9979db3531f8852f752095933b556eb9c0fdb586695ae919553e0eff28"
+  },
+  {
+    "path": "native/ranked/weapon_path_log17.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "aaf1e10f3e13c58f839a7f34bac3f9fcd943be6b97708d4e53f713e19ce5e1a2"
+  },
+  {
+    "path": "native/ranked/weapon_physics11.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "9d6cfcb359014eb26a3a2065794ce90e52963b4dedad0a1a7c06d78507d0948d"
+  },
+  {
+    "path": "native/ranked/weapon_settle13.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "e6a06b260c47610d5d0eb5a49c241e8e5202ee15e21bd576f3947f92379745e2"
+  },
+  {
+    "path": "native/ranked/weapon_sleep14.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "74d3d2c75c0dcda8a704c95bcb45c2ce65f682cdedadc94f4b92a342c003b86f"
+  },
+  {
+    "path": "native/ranked/weapon_wall18.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "61e57a3ec7ed60694a014c694f145a36806305372c2172525e9a39e424819282"
+  },
+  {
+    "path": "native/ranked/weapon_wall20.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "bba964d9c789350296254178e9cfd8dd1962d5f1abe00964cc8df1ceacd32859"
+  },
+  {
+    "path": "native/ranked/weapon_wall7.inc",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "e0bba9f6cfb8474df41bf1ad497ca196a3276b5ccd3b034f8d047a3984be1cce"
+  },
+  {
+    "path": "native/ranked/xlive_generated.c",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "34019edc233f190b2ed8190eadcace15d243e546e8cb6c00e4d23b2dc7f7f9b8"
+  },
+  {
+    "path": "native/ranked/xlive_native_094.def",
+    "source": "ranked 1.5.0.10",
+    "catalogSha256": "2f1f2fcce1cc29060b3a28f3c5a635e4b4144224f4fe097a74c9ea646b39344e"
+  },
+  {
+    "path": "native/resources/hud-checksums.txt",
+    "source": "1.5.0.07",
+    "catalogSha256": "9dc0dcc13f4640b9afd720f16b9de9b08bc77392668d0a69863b5e56575fbf0e"
+  },
+  {
+    "path": "native/resources/hud-members.txt",
+    "source": "1.5.0.07",
+    "catalogSha256": "61f3e38cec49d3056ff87116fd0c7b96904a400098f525b98bd80711a9327d59"
+  },
+  {
+    "path": "native/resources/verify_hud.py",
+    "source": "1.5.0.07 texture verifier",
+    "catalogSha256": "4467b129572a347e5131afe2ca5c606d974247cef8a263129ee892dcadf4bf0d"
+  },
+  {
+    "path": "ops/reference/auth/migrate_https.py",
+    "source": "A3b HTTPS migration",
+    "catalogSha256": "9af952e91025a21ba6cc1fa446447db39396c8805d5afa6c3a007f5df1b0d495"
+  },
+  {
+    "path": "ops/reference/linux/99-shadowrun.conf",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "0eb40007f195b802ef379fd28961874f4bac1d8318ea8eefcdb2c03b42431473"
+  },
+  {
+    "path": "ops/reference/linux/patch_shadowrun_profile.py",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "0534ea298c20aaa68015ef6c3347d5e0b8e65674c12704e829164992edbe9313"
+  },
+  {
+    "path": "ops/reference/linux/run-shadowrun.sh",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "9f288f60dd0a7d89ed9c6e4401267c75b393d05ffe540e4d40b7e763ff18130c"
+  },
+  {
+    "path": "ops/reference/linux/run_directory_server.sh",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "1cc7e8d7e7242e43f965f710d368ec9e250577942331340eec31a2c62f27d32a"
+  },
+  {
+    "path": "ops/reference/linux/shadowrun-dedicated.service",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "e31ea8b25985d04eee9f8f6201ecfd9e2f89addefb50588a36eb1db45481a71f"
+  },
+  {
+    "path": "ops/reference/linux/shadowrun-directory.service",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "5729ba78ebde834f1dae6997c897f68293e07d191a48b714a843e9320c01c7f8"
+  },
+  {
+    "path": "ops/reference/linux/shadowrun-ranked-bot.service",
+    "source": "RL2 unit template",
+    "catalogSha256": "507b82e544199f45be1b3f8312de1bdd3c63cb271f69962664542f705d8ddb70"
+  },
+  {
+    "path": "ops/reference/linux/shadowrun-ranked-worker.service",
+    "source": "RL2 unit template",
+    "catalogSha256": "1c185b1c0521120a0ca2d5940d01bc54e97e9c85f10178c02b9a2a3e239a3ec4"
+  },
+  {
+    "path": "ops/reference/linux/verify-server.sh",
+    "source": "Linux dedicated checkpoint",
+    "catalogSha256": "514f58ebaed6994c9addac2f9056bf538a1489d386353f3e0e463abe42c8b8f7"
+  },
+  {
+    "path": "ops/reference/maintenance/downloads_versions.py",
+    "source": "storage and public service operations",
+    "catalogSha256": "cd43560754f154390cc3aec131fc3daae19151696b5531a25526ca1965db4ac3"
+  },
+  {
+    "path": "ops/reference/maintenance/game_version_backups.py",
+    "source": "storage and public service operations",
+    "catalogSha256": "e60766a23ca87b75432cdfbdfa32aa6a3fc7bb79df8604f813f9037a558aa13a"
+  },
+  {
+    "path": "ops/reference/maintenance/inventory.py",
+    "source": "storage and public service operations",
+    "catalogSha256": "6dbcf7c77df6bea9c451e471a5d5946580b57aededf5a7c1caccbfdaae3e0404"
+  },
+  {
+    "path": "ops/reference/maintenance/journal_budget.py",
+    "source": "journal budget and ranked staging",
+    "catalogSha256": "c5306174e4dd13b7aaad990a13b9e431c427cc16f70abbbcca0de0a2e17a80e0"
+  },
+  {
+    "path": "ops/reference/maintenance/recovery.py",
+    "source": "storage and public service operations",
+    "catalogSha256": "8e386376866f0b5fcb5e13be4bb73cce6e15cd68091e21b36958bad31467ddaa"
+  },
+  {
+    "path": "ops/reference/maintenance/staging_breakdown.py",
+    "source": "journal budget and ranked staging",
+    "catalogSha256": "aff2e0be3348aa9fcf35a7db0214757bb7f82b6cf8519ec0a35aebf2def1ad1c"
+  },
+  {
+    "path": "services/auth/AuthService.cs",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "06b05f74c4409d1ac9e878823131b18aaeb1de434d431ce6427f8f8cc500c911"
+  },
+  {
+    "path": "services/auth/EncryptedSessionStore.cs",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "6ec4fe2cff68872faaffe0c1fea89c1286fc0d18c697e4e9793340f70355054b"
+  },
+  {
+    "path": "services/auth/GameAccessService.cs",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "4370e95b2f838cb7cb627a9cb276089ba9701b5305ca2bdbe34f05d383741e8d"
+  },
+  {
+    "path": "services/auth/Program.cs",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "246545607138c7e0496af261ebb98f24de49667f8d6bb0180b79fd00b71e6252"
+  },
+  {
+    "path": "services/auth/Shadowrun.Auth.csproj",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "7d23d42d600042397b7c5f2c049070fd60e7da88644323cc065ecbfaf3cd92f2"
+  },
+  {
+    "path": "services/auth/deploy/shadowrun-auth-a1.service",
+    "source": "A3 HTTPS auth",
+    "catalogSha256": "60efc18fd5766229911ef8506970e084b3a1eb4bb150ec47a07462177a488a81"
+  },
+  {
+    "path": "services/directory/directory_server.py",
+    "source": "PMN1 directory baseline",
+    "catalogSha256": "816bc5e144860c4a6a36c941278c5f33cbf5b278b6f7c7818dd3baf5c70b68f5"
+  },
+  {
+    "path": "services/directory/mesh_relay_176.py",
+    "source": "RLQ1 relay logging",
+    "catalogSha256": "b1e75c52715ef7131c9909e4cafa346e5015383841ed8125e5a74c0acfe2b3b4"
+  },
+  {
+    "path": "services/directory/sr176_protocol.py",
+    "source": "PMN1 directory baseline",
+    "catalogSha256": "c25246ef06b70cfdd29083e134ca2b42dff4ed752f0ab2eabaac233eaeaec59c"
+  },
+  {
+    "path": "services/player-publisher/hosting.json",
+    "source": "player publish profile",
+    "catalogSha256": "4dfca2d6e9c82fe4718ccf53a4e5ed29aef34f44fa0f5989d9aff60bfdaf8502"
+  },
+  {
+    "path": "services/player-publisher/pkg5_support.py",
+    "source": "1.5.1.0 player publisher",
+    "catalogSha256": "047b52eb463ae75edec3c55f1a649c1a2cef12bed775ee4db0475f1f1eb5685e"
+  },
+  {
+    "path": "services/player-publisher/player-files.json",
+    "source": "player publisher allowlist",
+    "catalogSha256": "1dad9eed131002e44617d2b89b1dca0a5e16fafa6b0121f4f8a27713d0e69efe"
+  },
+  {
+    "path": "services/player-publisher/player_submit.py",
+    "source": "1.5.1.0 player publisher",
+    "catalogSha256": "26f4a5544814f4bd90c5c0d0d038fc0922a4af71441e1348f154e5039bf97923"
+  },
+  {
+    "path": "services/player-publisher/publish_patch.py",
+    "source": "1.5.1.0 player publisher",
+    "catalogSha256": "9b0e01ea0b1f5640950237a939bffda800da3a0563e2f4b5b3e300f2f88d8201"
+  },
+  {
+    "path": "services/ranked/Source/account_envelope.py",
+    "source": "2v2",
+    "catalogSha256": "ff7de172ece64e502a8d14cc7c8cb385903445c5b7223e2583a2f36d84343295"
+  },
+  {
+    "path": "services/ranked/Source/account_links.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "6d13a44d550cdfbb4465a6e783add9e75b3c6e58c9b5fede5c112a144338711d"
+  },
+  {
+    "path": "services/ranked/Source/cancel_match.py",
+    "source": "Cancel",
+    "catalogSha256": "69d17b927e9b703c7d5b0e3438d3f95001516c536bfd98f5b501c0eb52a7de4a"
+  },
+  {
+    "path": "services/ranked/Source/cancel_worker.py",
+    "source": "2v2",
+    "catalogSha256": "ff4531fd53d2844423e7721729ef6f6b241f73fad0326e7518d0dfb62fe080e7"
+  },
+  {
+    "path": "services/ranked/Source/disconnected_result.py",
+    "source": "RDE recovery verifier",
+    "catalogSha256": "5e94c81a364ac315babacce0ddc6f749633ca5d24c34de9bc34e3715a2704b41"
+  },
+  {
+    "path": "services/ranked/Source/discord_bot.py",
+    "source": "2v2",
+    "catalogSha256": "df1fa1f1eac0ee08eebfae81736e6669058a3a7736711886cebc2300d5e0c709"
+  },
+  {
+    "path": "services/ranked/Source/discord_cleanup.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "c6c386514b36d79c1a4f5ef787145a163517b851b10365a120e841a6764ac50f"
+  },
+  {
+    "path": "services/ranked/Source/discord_preflight.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "387d4cfeb6d078f69c32ca0ae558341414913d8aa0f83fadf81b92a12cff1962"
+  },
+  {
+    "path": "services/ranked/Source/duos_baseline.py",
+    "source": "2v2",
+    "catalogSha256": "d84cf10ec8db24cec0c849b8fee260a803668b33a034f8e89999bef71fa6b71c"
+  },
+  {
+    "path": "services/ranked/Source/duos_formula.py",
+    "source": "2v2",
+    "catalogSha256": "732cfe44dda6fa0a48b8a02440ae2c1625e86310c7dd9268c8597ae517806814"
+  },
+  {
+    "path": "services/ranked/Source/duos_ledger.py",
+    "source": "starter 1000 on 2v2",
+    "catalogSha256": "d1ab1041b125ce0a23fdad6b51101e8690c9e4395dacdace8a7ddc70d2a377a4"
+  },
+  {
+    "path": "services/ranked/Source/duos_ratings.py",
+    "source": "starter 1000 on 2v2",
+    "catalogSha256": "640cb8dc89b6328d88aa0cbd64270f4343763775ee7acbb8cc17849200d62712"
+  },
+  {
+    "path": "services/ranked/Source/duos_result_contract.py",
+    "source": "2v2",
+    "catalogSha256": "2ca67664458e37ff2e789c4f2032a092d2a37666185ed517a6bad6892c6027d3"
+  },
+  {
+    "path": "services/ranked/Source/duos_seed_events.py",
+    "source": "starter 1000 on 2v2",
+    "catalogSha256": "a840efa359d25acdc31ca2792cce51d6e24417c7b27ea0a5f12a47151498dc52"
+  },
+  {
+    "path": "services/ranked/Source/early_rejoin_recovery.py",
+    "source": "RDE recovery verifier",
+    "catalogSha256": "b016419049752ce297e82758b4c224792bf7a395826b86fb215b795e0787e05f"
+  },
+  {
+    "path": "services/ranked/Source/host_slots.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "0bc4aa5bc2673e5b1dc29016b762333b210b8488effe91a8c984185e64299a87"
+  },
+  {
+    "path": "services/ranked/Source/host_worker.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "1068e83435f581245dd545ee5d493fc00c2a63c552e894cbb6c35e781700fd4d"
+  },
+  {
+    "path": "services/ranked/Source/hosted_bot.py",
+    "source": "starter 1000 on Cancel",
+    "catalogSha256": "6167dc219f39bef096bf3d412ed562a921b6928c3321ad8846cc164689e200fe"
+  },
+  {
+    "path": "services/ranked/Source/live_awards.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "3db035022be56c8b145f77e7d956eece386ae6f83ff5829cd35d4e4ca352864f"
+  },
+  {
+    "path": "services/ranked/Source/live_bot.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "dc90a8630796fc4cb092d39db1f545222377ca083412b3e7501f7262434d7268"
+  },
+  {
+    "path": "services/ranked/Source/live_bridge.py",
+    "source": "1.5.0.10",
+    "catalogSha256": "48bdbb35e647276d145a806c9c4f2ef8f65ec84c4713215fdc4cbdbf488fcb90"
+  },
+  {
+    "path": "services/ranked/Source/live_formula.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "bed8c39aa3ff53521db29006edb78415592d76179d70a614e43e14423cbdfa7d"
+  },
+  {
+    "path": "services/ranked/Source/live_ledger.py",
+    "source": "starter 1000 on Dynamic-Queues",
+    "catalogSha256": "9940df22299041fcaa76c46fe06888d93d40ddf5634fa2f826756c3820d1d70b"
+  },
+  {
+    "path": "services/ranked/Source/live_result.py",
+    "source": "2v2",
+    "catalogSha256": "2e41b8f358576d7f5be21ee4b1120c7f8bc4051f6ac3a252d72fa416b0b09c47"
+  },
+  {
+    "path": "services/ranked/Source/local_transport.py",
+    "source": "Queue-Series",
+    "catalogSha256": "9d26b9ff8e71838063248525683b42f5e0d426daaf2a33fd19f2b1500085eabd"
+  },
+  {
+    "path": "services/ranked/Source/map_catalog.py",
+    "source": "Queue-Series",
+    "catalogSha256": "2b2b07c5817c9f69288aea7967416d2dc5de398a60ce7fd6e52170fc3deb2eac"
+  },
+  {
+    "path": "services/ranked/Source/match39_recovery.py",
+    "source": "RDE6R review verifier with case pins removed",
+    "catalogSha256": "905ef9d6fdd3afc003b570040d5dd09bebb6d82153e0033ec47c508e82975182"
+  },
+  {
+    "path": "services/ranked/Source/match_result_contract.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "66e01220383ddc8578d90bef9bb52b9b98841a4a4ffec1ead84df5c12ef57fbf"
+  },
+  {
+    "path": "services/ranked/Source/midround_rejoin_recovery.py",
+    "source": "RDE recovery verifier",
+    "catalogSha256": "73531300974e6464141e608a97287e429631bbedd01eb646355fceadc71d4bea"
+  },
+  {
+    "path": "services/ranked/Source/performance_features.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "dff8f0805200ffc4516d15a4dbece5cc2aa3b14181eae11624a683c562ee76cd"
+  },
+  {
+    "path": "services/ranked/Source/performance_policy.json",
+    "source": "ranked performance fields",
+    "catalogSha256": "eda94687d9fed9925665e72c4e01d95096353387cd252d0c53da833d01251b14"
+  },
+  {
+    "path": "services/ranked/Source/persistent_award.py",
+    "source": "single-server BO3",
+    "catalogSha256": "d212074cccadb89daa783a6e7e2c437b73d46e8c303181ca05d0fa109c97feb1"
+  },
+  {
+    "path": "services/ranked/Source/pilot.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "825d93b239491de1c07d00aee8e83af45a8828a10c5609e480b5c7cc4b1a13ab"
+  },
+  {
+    "path": "services/ranked/Source/player_cancel.py",
+    "source": "Cancel",
+    "catalogSha256": "cbf6cb7a5e9387baad76a9d4cd665031e1869460ea1c5a7059a83155180eb3dc"
+  },
+  {
+    "path": "services/ranked/Source/queue_core.py",
+    "source": "starter 1000 on Dynamic-Queues",
+    "catalogSha256": "324e7bd7089ef149552974e46daef7f451ec7e1e97872851d6842e9c041b8bdf"
+  },
+  {
+    "path": "services/ranked/Source/queue_maps.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "871326606e9b58392dc9b4c1d61cddf7798c92fa0d3493df67c9ee77e0289b5c"
+  },
+  {
+    "path": "services/ranked/Source/queue_request.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "3f9ae7055846c8101de5f167aec88e267f2195ab869d054f273fdc30e8f05c7a"
+  },
+  {
+    "path": "services/ranked/Source/queue_timeout.py",
+    "source": "2v2",
+    "catalogSha256": "0f854ddd8a488b7aa139d6bc7253f815bed0a51959338e0c7e6d468057deb31d"
+  },
+  {
+    "path": "services/ranked/Source/queue_timeout_discord.py",
+    "source": "ranked 2v2 sources",
+    "catalogSha256": "741319b1209d458871c4241487ddd90ac361aa6c891009c0c58bbce7feb2b632"
+  },
+  {
+    "path": "services/ranked/Source/ranked_admin.py",
+    "source": "2v2",
+    "catalogSha256": "7f7f789075459101d709b0dcd0cf9d62c4ac4c6c40f901d1f70854ba800930d3"
+  },
+  {
+    "path": "services/ranked/Source/ranked_board.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "143e702dc381ce8ec22d8f088cc07512b9f6c070914f72ab3d0eb293403d7228"
+  },
+  {
+    "path": "services/ranked/Source/ranked_ladders.py",
+    "source": "2v2",
+    "catalogSha256": "28ac0b591eee4d22227fa669f249ee413615ddf214cefe5103d8cfc953f725a9"
+  },
+  {
+    "path": "services/ranked/Source/ranked_legacy_seeds.py",
+    "source": "starter 1000 on legacy seed logic",
+    "catalogSha256": "f4936fed05a6724a710232616b07207a66af51bbfa0f806e32cba56e6f31b054"
+  },
+  {
+    "path": "services/ranked/Source/ranked_queues.py",
+    "source": "starter 1000 on Dynamic-Queues",
+    "catalogSha256": "bb656d4b6c2f18e0949ddc7a100b5996ee1c97a9fdfddc4ec2928374bae14bd1"
+  },
+  {
+    "path": "services/ranked/Source/ranked_standings.py",
+    "source": "2v2",
+    "catalogSha256": "0f273e868d4ee29690515f94be8c92b9c812527a08fbc54d863272b58b1b298b"
+  },
+  {
+    "path": "services/ranked/Source/results_post.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "3123a54296b4db0f9fcf7203c0b3c99b827ec08222b313abd0574d8ae9082bc4"
+  },
+  {
+    "path": "services/ranked/Source/reviewed_result.py",
+    "source": "RL2c",
+    "catalogSha256": "9856cd0f637e88de9344f0ee75f9777884629dace6b050d8bd56c1b3fa1c3ed3"
+  },
+  {
+    "path": "services/ranked/Source/rq8_voice.py",
+    "source": "2v2",
+    "catalogSha256": "cca234cc24c0da19a76f6e8893077033ba5ff8b8bd138bf32f44c10d24ba71a6"
+  },
+  {
+    "path": "services/ranked/Source/series_map_identity.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "b084935a3ea374ef363da5b371a9ce9715affac7cdeb6cbe74f3567b913be79c"
+  },
+  {
+    "path": "services/ranked/Source/series_queue.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "575532b660c6704ea841a0d99baba119a913b71cfa3f381b97e7e980c101b8a9"
+  },
+  {
+    "path": "services/ranked/Source/series_score.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "0bdbb38ec1eec9fa29cd81f8a5661c9082b7d03de9463bfd862d084f2a98393b"
+  },
+  {
+    "path": "services/ranked/Source/ssh_bridge.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "9e4d3d700dd0b84f4016223e6eccf0295a4eda8d7d1a60f3c95d64e4af2479b3"
+  },
+  {
+    "path": "services/ranked/Source/starter_elo.py",
+    "source": "starter 1000",
+    "catalogSha256": "55f445eddcf509ad9e77f24264d12d09510eab8f12ea134a9e49c9691d801e78"
+  },
+  {
+    "path": "services/ranked/Source/starter_migration.py",
+    "source": "two-ladder starter-1000 cutover",
+    "catalogSha256": "7d26c37c8cda2976b4a4e387b85e9f05dad3686d325f78e311bc334c9d8b154c"
+  },
+  {
+    "path": "services/ranked/Source/terminal_result.py",
+    "source": "RDE recovery verifier",
+    "catalogSha256": "ff024993fcf42ab68119050ad3582e4a87f8835d066c74b47efe6de0a8a51941"
+  },
+  {
+    "path": "services/ranked/payload/assigned_results.py",
+    "source": "Results-and",
+    "catalogSha256": "f06bddb8bbc54740d7ccd89fc9f618acc57ead203e2f7b1ee866e43a8c9d0dae"
+  },
+  {
+    "path": "services/ranked/payload/compare.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "c49f63b1ca207848742d8314778d6436a79a2415512fd48092545475e49ca27d"
+  },
+  {
+    "path": "services/ranked/payload/delivery.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "66946d0bbca9e9f73dd8d67c39ca755c9feca0ad00fae6ad46563289216b5bee"
+  },
+  {
+    "path": "services/ranked/payload/early_rejoin_results.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "3a6a441b9d98e4dcb9d4a47422470de14846286f026378d5bfa23ff16d0814c6"
+  },
+  {
+    "path": "services/ranked/payload/export_results.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "99c689696bc1848ddce6664cdaea7a31d1cc5c6d4afdb4ccbb5be41827ec4828"
+  },
+  {
+    "path": "services/ranked/payload/instance_results.py",
+    "source": "1.5.0.10",
+    "catalogSha256": "bbf4a9c2610b123f4cdf0b1c4cfda1dea03d1a1be377b2aff41c4da8c018a459"
+  },
+  {
+    "path": "services/ranked/payload/joinable.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "86d581e44c28bc0af511f3c5756028b30ff6d343de3d4af328e2932a0b073655"
+  },
+  {
+    "path": "services/ranked/payload/lifecycle.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "364634106228e39f16596ea7b7c6ad510607ca19db0cf64269c0f8a75f87ddaf"
+  },
+  {
+    "path": "services/ranked/payload/live_delivery.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "cc6351b1a1025678d452567678f4817176c60c5e5a0f7a4dd53682b46aa99b11"
+  },
+  {
+    "path": "services/ranked/payload/map_catalog.py",
+    "source": "Queue-Series",
+    "catalogSha256": "2b2b07c5817c9f69288aea7967416d2dc5de398a60ce7fd6e52170fc3deb2eac"
+  },
+  {
+    "path": "services/ranked/payload/map_label.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "e9e95dae8f7384c09bfe9d5219abe67236c7bb8b8ab63eb5fd49158bcc960e74"
+  },
+  {
+    "path": "services/ranked/payload/match_assignment.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "61ff52fc9f7bed804a54ffce6668417c6a7905f2a84c1e33952b09e2ece6a320"
+  },
+  {
+    "path": "services/ranked/payload/match_outcome_results.py",
+    "source": "Results-and",
+    "catalogSha256": "c1a8680352d2e3afb4de662b1982aa4394020bbbb26607a65e458928f66702a6"
+  },
+  {
+    "path": "services/ranked/payload/match_rejoin_results.py",
+    "source": "Results-and",
+    "catalogSha256": "df81168e05bf14250546cb19ec3c8f62751dbe96d1c86de410b56d4a785bd6f2"
+  },
+  {
+    "path": "services/ranked/payload/midround_rejoin_results.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "abf3c6af983d34530f87574a2f5cc2bd2917bd25bfc254f97e469d7bd3175731"
+  },
+  {
+    "path": "services/ranked/payload/observation_intake.py",
+    "source": "RL2e",
+    "catalogSha256": "5963a5c155846257240960c80f830b697f156589f11e93e728c59e503ce919ac"
+  },
+  {
+    "path": "services/ranked/payload/observer.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "39bc0bc7da20805b32e4a248ba2dd32b33d006b96fcd5c29d24a00e4cdb4e958"
+  },
+  {
+    "path": "services/ranked/payload/preflight.py",
+    "source": "RL2e",
+    "catalogSha256": "7ff37ecc23630d3f708311da4638f0aee3896d276856bf5ad999198c50ff2356"
+  },
+  {
+    "path": "services/ranked/payload/ready_capture.py",
+    "source": "split feeds race capture",
+    "catalogSha256": "3e1bdadfececf8a048f625971c7aeca8708eae66dc0eb473cf600312961954d8"
+  },
+  {
+    "path": "services/ranked/payload/resource_check.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "56f0b9984db66c8c9b2d163d0925c343f1c39a754a9e1404ecbf922f9f24418d"
+  },
+  {
+    "path": "services/ranked/payload/resource_trace.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "8c65a8fd93f1dea2ede56a6ed18f2a84317780afceb677f9a7a1b517e1858624"
+  },
+  {
+    "path": "services/ranked/payload/result_inbox.py",
+    "source": "RX2 receipt ingestion",
+    "catalogSha256": "0168f0f51e12e6afb5bdee0d229f310bb4a0b76f2cc256a09105a426fa221908"
+  },
+  {
+    "path": "services/ranked/payload/retained_results.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "5f5550f7cc50c5018fa44bbae226c023a9b8866ac8f80a64b67ba5f8129e2ff7"
+  },
+  {
+    "path": "services/ranked/payload/rq3_runner.py",
+    "source": "Dynamic-Queues",
+    "catalogSha256": "bd4a19960ae679881d1bfc9e2611d3e8211f36fa79ebfe755411a36bb87765e3"
+  },
+  {
+    "path": "services/ranked/payload/runner.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "49a6cef80632c37bfcbb025a5be4dc8d3deb89289f230cb53b6ca2861d975c13"
+  },
+  {
+    "path": "services/ranked/payload/scoreboard.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "f5a0cd0559619a05447b976086640de8df70bfaff306dd4981b5ca2cc2f3368d"
+  },
+  {
+    "path": "services/ranked/payload/scoreboard_report.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "6201f623638af106e0acb324ef36ec755a59c02b6ef185923a288277a21e901c"
+  },
+  {
+    "path": "services/ranked/payload/series_session.py",
+    "source": "1.5.0.09",
+    "catalogSha256": "d8d0c1b82bc45de5387dc963d88764b5c1b6dca9fe9ad837afc2c947d8a884c0"
+  },
+  {
+    "path": "services/ranked/payload/shared_assets.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "206bcd852dd6cfc5bd8ddc36de1e09f44d115851936f16e9112ec81ba287758e"
+  },
+  {
+    "path": "services/ranked/payload/single_match.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "d621f42e3455a77241e3700c1d343484a045cea002d389f059873ef2d4b4d3df"
+  },
+  {
+    "path": "services/ranked/payload/slot_config.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "d31e8625138ceb8da74f869eeff4144cbf7c7ea9087af835c0c43ba925010e1f"
+  },
+  {
+    "path": "services/ranked/payload/window_snapshot.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "67791c0d1a23f527dc4843d579e56cf265eaba1fde0f8b0fb7a88dacef1bddb6"
+  },
+  {
+    "path": "services/ranked/payload/wire_observer.py",
+    "source": "RL2 baseline",
+    "catalogSha256": "00e77c5438860c46e39a74d760476c8ed5f9e72e782746af6483759c6cd7ba56"
+  },
+  {
+    "path": "services/webfeed/__main__.py",
+    "source": "split website feeds",
+    "catalogSha256": "1a82983fe28e670f03a8b317fbb325c156b5cc9f4dd96c8226fd485a6fe8dee3"
+  },
+  {
+    "path": "services/webfeed/feed.py",
+    "source": "split website feeds",
+    "catalogSha256": "7f72dd7f13bac311d045cf80fcb2587068ff1c5232048d39d91431f88d7f202a"
+  },
+  {
+    "path": "services/webfeed/install.py",
+    "source": "split website feeds",
+    "catalogSha256": "a156c0df52d672ace0ee0c08d6e6ec0e8b80c4ff72cc249e3660abe9cb80245a"
+  },
+  {
+    "path": "services/webfeed/projection.py",
+    "source": "split website feeds",
+    "catalogSha256": "b49b89949b8883163ffee8969a2b2d8146d8c55ac5ddb15032f2608e9c0a2154"
+  },
+  {
+    "path": "services/webfeed/publish.py",
+    "source": "split website feeds",
+    "catalogSha256": "3ee50ff8aeedc1ad0589af9bd99455e4545712c20878fe39eed77f9985f2d5b6"
+  },
+  {
+    "path": "services/webfeed/race_capture.py",
+    "source": "split website feeds",
+    "catalogSha256": "6a73ce55cd8f6ae3dc197590f9f066fb5ca5962f3fd65fb5d1b6b0efd290500e"
+  },
+  {
+    "path": "services/webfeed/ready_capture.py",
+    "source": "split website feeds",
+    "catalogSha256": "3e1bdadfececf8a048f625971c7aeca8708eae66dc0eb473cf600312961954d8"
+  },
+  {
+    "path": "verification/1.5.1.0/1.5.0.10-clock.json",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "6253201abe7ebfc5253bfa21dc59760db714bdf26fd48b720c1271b9b3c092c6"
+  },
+  {
+    "path": "verification/1.5.1.0/1.5.1.0-clock.json",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "dc241a18dfc8691bf7d18bf7cb8699c90e7f095b2a764034f948e87f5e2f9b60"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/1.5.1.0-rvas.json",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "64cfd0ac5b9a84f6aaeafb8f2c6f01ad1cecc7f2d7de909b0e28c3396bd36a9b"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/10-rvas.json",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "f456a3cfcf438f8bbf3eeb7e67a2039f179c2e3166221269893c13e4b6a7b620"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/bank_actions.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "5e3bb10dd5595b7a1ac0b616351c7a115ccbf8aaf918e3413f24a9528f1d6acd"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/bank_fixture.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "2c42c180fe13514accfc6ff926df028c0ae58ad9efcfc1a8b478bf7f6d3d45e6"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/camera_fixture.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "6109cb18c8cd68872b5347da6622e0b00d24ca9fdc7056db76ead427a188b414"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/test_candidate.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "824d07d4004ae83170cd3486a3e57242711ecdee060ada5ec7a33246456f51ee"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/test_revive.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "cbbe74f09482cdec8e79e6c37c36210740d52725e691f1c5840362cfc96ef42b"
+  },
+  {
+    "path": "verification/1.5.1.0/Audio/test_revive_dispatch.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "c673ba9855ca5f5d2385a8c37d9d649cb573a44a75e268b5f7cc071405cdc882"
+  },
+  {
+    "path": "verification/1.5.1.0/Verification.md",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "dfc67de3dda13718f83697a41c92305182398449d1f6cdb7746ca2c99a699e7b"
+  },
+  {
+    "path": "verification/1.5.1.0/test_clock.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "b6346dfc71882191a598d2711066f6234b55f5afbf9bea714bba095778230498"
+  },
+  {
+    "path": "verification/1.5.1.0/test_shipping_clock.py",
+    "source": "1.5.1.0 developer verification",
+    "catalogSha256": "22514986ca8ef0a836646a81345babd5578739f0a9ec549ff49c31d7f1a2b8f7"
+  }
+]

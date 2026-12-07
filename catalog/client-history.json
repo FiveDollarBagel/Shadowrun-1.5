@@ -1,0 +1,202 @@
+{
+  "1.5.0.01": {
+    "previous": "1.5",
+    "reversePatch": "history/client/1.5.0.01-to-1.5.patch",
+    "changedClientSourceFiles": [
+      "browser_asset1.inc",
+      "browser_asset_data.inc",
+      "browser_ui1.inc",
+      "build_a1.py",
+      "chat_net.inc",
+      "client_identity25.inc",
+      "fov1.inc",
+      "host_capacity1.inc",
+      "host_metrics1.inc",
+      "join_progress1.inc",
+      "join_progress2.inc",
+      "join_progress3.inc",
+      "join_progress3_readiness.inc",
+      "kbm2_test_probe.c",
+      "lobby_join1.inc",
+      "make_browser_asset.py",
+      "make_matchinfo_asset.py",
+      "matchinfo1.inc",
+      "matchinfo_asset.inc",
+      "menu_hd15.inc",
+      "multiplayer1.inc",
+      "network_pacing4.inc",
+      "pm1.inc",
+      "private_name1.inc",
+      "refresh_rate1.inc",
+      "selector177_mesh.inc",
+      "turn_jitter1.inc",
+      "weapon_slot_guard1.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.02": {
+    "previous": "1.5.0.01",
+    "reversePatch": "history/client/1.5.0.02-to-1.5.0.01.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "profile_pa1.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.03": {
+    "previous": "1.5.0.02",
+    "reversePatch": "history/client/1.5.0.03-to-1.5.0.02.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "multiplayer1.inc",
+      "private_bandwidth1.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.04": {
+    "previous": "1.5.0.03",
+    "reversePatch": "history/client/1.5.0.04-to-1.5.0.03.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "host1_net.inc",
+      "multiplayer1.inc",
+      "private_bandwidth1.inc",
+      "private_bandwidth2.inc",
+      "tree_ground2.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.05": {
+    "previous": "1.5.0.04",
+    "reversePatch": "history/client/1.5.0.05-to-1.5.0.04.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "death_audio.inc",
+      "kbm2.inc",
+      "kbm25_input.inc",
+      "kbm2_test_probe.c",
+      "kbm5_native_hud.inc",
+      "keyboard_defaults1.inc",
+      "tutorial_keys.inc",
+      "verify_kbm25.py",
+      "verify_kbm3.py",
+      "verify_tutorial_keys.py",
+      "xlive_generated.c",
+      "xlive_native_094.def"
+    ]
+  },
+  "1.5.0.06": {
+    "previous": "1.5.0.05",
+    "reversePatch": "history/client/1.5.0.06-to-1.5.0.05.patch",
+    "changedClientSourceFiles": [
+      "arm_lens.inc",
+      "arm_model.inc",
+      "build_a1.py",
+      "dxvk_interval.inc",
+      "fov1.inc",
+      "make_video_bloom.py",
+      "refresh_rate1.inc",
+      "tree_ground2.inc",
+      "video_bloom.inc",
+      "video_bloom_assets.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.07": {
+    "previous": "1.5.0.06",
+    "reversePatch": "history/client/1.5.0.07-to-1.5.0.06.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "dwarf_essence.inc",
+      "hd1.inc",
+      "host1_net.inc",
+      "host1_ui.inc",
+      "host_rules_assets.inc",
+      "make_rules_assets.py",
+      "menu_native16.inc",
+      "private_rules.inc",
+      "private_rules_sync.inc",
+      "private_rules_ui.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.08": {
+    "previous": "1.5.0.07",
+    "reversePatch": "history/client/1.5.0.08-to-1.5.0.07.patch",
+    "changedClientSourceFiles": [
+      "ability_capture.inc",
+      "ability_models.inc",
+      "build_a1.py",
+      "chat_local1.inc",
+      "chat_net.inc",
+      "chat_visual.inc",
+      "death_audio.inc",
+      "guide72.inc",
+      "host1_net.inc",
+      "host1_ui.inc",
+      "host_rules_assets.inc",
+      "kbm2.inc",
+      "make_matchinfo_asset.py",
+      "make_rules_assets.py",
+      "matchinfo1.inc",
+      "matchinfo_asset.inc",
+      "menu_hd15.inc",
+      "menu_native16.inc",
+      "multiplayer1.inc",
+      "network_diag1.inc",
+      "player_trace_cleanup.inc",
+      "private_rule_models.inc",
+      "private_rules.inc",
+      "private_rules_sync.inc",
+      "private_rules_ui.inc",
+      "round_timer.inc",
+      "rule_fields.inc",
+      "rule_ratios.inc",
+      "rules_number_input.inc",
+      "score_client.inc",
+      "weapon_event_batch.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.09": {
+    "previous": "1.5.0.08",
+    "reversePatch": "history/client/1.5.0.09-to-1.5.0.08.patch",
+    "changedClientSourceFiles": [
+      "build_a1.py",
+      "death_audio.inc",
+      "host1_net.inc",
+      "private_rule_models.inc",
+      "private_rules.inc",
+      "private_rules_sync.inc",
+      "score_client.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.0.10": {
+    "previous": "1.5.0.09",
+    "reversePatch": "history/client/1.5.0.10-to-1.5.0.09.patch",
+    "changedClientSourceFiles": [
+      "dedicated_guest_room.inc",
+      "host1_net.inc",
+      "kbm18_prompt_panel.inc",
+      "kbm2.inc",
+      "private_rules_sync.inc",
+      "tutorial_keys.inc",
+      "xlive_generated.c"
+    ]
+  },
+  "1.5.1.0": {
+    "previous": "1.5.0.10",
+    "reversePatch": "history/client/1.5.1.0-to-1.5.0.10.patch",
+    "changedClientSourceFiles": [
+      "death_audio.inc",
+      "kbm18_prompt_panel.inc",
+      "kbm2.inc",
+      "private_rules_sync.inc",
+      "round_timer.inc",
+      "tutorial_keys.inc",
+      "verify_tutorial_assignment.py",
+      "verify_tutorial_keys.py"
+    ]
+  }
+}
