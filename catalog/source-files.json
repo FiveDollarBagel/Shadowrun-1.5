@@ -1920,6 +1920,31 @@
     "catalogSha256": "0534ea298c20aaa68015ef6c3347d5e0b8e65674c12704e829164992edbe9313"
   },
   {
+    "path": "ops/reference/linux/public/DedicatedServer.ini",
+    "source": "Linux dedicated checkpoint 199.20.3 (public host reference)",
+    "catalogSha256": "e1a4a6d85a865a88a642c949a99df10028d4fbc5e35b478ff5e6ee9e17ed0496"
+  },
+  {
+    "path": "ops/reference/linux/public/INSTALL_AND_LAUNCH_TEST_SERVER.cmd",
+    "source": "Linux dedicated checkpoint 199.20.3 (public host reference)",
+    "catalogSha256": "4ce8a0b4c3537511d8736ca0d159596432ec4fe2ee9241c7a86d53ffa49deb1e"
+  },
+  {
+    "path": "ops/reference/linux/public/MapList.ini",
+    "source": "Linux dedicated checkpoint 199.20.3 (public host reference)",
+    "catalogSha256": "295a03b8ab4590990bed641472d0af579b64712570d0787f3208af601aab162c"
+  },
+  {
+    "path": "ops/reference/linux/public/pccompat_headless.c",
+    "source": "Linux dedicated checkpoint 199.20.3 (public host reference)",
+    "catalogSha256": "a114b084c7ed8a1e3c8109bcf710a9992aef01e03d19e4a8e36e523a0c4f7407"
+  },
+  {
+    "path": "ops/reference/linux/public/shadowrun_online.ini",
+    "source": "Linux dedicated checkpoint 199.20.3 (public host reference)",
+    "catalogSha256": "f9caccbabff27344585f26af1a841457c6d79ed8ddf94ca1b23ce2d816fd77f8"
+  },
+  {
     "path": "ops/reference/linux/run-shadowrun.sh",
     "source": "Linux dedicated checkpoint",
     "catalogSha256": "9f288f60dd0a7d89ed9c6e4401267c75b393d05ffe540e4d40b7e763ff18130c"
