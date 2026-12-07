@@ -1,0 +1,10 @@
+{
+  "bootstrap": "ec6832a781ecbfd967db94e5e0173757c0cf24551c412623227309d2add5786e",
+  "files": {
+    "Payload/xlive.dll": "d269c55b567ff7a9aa53074d210f1410f86648e521d9dbefb2d769d792a48f14",
+    "patch.json": "5fc229b1ba1d1b9e7f3b6e15a4d2eb01593f784930d46a089a43f7f550f1d73f",
+    "Tools/hosting.json": "ea68c371cb27cd99946c5394722802bd158557de8966f713ddf28db15817fca4",
+    "Tools/pkg5_support.py": "047b52eb463ae75edec3c55f1a649c1a2cef12bed775ee4db0475f1f1eb5685e",
+    "Tools/publish_patch.py": "9b0e01ea0b1f5640950237a939bffda800da3a0563e2f4b5b3e300f2f88d8201"
+  }
+}
