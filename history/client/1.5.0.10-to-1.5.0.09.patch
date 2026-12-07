@@ -1,0 +1,455 @@
+--- a/dedicated_guest_room.inc
++++ /dev/null
+@@ -1,92 +0,0 @@
+-/* Dedicated rematches reuse UDP slots. The selected directory KID owns the
+- * guest routes; the retail flags-5 session owns teardown but has its own KID.
+- * These lifecycle calls are serialized by host_lock. */
+-static struct {
+-    XNKID kid;
+-    HANDLE owner;
+-    DWORD selected, launching;
+-} dedicated_guest;
+-
+-static int dedicated_guest_mesh_owns(DWORD vip, const XNKID *kid) {
+-    DWORD i;
+-    int found=0;
+-    for(i=0;i<SR176_MAX_PEERS;i++){
+-        SR176_PEER *p=&g_sr176_peers[i];
+-        if(!p->used||p->virt_ip!=vip)continue;
+-        if(!host_equal(p->sid,kid->ab,8))return 0;
+-        found=1;
+-    }
+-    return found;
+-}
+-
+-static void dedicated_guest_retire(void) {
+-    DWORD i;
+-    XNKID *kid=&dedicated_guest.kid;
+-    if(!dedicated_guest.selected)return;
+-    if((g_auto_relay_candidate && auto_relay_kid_equal(kid)) ||
+-       (g_relay_peer_active && relay_kid_equal(kid)))
+-        auto_relay_session_reset();
+-    for(i=0;i<SR_PEER_MAP_MAX;i++){
+-        SR_PEER_MAP *m=&g_peer_map[i];
+-        if(!m->active)continue;
+-        if(!peer_kid_equal(m,kid) &&
+-           (m->kid_valid||!dedicated_guest_mesh_owns(m->virt_ip,kid)))continue;
+-        if(g_inbound_hint_virt_ip==m->virt_ip)g_inbound_hint_armed=0;
+-        m->active=0;
+-    }
+-    for(i=0;i<SR176_MAX_PEERS;i++){
+-        SR176_PEER *p=&g_sr176_peers[i];
+-        if(p->used&&host_equal(p->sid,kid->ab,8))p->used=0;
+-    }
+-    for(i=0;i<SR176_MAX_SESSIONS;i++){
+-        SR176_SESSION *s=&g_sr176_sessions[i];
+-        if(s->used&&host_equal(s->sid,kid->ab,8))mem_zero(s,sizeof(*s));
+-    }
+-    if(punch_kid_equal(kid))g_punch_host_active=0;
+-    mem_zero(&dedicated_guest,sizeof(dedicated_guest));
+-}
+-
+-static void dedicated_guest_select(const SRD_MATCH *match) {
+-    int dedicated=loc_is_dedicated(match)&&(match->flags&0x10000000UL);
+-    SR_SESSION_SLOT *previous=session_from_handle(dedicated_guest.owner);
+-    /* A later deletion still frees this exact slot. Its session-wide browser
+-       cleanup already belongs to the new selection, even for private games. */
+-    if(previous)previous->superseded_guest=1;
+-    if(dedicated_guest.selected &&
+-       (!dedicated||!host_equal(dedicated_guest.kid.ab,match->info,8)))
+-        dedicated_guest_retire();
+-    if(dedicated){
+-        /* A fresh attempt can overlap the previous handle for this same room. */
+-        dedicated_guest.owner=0;
+-        dedicated_guest.launching=0;
+-    }
+-    if(dedicated && !dedicated_guest.selected) {
+-        memcpy(dedicated_guest.kid.ab,match->info,8);
+-        dedicated_guest.selected=1;
+-    }
+-}
+-
+-static void dedicated_guest_begin(DWORD flags,const BYTE *kid,HANDLE owner) {
+-    if(!dedicated_guest.launching || !owner || dedicated_guest.owner)return;
+-    if(flags!=5 && ((flags&1)||!host_equal(dedicated_guest.kid.ab,kid,8)))return;
+-    dedicated_guest.launching=0;
+-    dedicated_guest.owner=owner;
+-}
+-
+-/* An outgoing match/party can close while a newer room is obtaining admission
+- * or waiting for its local handle. Closing that unrelated handle still goes
+- * through the normal per-handle close, without resetting the selected room. */
+-static int dedicated_guest_delete(HANDLE h) {
+-    int reset=1;
+-    SR_SESSION_SLOT *slot;
+-    host_lock();
+-    slot=session_from_handle(h);
+-    if(slot && slot->superseded_guest)reset=0;
+-    else if(dedicated_guest.selected) {
+-        if(h&&h==dedicated_guest.owner)dedicated_guest_retire();
+-        else if(dedicated_guest.owner||dedicated_guest.launching||
+-                (g_a2_target&&g_host_client.state))reset=0;
+-    }
+-    host_unlock();
+-    return reset;
+-}
+--- a/host1_net.inc
++++ b/host1_net.inc
+@@ -21,7 +21,6 @@
+ }
+ static void host_proof(const BYTE *key,const BYTE*p,BYTE*out){BYTE m[72];memcpy(m,p+8,56);memcpy(m+56,p+96,16);host_hmac(key,m,sizeof(m),out);host_wipe(m,sizeof(m));}
+ #include "admission_client_a2.inc"
+-#include "dedicated_guest_room.inc"
+ static void host_send(const BYTE*p,const SOCKADDR_IN*to){if(g_game_socket!=INVALID_SOCKET)XSocketSendTo(g_game_socket,(const char*)p,HOST_WIRE_SIZE,0,to,sizeof(*to));}
+ /* The retail GameManager supplies this eight-byte KID to XNetXnAddrToInAddr.
+  * A joining player's concurrent flags-5 XSession has its own, unrelated KID.
+@@ -167,10 +166,8 @@
+ static void host_client_cancel(void){host_lock();host_wipe(&g_host_client,sizeof(g_host_client));g_a2_target=0;g_a2_proof_ready=0;host_unlock();}
+ static __declspec(noinline) int host_client_begin(DWORD owner,SRD_MATCH*m,const unsigned short*password){IN_ADDR vip;BYTE key[32],nonce[16];XUID uid=0;
+  if(!host_key(password,key)||!host_random(nonce,16)){host_wipe(key,32);return 0;}
+- if(XUserGetXUID(0,&uid)!=0){host_wipe(key,32);return 0;}
+- host_client_cancel();host_lock();dedicated_guest_select(m);host_unlock();
+- if(XNetXnAddrToInAddr((XNADDR*)(m->info+8),(XNKID*)m->info,&vip)!=0){host_wipe(key,32);return 0;}
+- host_lock();score_clear();rules_unpair();g_host_client.state=1;g_host_client.start=host_now();g_host_client.last=g_host_client.start-600;g_host_client.owner=owner;g_host_client.xuid=uid;g_a2_target=(m->flags&0x10000000UL)!=0;
++ if(XUserGetXUID(0,&uid)!=0||XNetXnAddrToInAddr((XNADDR*)(m->info+8),(XNKID*)m->info,&vip)!=0){host_wipe(key,32);return 0;}
++ host_client_cancel();host_lock();score_clear();rules_unpair();g_host_client.state=1;g_host_client.start=host_now();g_host_client.last=g_host_client.start-600;g_host_client.owner=owner;g_host_client.xuid=uid;g_a2_target=(m->flags&0x10000000UL)!=0;
+  memcpy(g_host_client.key,key,32);memcpy(g_host_client.nonce,nonce,16);memcpy(g_host_client.sid,m->info,8);g_host_client.target.sin_family=AF_INET;g_host_client.target.sin_addr=vip;g_host_client.target.sin_port=((XNADDR*)(m->info+8))->wPortOnline;host_unlock();
+  /* HOST13: accelerate only the HOST1 pre-auth path. Keep selector174's global
+     12-send direct-first policy unchanged for every other join. A HOST1 player
+--- a/kbm18_prompt_panel.inc
++++ b/kbm18_prompt_panel.inc
+@@ -12,7 +12,7 @@
+ typedef struct {DWORD resource,view,type,texture,asset[20],command[40];} KBM18_PANEL;
+ static KBM18_PANEL g_kbm18_panels[KBM18_MAX];
+ static int kbm18_matches(DWORD view){
+- DWORD now,manager,human,chapter=0;
++ DWORD now,manager;
+  if(!g_kbm18_installed||!g_kbm5_installed||g_kbm5_capture||
+     !view||view!=g_kbm5_hide_view||!pGetTickCount||!pGetCurrentThreadId||
+     pGetCurrentThreadId()!=g_kbm5_thread)return 0;
+@@ -29,15 +29,7 @@
+   g_kbm4_device_result=kbm2_device_gate(manager);g_kbm4_device_tick=now;
+  }
+  if(g_kbm4_device_result)return 0;
+- if(!guide72_range(view,0x48c,0)||!*(BYTE*)KBM5_PTR(view+0x14)||!*(BYTE*)KBM5_PTR(view+0x50))return 0;
+- /* The Chapter 2 wheel uses its original highlighted-item help, including
+-  * the numbered slot instructions. Let the title draw its panel and text. */
+- human=kbm1_resolve(kbm1_u32(view+0x460),0x694);
+- if(human&&*(BYTE*)KBM5_PTR(human+0x67c)){
+-  tk_training_selection(&chapter);
+-  if(chapter==2)return 0;
+- }
+- return 1;
++ return guide72_range(view,0x48c,0)&&*(BYTE*)KBM5_PTR(view+0x14)&&*(BYTE*)KBM5_PTR(view+0x50);
+ }
+ static void kbm18_panel_command(DWORD cmd){
+  DWORD i,type;
+--- a/kbm2.inc
++++ b/kbm2.inc
+@@ -134,7 +134,7 @@
+ }
+ /* Gate codes are intentionally evidence-based rather than inferred input-mode
+  * enums. The old KBM1 mode_raw global is a language selector, NOT input mode. */
+-enum { TK_NORMAL, TK_LESSON, TK_BOT, TK_PENDING, TK_IDLE, TK_ASSIGNMENT };
++enum { TK_NORMAL, TK_LESSON, TK_BOT, TK_PENDING, TK_IDLE };
+ static int tk_training_world(void);
+ static DWORD tk_training_mode(void);
+ static DWORD kbm2_game_gate_input(DWORD human,DWORD *pawn_out,DWORD *owner_out,DWORD full,DWORD wheel_mode,BOOL require_wheel_rule){
+@@ -160,7 +160,7 @@
+  /* Retail slot activation tests whether the wheel is open (+67c).
+   * The adjacent byte prevents opening that wheel. A scripted lesson can
+   * lock it while requiring an equipped slot to be used. */
+- if(*(BYTE*)(ULONG_PTR)(human+0x67c)&&wheel_mode!=TK_ASSIGNMENT)return 7;
++ if(*(BYTE*)(ULONG_PTR)(human+0x67c))return 7;
+  if(*(BYTE*)(ULONG_PTR)(human+0x67d)&&wheel_mode!=TK_BOT&&wheel_mode!=TK_LESSON&&
+     !(wheel_mode==TK_IDLE&&tk_training_world()))return 7;
+  view=kbm1_resolve(kbm1_u32(human+0x690),0x464);
+@@ -243,10 +243,7 @@
+  }
+  return kbm11_local_keyboard(human);
+ }
+-static DWORD CDECL kbm10_block_radial(DWORD human){
+- if(g_tk_dispatch_human&&human==g_tk_dispatch_human)return 0;
+- return kbm11_local_keyboard(human);
+-}
++static DWORD CDECL kbm10_block_radial(DWORD human){return kbm11_local_keyboard(human);}
+ /* These are all retail UI/default-grenade callers of the native request.
+  * Our Shift/cleanup requests do not originate at these sites. Network receive
+  * and authoritative equipment application are deliberately not hooked. */
+@@ -439,13 +436,12 @@
+ 
+ static void CDECL kbm2_poll(DWORD *saved){
+  DWORD human=saved[6],now,down,rising,gate,pawn=0,owner=0,i,manager,vec[3],identity,pawn_handle,shift;
+- DWORD lesson_edge,mode,wheel_mode,equip_edge,open,chapter=0;
++ DWORD lesson_edge,mode,wheel_mode;
+  KBM2_ROW row;
+  if(!g_kbm2_installed||saved[9]!=g_kbm1_base+0x36db23||(saved[12]&255)!=1)return;
+  score_sample(human,0);
+  ga1_observe(human);
+  now=pGetTickCount();down=kbm2_down_mask();rising=down&~g_kbm2_down;g_kbm2_down=down;
+- shift=k25_down(13);equip_edge=shift&&!g_tk_equip_down;g_tk_equip_down=shift;
+  /* CI1: retain sampling and release-before-rearm while native chat owns input.
+   * Legacy assignment suppression elsewhere in KBM20 remains installed. */
+  cl_check_open();
+@@ -457,15 +453,13 @@
+  pawn_handle=identity?kbm1_u32(human+0x11c):0;
+  if(identity!=g_kbm2_handle||pawn_handle!=g_kbm2_pawn_handle)g_kbm2_armed=0;
+  g_kbm2_handle=identity;g_kbm2_pawn_handle=pawn_handle;
+- open=identity&&*(BYTE*)(ULONG_PTR)(human+0x67c);
+- mode=(rising||open||equip_edge)?tk_training_selection(&chapter):TK_IDLE;
+- if(chapter==2&&(open||equip_edge)){
+-  tk_assignment_input(human,open,equip_edge,down,shift);return;
+- }
+- g_tk_digits_down=7;
+- lesson_edge=mode==TK_LESSON&&!shift&&g_kbm2_armed&&tk_slot_key(rising,chapter);
++ shift=k25_down(13);
++ /* Only a new physical press needs the chapter's entry. Neutral or held
++  * frames may rearm after release but can never start an ability. */
++ mode=rising?tk_training_mode():TK_IDLE;
++ lesson_edge=mode==TK_LESSON&&!shift&&g_kbm2_armed&&tk_slot_key(rising);
+  wheel_mode=mode;
+- if(mode==TK_LESSON&&(shift||!tk_slot_key(down,chapter)))wheel_mode=TK_NORMAL;
++ if(mode==TK_LESSON&&(shift||!tk_slot_key(down)))wheel_mode=TK_NORMAL;
+  gate=kbm2_game_gate_input(human,&pawn,&owner,rising&&g_kbm2_armed&&!lesson_edge&&mode!=TK_PENDING,wheel_mode,mode!=TK_BOT);
+  if(!gate&&mode==TK_PENDING)gate=31; /* Wait for the active training map to resolve. */
+  if(!gate&&(pGetAsyncKeyState(0x5b)&0x8000||pGetAsyncKeyState(0x5c)&0x8000))gate=12;
+--- a/private_rules_sync.inc
++++ b/private_rules_sync.inc
+@@ -27,8 +27,6 @@
+     return active==__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE);
+ }
+ static void rules_launch_locked(void){
+-    if(g_a2_target&&dedicated_guest.selected&&host_equal(dedicated_guest.kid.ab,g_host_client.sid,8))
+-        dedicated_guest.launching=1;
+     score_launch();
+     if(rules_peer.paired&&rules_peer.accepted)rules_peer.await_party=1;
+ }
+@@ -57,7 +55,7 @@
+     host_lock();if(score_peer.session==session)score_clear();if(rules_peer.session==session)rules_unpair();host_unlock();
+ }
+ static void rules_guest_begin(DWORD flags,const BYTE *sid,HANDLE session){
+-    host_lock();dedicated_guest_begin(flags,sid,session);score_begin(flags,sid,session);
++    host_lock();score_begin(flags,sid,session);
+     if(!rules_peer.session&&rules_peer.paired&&!g_remote_dedicated_active&&
+        ((flags==5&&rules_peer.await_party)||(!(flags&1)&&host_equal(sid,rules_peer.sid,8)))){
+         /* This handle owns teardown only. Its generated identity never
+--- a/tutorial_keys.inc
++++ b/tutorial_keys.inc
+@@ -11,7 +11,7 @@
+  vt=kbm1_u32(world)-g_kbm1_base;
+  return vt==0xb5b434||vt==0xb486b4||vt==0xb489a4||vt==0xb48c84;
+ }
+-static DWORD tk_training_selection(DWORD *lesson_chapter){
++static DWORD tk_training_mode(void){
+  DWORD ui,catalog,offset,begin,end,index,item,entry,chapter,bot;
+  if(!tk_training_world())return TK_NORMAL;
+  ui=kbm1_u32(g_kbm1_base+0xe77b7c);
+@@ -32,25 +32,20 @@
+  if(!guide72_range(entry,0x4c,0)||!*(BYTE*)(ULONG_PTR)(entry+0x41))return TK_PENDING;
+  chapter=kbm1_u32(entry+0x48);bot=*(BYTE*)(ULONG_PTR)(entry+0x42);
+  if(chapter<1||chapter>6||bot>1)return TK_PENDING;
+- if(lesson_chapter&&!bot)*lesson_chapter=chapter;
+  return bot?TK_BOT:TK_LESSON;
+ }
+-static DWORD tk_training_mode(void){return tk_training_selection(0);}
+ static int tk_lesson(void){return tk_training_mode()==TK_LESSON;}
+ static int tk_preserve_assignments(void){
+  DWORD mode=tk_training_mode();
+  return mode==TK_LESSON||mode==TK_PENDING;
+ }
+-static int tk_slot_key(DWORD mask,DWORD chapter){
+- if(chapter==2&&(mask==1||mask==2))return 1;
++static int tk_slot_key(DWORD mask){
+  return mask==(1UL<<4)||mask==(1UL<<9)||mask==(1UL<<12);
+ }
+ static DWORD tk_ability(DWORD human,DWORD slot){
+  DWORD row=human+0x338+slot*16,tech=kbm1_u32(row),magic=kbm1_u32(row+4);
+  if(kbm1_u32(row+8)!=TK_NO_ACTION)return TK_NO_ACTION;
+  if(tech==TK_NO_ACTION&&magic==1)return 4;
+- if(tech==TK_NO_ACTION&&magic==2)return 0;
+- if(tech==TK_NO_ACTION&&magic==6)return 1;
+  if(magic==TK_NO_ACTION&&tech==11)return 9;
+  if(magic==TK_NO_ACTION&&tech==14)return 12;
+  return TK_NO_ACTION;
+@@ -61,25 +56,12 @@
+  return TK_NO_ACTION;
+ }
+ typedef BYTE (__thiscall *TK_DISPATCH)(void*,DWORD,float,float,DWORD,DWORD,DWORD);
+-/* The legacy input table can still contain the player's old wheel binding
+- * until they save modern Controls. Let retail handle that physical edge. */
+-static int tk_native_wheel_key(DWORD input,DWORD ability){
+- DWORD pairs,count,i,key,action;
+- if(!guide72_range(input,0x6c,0))return 1;
+- pairs=kbm1_u32(input+0x64);count=kbm1_u32(input+0x68);
+- if(count>4096||(count&&!guide72_range(pairs,count*8,0)))return 1;
+- for(i=0;i<count;++i){
+-  key=kbm1_u32(pairs+i*8);action=kbm1_u32(pairs+i*8+4);
+-  if((action==64||action==79)&&
+-     (key==g_k25_keys[ability][0]||key==g_k25_keys[ability][1])&&k25_physical_down(key,K25_UNBOUND))return 1;
+- }
+- return 0;
+-}
+-static DWORD tk_dispatch(DWORD human,DWORD button,DWORD physical_ability,DWORD *result,DWORD *slot_entered){
+- DWORD manager,input,is_mouse=0,j;
++static DWORD tk_press(DWORD human,DWORD action,DWORD *result,DWORD *slot_entered){
++ DWORD slot=tk_slot(human,action),manager,input,is_mouse=0,j;
+  DWORD world=kbm1_u32(g_kbm1_base+0xe7905c);
+  if(!guide72_range(world,0x38e,0)||*(BYTE*)(ULONG_PTR)(world+0x38d))return 10;
+  if(((KBM2_THIS0)(ULONG_PTR)(g_kbm1_base+0x37e2a0))((void*)(ULONG_PTR)human))return 11;
++ if(slot==TK_NO_ACTION)return 27;
+  manager=kbm1_resolve(kbm1_u32(human+0x2e0),0x1bc);
+  if(!manager||kbm1_u32(manager)!=g_kbm1_base+0xb4aa64||
+     kbm1_u32(manager+0x10)!=kbm1_u32(human+4))return 30;
+@@ -88,42 +70,15 @@
+     !kbm2_native_method(kbm1_u32(kbm1_u32(input)+0x50)))return 30;
+  /* Physical key class follows the button that produced this edge, including
+   * a secondary mouse bind on an otherwise keyboard-bound ability. */
+- if(button==79&&tk_native_wheel_key(input,physical_ability))return 0;
+- for(j=0;physical_ability<K25_COUNT&&j<2;++j){
+-  DWORD key=g_k25_keys[physical_ability][j];
++ for(j=0;j<2;++j){
++  DWORD key=g_k25_keys[action][j];
+   if(key>=0xb0&&key<=0xb7&&k25_physical_down(key,K25_UNBOUND))is_mouse=1;
+  }
+  g_tk_slot_entered=0;g_tk_dispatch_human=human;
+  *result=((TK_DISPATCH)(ULONG_PTR)(g_kbm1_base+0x39b530))((void*)(ULONG_PTR)manager,
+-    button,0.0f,0.0f,2,0,is_mouse);
++    0x41+slot,0.0f,0.0f,2,0,is_mouse);
+  g_tk_dispatch_human=0;*slot_entered=g_tk_slot_entered;
+  return 0;
+-}
+-static DWORD tk_press(DWORD human,DWORD action,DWORD *result,DWORD *slot_entered){
+- DWORD slot=tk_slot(human,action);
+- if(slot==TK_NO_ACTION)return 27;
+- return tk_dispatch(human,65+slot,action,result,slot_entered);
+-}
+-
+-static DWORD g_tk_equip_down,g_tk_digits_down=7;
+-/* The PC assignment lesson labels slot 1 as the '1' key in its text.
+- * 1/2/3 select an assignment only while the wheel is visible. Opening,
+- * closing, assigning and casting all go through the retail dispatcher. */
+-static void tk_assignment_input(DWORD human,DWORD open,DWORD equip_edge,DWORD down,DWORD equip){
+- DWORD digits=0,edges,slot,button,ignored=0,entered=0,pawn=0,owner=0;
+- if(open){
+-  for(slot=0;slot<3;++slot)if(k25_physical_down(0x1b+slot,K25_UNBOUND))digits|=1UL<<slot;
+- }
+- edges=digits&~g_tk_digits_down;g_tk_digits_down=open?digits:7;
+- if(!kbm11_local_keyboard(human)||kbm2_game_gate_input(human,&pawn,&owner,0,TK_ASSIGNMENT,0)||
+-    (pGetAsyncKeyState(0x5b)&0x8000)||(pGetAsyncKeyState(0x5c)&0x8000)){
+-  g_kbm2_armed=0;return;
+- }
+- if(!g_kbm2_armed){if(!digits&&!down&&!equip)g_kbm2_armed=1;return;}
+- if(equip_edge)button=79;
+- else if(open&&(edges==1||edges==2||edges==4))button=edges==1?65:edges==2?66:67;
+- else return;
+- tk_dispatch(human,button,button==79?13:TK_NO_ACTION,&ignored,&entered);
+ }
+ static int tk_token(const WORD *s,const char *token){
+  WORD c;while(*token){c=*s++;if(c>='A'&&c<='Z')c+=32;
+@@ -143,21 +98,13 @@
+ }
+ typedef WORD *(CDECL *TK_FORMAT)(DWORD,WORD*,WORD*,DWORD);
+ static WORD *CDECL tk_prompt(DWORD context,WORD *token,WORD *out,DWORD cap){
+- WORD label[32];DWORD ability=TK_NO_ACTION,i,human,chapter=0,slot;const WORD *end=token;
+- if(token&&out&&cap&&tk_training_selection(&chapter)==TK_LESSON&&k25_mode()==0){
+-  if(chapter==2&&tk_token(token,"toggle binding"))ability=13;
+-  else if(chapter==2&&tk_token(token,"treeoflifemagic"))ability=0;
+-  else if(chapter==2&&tk_token(token,"resurrectionmagic"))ability=1;
+-  else if(tk_token(token,"glidertech"))ability=9;
++ WORD label[32];DWORD ability=TK_NO_ACTION,i,human;const WORD *end=token;
++ if(token&&out&&cap&&tk_lesson()&&k25_mode()==0){
++  if(tk_token(token,"glidertech"))ability=9;
+   else if(tk_token(token,"teleportmagic"))ability=4;
+   else if(tk_token(token,"activate binding slot1")||tk_token(token,"activate binding slot2")||tk_token(token,"activate binding slot3")){
+-   slot=token[sizeof("activate binding slot")-1]-'1';
+-   if(chapter==2){
+-    out[0]=0;if(cap>1){out[0]=(WORD)('1'+slot);out[1]=0;}
+-    while(*end!=']')++end;return (WORD*)end;
+-   }
+    human=tk_prompt_human();
+-   if(kbm1_is_human(human)){ability=tk_ability(human,slot);if(ability<2)ability=TK_NO_ACTION;}
++   if(kbm1_is_human(human))ability=tk_ability(human,token[(sizeof("activate binding slot")-1)]-'1');
+   }
+   if(ability!=TK_NO_ACTION){
+    k25_load();k25_label(ability,label);
+--- a/xlive_generated.c
++++ b/xlive_generated.c
+@@ -408,7 +408,6 @@
+ static void round_clock_install(DWORD);
+ static void rules_refresh_models(void);
+ static void rules_guest_end(HANDLE);
+-static int dedicated_guest_delete(HANDLE);
+ static void rules_guest_begin(DWORD,const BYTE*,HANDLE);
+ static void rules_epoch_start(void);
+ static void rules_epoch_end(void);
+@@ -2358,22 +2357,7 @@
+ }
+ static SR_PEER_MAP* peer_map_by_virtual(DWORD ip){for(DWORD i=0;i<SR_PEER_MAP_MAX;i++)if(g_peer_map[i].active&&g_peer_map[i].virt_ip==ip)return &g_peer_map[i];return 0;}
+ static SR_PEER_MAP* peer_map_by_real(DWORD ip,WORD port){for(DWORD i=0;i<SR_PEER_MAP_MAX;i++)if(g_peer_map[i].active&&g_peer_map[i].real_ip==ip&&g_peer_map[i].real_port==port)return &g_peer_map[i];return 0;}
+-static SR_PEER_MAP* peer_map_by_route(DWORD ip,WORD port){
+-    DWORD i;
+-    SR_PEER_MAP *first=0;
+-    for(i=0;i<SR_PEER_MAP_MAX;i++){
+-        SR_PEER_MAP *m=&g_peer_map[i];
+-        if(!m->active||m->route_ip!=ip||m->route_port!=port)continue;
+-        if(!first)first=m;
+-        /* A dedicated slot can have multiple secure identities over time.
+-           Only prefer the selected room on its exact direct endpoint. SR76
+-           relay identities continue to come from the frame itself. */
+-        if(g_remote_dedicated_active&&g_remote_dedicated_kid_valid&&
+-           m->real_ip==ip&&m->real_port==port&&peer_kid_equal(m,&g_remote_dedicated_kid))
+-            return m;
+-    }
+-    return first;
+-}
++static SR_PEER_MAP* peer_map_by_route(DWORD ip,WORD port){for(DWORD i=0;i<SR_PEER_MAP_MAX;i++)if(g_peer_map[i].active&&g_peer_map[i].route_ip==ip&&g_peer_map[i].route_port==port)return &g_peer_map[i];return 0;}
+ static SR_PEER_MAP* peer_map_by_real_kid(DWORD ip,WORD port,const XNKID*id){
+     DWORD i;if(!id)return peer_map_by_real(ip,port);for(i=0;i<SR_PEER_MAP_MAX;i++)if(g_peer_map[i].active&&g_peer_map[i].real_ip==ip&&g_peer_map[i].real_port==port&&peer_kid_equal(&g_peer_map[i],id))return &g_peer_map[i];return 0;
+ }
+@@ -7289,7 +7273,6 @@
+     DWORD max_private;
+     ULONGLONG nonce;
+     XSESSION_INFO_LITE info;
+-    DWORD superseded_guest; /* Opaque handle still closing after a later browser selection. */
+ } SR_SESSION_SLOT;
+ static SR_SESSION_SLOT g_session_slots[SR_MAX_SESSIONS];
+ static DWORD g_session_seq;
+@@ -7665,9 +7648,10 @@
+     }
+     return ERROR_SUCCESS;
+ }
+-static void reset_browser_session(void){
++EXPORT DWORD STDCALL XSessionDelete(HANDLE h,void*o){
+     dj15_summary();
+     cn_lan_invalidate();
++    rules_guest_end(h);
+     fov_session_reset("XSessionDelete");host_client_cancel();
+     guide72_session_note("XSessionDelete");
+     if(g_auto_relay_candidate||g_auto_relay_fallback||g_relay_peer_active){
+@@ -7699,11 +7683,6 @@
+         append_line("O217 DEDICLIENT remote-member tracking cleared");
+     }
+ 
+-}
+-
+-EXPORT DWORD STDCALL XSessionDelete(HANDLE h,void*o){
+-    rules_guest_end(h);
+-    if(dedicated_guest_delete(h))reset_browser_session();
+     trace_line("XSessionDelete");
+     /* MENU2 responsiveness: the old RE diagnostics synchronously printed
+        thousands of selector/connection rows here. append_text opens/seeks/
+@@ -8207,13 +8186,7 @@
+     for(DWORD i=0;i<count;i++){
+         SRD_MATCH*m=&g_srd_matches[i];XSESSION_SEARCHRESULT_LITE*r=&hdr->results[i];memcpy(&r->info,m->info,60);
+         r->open_public=m->max_public;r->open_private=m->max_private;r->filled_public=0;r->filled_private=0;r->property_count=0;r->context_count=0;r->properties=0;r->contexts=0;
+-        /* Authenticated dedicated rows already return the complete advertised
+-           XNADDR. Connect resolves the selected peer. Merely refreshing the
+-           browser must not occupy a live routing slot for every listed game. */
+-        if(!loc_is_dedicated(m) || !(m->flags&0x10000000UL)){
+-            DWORD vip=(m->real_ip && m->real_ip!=physical_loopback_ip())?remote_virtual_ip_for_endpoint(m->real_ip,m->real_port_net,&r->info.sessionID):virtual_ip_for_port_net(r->info.hostAddress.wPortOnline);
+-            peer_map_set(vip,r->info.hostAddress.wPortOnline,m->real_ip,m->real_port_net);
+-        }
++        {DWORD vip=(m->real_ip && m->real_ip!=physical_loopback_ip())?remote_virtual_ip_for_endpoint(m->real_ip,m->real_port_net,&r->info.sessionID):virtual_ip_for_port_net(r->info.hostAddress.wPortOnline);peer_map_set(vip,r->info.hostAddress.wPortOnline,m->real_ip,m->real_port_net);}
+     }
+     *pcbResults=need;{char z[16];append_text("O135 SEARCH results=");u32hex(z,count);append_text(z);append_text(" bytes=");u32hex(z,need);append_line(z);}
+     if(overlapped){complete_xoverlapped(overlapped);return 997;}return ERROR_SUCCESS;

@@ -1,0 +1,412 @@
+--- a/build_a1.py
++++ b/build_a1.py
+@@ -92,7 +92,7 @@
+ """
+ s += '\nEXPORT DWORD CDECL arm_fov_probe(DWORD i){static const void*p[]={arm_model_install,arm_model_draw,arm_camera_update,&g_fov_base,&g_fov_degrees,&pVirtualProtect,&pVirtualQuery,&arm_restore_error,dxvk_legacy_offset,dxvk_update_handle,&pReadFile,&pSetFilePointer,&pWriteFile,fov_poll,fov_reset,&g_fov_asset_ready,&g_fov_owner,&g_fov_handle,&fov_get_value,&fov_set_value,&fov_write_ini,g_fov_path};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}'
+ s+= '\nEXPORT DWORD CDECL gu8_probe(DWORD i){static const void*p[]={rules_effective,rules_install,rules_collect,rules_range,rules_flags,rules_number,rules_asset_return,rules_refresh_models,rules_damage,rules_ground,rules_air,rules_accuracy,cv_name_colour,trace_old_name,&g_fov_base,&rules_host,&rules_client,&g_online_host_active,&g_host_sid_valid,&rules_owner_bits,&rules_guest_bits,&rules_peer,&rules_poll_active,&g_dedicated_advert_active,&g_remote_dedicated_active,&rules_asset_handles,&rules_construct,&rules_damage_cont,&rules_ground_cont,&rules_air_cont,&rules_accuracy_cont,&rules_dirty,host_filter,rules_guest_begin,rules_guest_end,rules_poll,&g_host_grants,&rules_ready,&g_host_sid,&g_host_client,rules_packet,rules_receive,&pGetTickCount,&rules_edit,&rules_next,&rules_draft,rules_press,rules_open,rules_commit_locked,&g_pbw2_epoch,&rules_controls,&rules_bound,rules_asset_wrap,cleanup_player_traces};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}\n'
+-s+= '\nEXPORT DWORD CDECL report_probe(DWORD i){static const void*p[]={score_clear,score_offer,score_begin,score_sample,score_pump,score_install,score_row_hook,&score_peer,&score_enabled,&score_head,&score_count,&score_frames,&score_row_cont,&g_a2_target,&rules_peer,host_session_start,host_session_reset,rules_accept_offer,&g_host_generation,host_session_reset,rules_receive,host_lock,&rules_asset_handles,rules_asset,rules_gun_ratio,&rules_hp_original,&rules_resource_cont,rules_ratio,&g_guide72_flush,&pVirtualProtect,&pVirtualQuery,host_send,round_clock_set,round_clock_load,round_clock_read,&round_load_cont,&round_read_cont,round_clock_install,&round_clock_base,rules_cash,&rules_cash_cont,rules_ammo,&rules_ammo_original,rules_launch_locked};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}\n'
++s+= '\nEXPORT DWORD CDECL report_probe(DWORD i){static const void*p[]={score_clear,score_offer,score_begin,score_sample,score_pump,score_install,score_row_hook,&score_peer,&score_enabled,&score_head,&score_count,&score_frames,&score_row_cont,&g_a2_target,&rules_peer,host_session_start,host_session_reset,rules_accept_offer,&g_host_generation,host_session_reset,rules_receive,host_lock,&rules_asset_handles,rules_asset,rules_gun_ratio,&rules_hp_original,&rules_resource_cont,rules_ratio,&g_guide72_flush,&pVirtualProtect,&pVirtualQuery,host_send,round_clock_set,round_clock_load,round_clock_read,&round_load_cont,&round_read_cont,round_clock_install,&round_clock_base,rules_cash,&rules_cash_cont,rules_ammo,&rules_ammo_original};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}\n'
+ s+='\nEXPORT DWORD CDECL lobby_rules_probe(DWORD i){static const void*p[]={rules_view_snapshot,mi_rules_rows,host_press,&rules_reset_button,&g_host_owner,&g_host_ready,&g_host_draft_protected,&g_host_show_password,&g_host_masked,&g_host_plain,&g_host_help,&g_host_create,&g_host_edit,&g_host24_option_press_logs,mi_press,&mi_rules_button,&mi_rules_page,&mi_rules_shown,&g_mi_owner,rules_lobby_heading,mi_refresh,&g_mi_info,&g_mi_roster,&g_mi_lineage,&g_host_random,&rules_open_epoch,&g_host_protected,&g_host_password,rules_parse_value,rules_value_text,rules_range,ui16_rule_presenter,rules_input_event,&rules_marker,&rules_selected,&rules_canonical,rules_check_focus,rules_clip_read,rules_clip_write,guide72_send_wrap,&g_guide72_send_cont,rules_insert};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}\n'
+ (r/'pm1_probe.c').write_text(s)
+ zig=os.environ.get('ZIG','zig');common=[zig,'cc','-target','x86-windows-msvc','-Os','-fno-stack-protector']
+--- a/death_audio.inc
++++ b/death_audio.inc
+@@ -2,20 +2,6 @@
+  * The native audio queue owns its bank data. Never read the audio worker's tables. */
+ typedef DWORD (CDECL *GA1_SET_STATE)(const WORD *, const WORD *);
+ static GA1_SET_STATE ga1_native;
+-typedef DWORD (__thiscall *GA3_APPLY_STATE)(void *, DWORD, DWORD, DWORD);
+-static GA3_APPLY_STATE ga3_native_apply;
+-enum { GA3_BANK_NONE, GA3_BANK_DEAD, GA3_BANK_ALIVE };
+-static volatile DWORD ga3_bank_event, ga3_bank_due;
+-
+-/* The authored Smoke events change the same Wwise life group as the camera.
+- * Only publish the last relevant bank action. Audio never takes the game lock
+- * or reads a pawn. Forward every action, with its original transition flag. */
+-static DWORD __thiscall ga3_bank_apply(void *manager, DWORD group, DWORD state, DWORD transition) {
+-    DWORD result = ga3_native_apply(manager, group, state, transition);
+-    if (group == 0x36d && (state == 0x370 || state == 0x36f))
+-        __atomic_store_n(&ga3_bank_event, state == 0x370 ? GA3_BANK_DEAD : GA3_BANK_ALIVE, __ATOMIC_RELEASE);
+-    return result;
+-}
+ typedef void (STDCALL *GA1_LOCK_FN)(void *);
+ typedef BYTE (STDCALL *GA1_TRY_LOCK_FN)(void *);
+ static GA1_LOCK_FN ga1_enter, ga1_leave;
+@@ -105,16 +91,10 @@
+  * No engine calls during normal play after the settled living body has confirmed alive. */
+ static void ga1_sample(DWORD human, DWORD now) {
+     DWORD body, id, sound, last_check;
++    if (!ga1_pending) return;
+     last_check = __atomic_load_n(&ga1_last_check,__ATOMIC_RELAXED);
+     if (now-last_check < 250) return;
+     __atomic_store_n(&ga1_last_check,now,__ATOMIC_RELAXED);
+-    DWORD event = __atomic_exchange_n(&ga3_bank_event,GA3_BANK_NONE,__ATOMIC_ACQ_REL);
+-    if (event != GA3_BANK_NONE) {
+-        if (event == GA3_BANK_DEAD && !ga3_bank_due && !ga1_pending)
+-            ga1_clear_observation();
+-        __atomic_store_n(&ga3_bank_due,event == GA3_BANK_DEAD,__ATOMIC_RELEASE);
+-    }
+-    if (!ga1_pending && !ga3_bank_due) return;
+     if (!ga1_living_body(human,&body)) { ga1_clear_observation(); return; }
+     id = kbm1_u32(human+4);
+     if (id != ga1_human_id || body != ga1_body_id || now-last_check > 1000) {
+@@ -133,37 +113,18 @@
+         !kbm1_u32(g_kbm1_base+0x155ae30)) return;
+     if (ga1_attempts < 3) ++ga1_attempts;
+     ga2_last_attempt = now;
+-    if (ga1_native(ga1_name(0xb46e24),ga1_name(0xb2d544)) == 1) {
++    if (ga1_native(ga1_name(0xb46e24),ga1_name(0xb2d544)) == 1)
+         __atomic_store_n(&ga1_pending,0,__ATOMIC_RELEASE);
+-        __atomic_store_n(&ga3_bank_due,0,__ATOMIC_RELEASE);
+-        /* A later authored action is still in ga3_bank_event for the next poll. */
+-    }
+ }
+ 
+ static void ga1_observe(DWORD human) {
+     DWORD now;
+-    if (!__atomic_load_n(&ga1_pending,__ATOMIC_ACQUIRE) &&
+-        !__atomic_load_n(&ga3_bank_event,__ATOMIC_ACQUIRE) &&
+-        !__atomic_load_n(&ga3_bank_due,__ATOMIC_ACQUIRE)) return;
++    if (!__atomic_load_n(&ga1_pending,__ATOMIC_ACQUIRE)) return;
+     now = pGetTickCount();
+     if (now-__atomic_load_n(&ga1_last_check,__ATOMIC_RELAXED) < 250 ||
+         !ga1_try_enter(&ga1_lock)) return;
+     ga1_sample(human,now);
+     ga1_leave(&ga1_lock);
+-}
+-
+-static void ga3_install_bank(DWORD base) {
+-    static const BYTE before[]={0x8b,0x51,0x28,0x33,0xc0,0x8a,0x41,0x2c,0x50,0x8b,0x41,0x24,0x8b,0x0d};
+-    static const BYTE tail[]={0x52,0x50,0xe8,0x97,0xb3,0xfd,0xff,0xb8,1,0,0,0,0xc2,4,0};
+-    DWORD site=base+0x5c2b04,old=0,touched=0;
+-    BYTE replacement[5]={0xe8};
+-    if (!guide72_signature(base+0x5c2af0,before,sizeof(before)) ||
+-        kbm1_u32(base+0x5c2afe) != base+0x155ae34 ||
+-        !guide72_signature(site-2,tail,sizeof(tail))) return;
+-    ga3_native_apply=(GA3_APPLY_STATE)(ULONG_PTR)(base+0x59dea0);
+-    *(DWORD *)(replacement+1)=(DWORD)(ULONG_PTR)ga3_bank_apply-(site+5);
+-    if (!pbw1_write(site,replacement,&old,&touched) && touched)
+-        pbw1_restore(site,tail+2,old);
+ }
+ 
+ __declspec(noinline) static void ga1_install_hooks(void) {
+@@ -188,7 +149,6 @@
+         if (touched) pbw1_restore(site,wrapper+16,old);
+         return;
+     }
+-    ga3_install_bank(base);
+ }
+ 
+ __declspec(noinline) static void ga1_install(void) {
+--- a/host1_net.inc
++++ b/host1_net.inc
+@@ -22,17 +22,6 @@
+ static void host_proof(const BYTE *key,const BYTE*p,BYTE*out){BYTE m[72];memcpy(m,p+8,56);memcpy(m+56,p+96,16);host_hmac(key,m,sizeof(m),out);host_wipe(m,sizeof(m));}
+ #include "admission_client_a2.inc"
+ static void host_send(const BYTE*p,const SOCKADDR_IN*to){if(g_game_socket!=INVALID_SOCKET)XSocketSendTo(g_game_socket,(const char*)p,HOST_WIRE_SIZE,0,to,sizeof(*to));}
+-/* The retail GameManager supplies this eight-byte KID to XNetXnAddrToInAddr.
+- * A joining player's concurrent flags-5 XSession has its own, unrelated KID.
+- * Only read fixed globals on the movement/audio-independent gameplay paths. */
+-static int rules_native_guest_room(DWORD lo,DWORD hi){
+-    DWORD b=g_fov_base,m=b+0x153e520;
+-    if(!b||!(lo|hi)||g_online_host_active||g_dedicated_advert_active||
+-       pbw1_byte(b+0x1542c0c)||pbw1_word(m)!=b+0xb3b784||
+-       pbw1_word(m+0x68)!=7||pbw1_byte(m+0xaf8)||!pbw1_word(m+0xe28)||
+-       pbw1_byte(m+0xadc)||pbw1_byte(m+0xadd))return 0;
+-    return rd32le((const BYTE*)(m+0xade))==lo&&rd32le((const BYTE*)(m+0xae2))==hi;
+-}
+ #include "score_client.inc"
+ static void rules_offer(HOST_GRANT*,BYTE*);
+ static void host_reply(HOST_GRANT*g,DWORD op,const SOCKADDR_IN*to){BYTE p[HOST_WIRE_SIZE];host_packet(p,op,g_host_sid,g->nonce,g->challenge,g->xuid,g->generation,g_host_protected);if(op==4)rules_offer(g,p);host_send(p,to);host_wipe(p,sizeof(p));}
+@@ -249,9 +238,6 @@
+  if(state==3){
+   /* Authentication is complete before the original engine join starts. Keep
+      the gateway's local advertised-password comparison disabled for RE peers. */
+-  host_lock();
+-  rules_launch_locked();
+-  host_unlock();
+   host45_status_set(o,L"");host_client_cancel();*(BYTE*)(ULONG_PTR)(o+0x1f9)=0;
+   ((HOST_EVENT3)(ULONG_PTR)(g_fov_base+0x5bee0))(o,host_read(o,0x94),0,(DWORD)(ULONG_PTR)&handled);
+  }else if(state==4||state==5){DWORD was_auth=g_a2_target;host_lock();rules_unpair();score_clear();host_unlock();g_host_gate_forced=was_auth?0:1;host_client_cancel();host45_status_set(o,was_auth?L"Could not verify match access. Restart the game from the launcher and try again.":state==4?L"Incorrect password. Try again, or go Back to Server Browser.":L"Host did not respond. Refresh Server Browser and try again.");}
+--- a/private_rule_models.inc
++++ b/private_rule_models.inc
+@@ -19,8 +19,8 @@
+ static DWORD rules_scope(void){
+     if(g_dedicated_advert_active||g_remote_dedicated_active||!g_fov_base||pbw1_byte(g_fov_base+0x1542c0c))return 0;
+     if(g_online_host_active&&g_host_sid_valid)return __atomic_load_n(&rules_owner_bits,__ATOMIC_ACQUIRE);
+-    DWORD guest=0;
+-    if(!g_online_host_active&&rules_guest_room(&guest))return guest;
++    if(!g_online_host_active&&rules_peer.session&&__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE))
++        return __atomic_load_n(&rules_guest_bits,__ATOMIC_ACQUIRE);
+     return 0;
+ }
+ static DWORD rules_setting(DWORD i){return __atomic_load_n(g_online_host_active?&rules_host.value[i]:&rules_client.value[i],__ATOMIC_ACQUIRE);}
+--- a/private_rules.inc
++++ b/private_rules.inc
+@@ -43,7 +43,7 @@
+        pbw1_word(con+0x68)!=7)return 0;
+     if(g_online_host_active&&pbw1_byte(con+0xaf8)==1&&
+        pbw1_word(con+0xe00)&&pbw1_word(con+0xe00)==pbw1_word(con+0xca8))return host;
+-    if(guest&&rules_guest_room(&guest))return guest;
++    if(!g_online_host_active&&!pbw1_byte(con+0xaf8)&&__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE)&&rules_peer.session)return guest;
+     return 0;
+ }
+ __declspec(naked) static void rules_query(void){__asm{
+@@ -64,7 +64,7 @@
+     if(n>1000)return 0x3f800000;
+     return field==RULE_ACCURACY?rule_inverse[n]:rule_pct[n];
+ }
+-static DWORD rules_protect_cont,rules_damage_cont,rules_construct,rules_ess_cont,rules_ess_write,rules_spend_cont;
++static DWORD rules_protect_cont,rules_damage_cont,rules_construct,rules_ess_cont,rules_ess_write;
+ static DWORD rules_cash_cont,rules_ground_cont,rules_air_cont,rules_accuracy_cont,rules_ammo_original;
+ __declspec(naked) static void rules_protect(void){__asm{
+     pushfd
+@@ -168,27 +168,6 @@
+     movss xmm0,[edi+970h]
+     jmp dword ptr [rules_ess_cont]
+ }}
+-/* Biped and srBiped share this native payment method. The tick refill
+-   alone leaves an interval in which consecutive accepted casts can drain
+-   the meter. Preserve its native affordability result, exhaustion handling
+-   and upkeep timer, including a refused or partially funded payment. */
+-__declspec(naked) static void rules_essence_spend(void){__asm{
+-    test bl,bl
+-    jz write_native
+-    cmp dword ptr [esp+1ch],0
+-    jle write_native
+-    cmp dword ptr [esp+1ch],7f800000h
+-    jae write_native
+-    push eax
+-    call rules_query
+-    test al,20h
+-    pop eax
+-    jz write_native
+-    movss xmm0,[esp+0ch]
+-write_native:
+-    cmp byte ptr [esi+92ch],0
+-    jmp dword ptr [rules_spend_cont]
+-}}
+ __declspec(naked) static void rules_cash(void){__asm{
+     push eax
+     call rules_query
+@@ -270,7 +249,6 @@
+     {0x4ee233,12,0xe9,{0x8b,7,0x8b,0x90,0,2,0,0,0x8b,0xcf,0xff,0xd2},rules_protect},
+     {0x4ee247,9,0xe9,{0x8d,0x4c,0x24,0x44,0xe8,0x40,0xcf,0xff,0xff},rules_damage},
+     {0x3d63b6,8,0xe9,{0xf3,0x0f,0x10,0x87,0x70,9,0,0},rules_essence},
+-    {0x3d479f,7,0xe9,{0x80,0xbe,0x2c,9,0,0,0},rules_essence_spend},
+     {0x38067d,7,0xe9,{0x80,0xbe,0x44,4,0,0,0},rules_cash},
+     {0x22b64d,5,0xe9,{0xf3,0x0f,0x10,0x43,0x0c},rules_ground},
+     {0x22b0cc,5,0xe9,{0xf3,0x0f,0x10,0x49,0x0c},rules_air},
+@@ -288,7 +266,7 @@
+     }
+     rules_resource_cont=b+0x9d21e;
+     rules_protect_cont=b+0x4ee23f;rules_damage_cont=b+0x4ee250;rules_construct=b+0x4eb190;
+-    rules_ess_cont=b+0x3d63be;rules_ess_write=b+0x3d6434;rules_spend_cont=b+0x3d47a6;rules_cash_cont=b+0x380684;
++    rules_ess_cont=b+0x3d63be;rules_ess_write=b+0x3d6434;rules_cash_cont=b+0x380684;
+     rules_ground_cont=b+0x22b652;rules_air_cont=b+0x22b0d1;rules_accuracy_cont=b+0x493c81;
+     rules_ammo_original=b+0x463210;
+     for(i=0;i<n;++i){
+--- a/private_rules_sync.inc
++++ b/private_rules_sync.inc
+@@ -5,31 +5,13 @@
+ #define RULE_SCHEMA 4
+ static DWORD rules_guest_bits,rules_owner_bits;
+ static DWORD rules_poll_active,rules_poll_tick;
+-static DWORD rules_guest_sid[2], rules_link_generation;
+ static struct {
+     BYTE key[32],sid[8];
+     XUID uid;
+     SOCKADDR_IN endpoint;
+     DWORD paired,seq,last_send,last_reply,accepted;
+     HANDLE session;
+-    DWORD await_party;
+ } rules_peer;
+-
+-/* The authenticated offer starts polling before the native join. Only the
+- * real connected room may consume the snapshot for prediction or display. */
+-static int rules_guest_room(DWORD *bits){
+-    DWORD active=__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE);
+-    if(g_remote_dedicated_active||!active)return 0;
+-    DWORD lo=__atomic_load_n(&rules_guest_sid[0],__ATOMIC_RELAXED);
+-    DWORD hi=__atomic_load_n(&rules_guest_sid[1],__ATOMIC_RELAXED);
+-    if(!rules_native_guest_room(lo,hi))return 0;
+-    if(bits)*bits=__atomic_load_n(&rules_guest_bits,__ATOMIC_ACQUIRE);
+-    return active==__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE);
+-}
+-static void rules_launch_locked(void){
+-    score_launch();
+-    if(rules_peer.paired&&rules_peer.accepted)rules_peer.await_party=1;
+-}
+ 
+ static void rules_unpair(void){
+     __atomic_store_n(&rules_poll_active,0,__ATOMIC_RELEASE);
+@@ -43,7 +25,7 @@
+         if(host_is_owner()&&g_host_sid_valid){
+             if(rules_owner_bits)*out=rules_host;else rules_defaults(out);
+             state=2;
+-        }else if(rules_peer.paired&&rules_guest_room(0)){
++        }else if(!host_is_owner()&&rules_peer.paired&&rules_peer.session){
+             state=1;
+             if(rules_peer.accepted){*out=rules_client;state=2;}
+         }
+@@ -56,12 +38,11 @@
+ }
+ static void rules_guest_begin(DWORD flags,const BYTE *sid,HANDLE session){
+     host_lock();score_begin(flags,sid,session);
+-    if(!rules_peer.session&&rules_peer.paired&&!g_remote_dedicated_active&&
+-       ((flags==5&&rules_peer.await_party)||(!(flags&1)&&host_equal(sid,rules_peer.sid,8)))){
+-        /* This handle owns teardown only. Its generated identity never
+-           selects the rules or identifies the remote host. */
+-        rules_peer.await_party=0;rules_peer.session=session;rules_peer.last_send=host_now()-3000;
++    if(!(flags&1)&&!rules_peer.session&&rules_peer.paired&&
++        host_equal(sid,rules_peer.sid,8)&&!g_remote_dedicated_active){
++        rules_peer.session=session;rules_peer.last_send=host_now()-3000;
+         __atomic_store_n(&rules_poll_tick,rules_peer.last_send,__ATOMIC_RELEASE);
++        __atomic_store_n(&rules_poll_active,1,__ATOMIC_RELEASE);
+     }
+     host_unlock();
+ }
+@@ -79,12 +60,9 @@
+     memcpy(rules_peer.key,packet+64,32);
+     memcpy(rules_peer.sid,g_host_client.sid,8);
+     rules_peer.endpoint=g_host_client.target;rules_peer.uid=g_host_client.xuid;
+-    __atomic_store_n(&rules_guest_sid[0],rd32le(rules_peer.sid),__ATOMIC_RELAXED);
+-    __atomic_store_n(&rules_guest_sid[1],rd32le(rules_peer.sid+4),__ATOMIC_RELAXED);
+     rules_peer.paired=1;rules_peer.last_send=host_now()-3000;
+     __atomic_store_n(&rules_poll_tick,rules_peer.last_send,__ATOMIC_RELEASE);
+-    if(!++rules_link_generation)++rules_link_generation;
+-    __atomic_store_n(&rules_poll_active,rules_link_generation,__ATOMIC_RELEASE);
++    __atomic_store_n(&rules_poll_active,1,__ATOMIC_RELEASE);
+ }
+ /* The HMAC covers direction, schema, SID, serial, XUID and the entire value.
+    The unused admission bytes are cleared on construction, including the MAC. */
+--- a/score_client.inc
++++ b/score_client.inc
+@@ -2,7 +2,7 @@
+  * Reports use the game's existing sender, never a local trace file. */
+ #define SCORE_TAG 0x31524353UL
+ typedef struct {DWORD match[4],entity,round,phase,fired,hit;} SCORE_POINT;
+-static struct {HANDLE session;XUID uid;BYTE sid[8],key[32];SOCKADDR_IN target;DWORD seq,paired,await_party;} score_peer;
++static struct {HANDLE session;XUID uid;BYTE sid[8],key[32];SOCKADDR_IN target;DWORD seq,paired;} score_peer;
+ static struct {SCORE_POINT last;DWORD valid,tick;} score_last[2];
+ static BYTE score_frames[32][HOST_WIRE_SIZE];static DWORD score_head,score_count,score_lost,score_pump_tick,score_poll_tick;
+ static volatile DWORD score_enabled,score_pending;
+@@ -16,26 +16,9 @@
+     memcpy(score_peer.sid,g_host_client.sid,8);memcpy(score_peer.key,p+64,32);
+     score_peer.uid=g_host_client.xuid;score_peer.target=g_host_client.target;score_peer.paired=1;
+ }
+-/* The browser guest creates a local party XSession for the remote match.
+- * The handle owns teardown. Its generated SID is unrelated to the game SID. */
+-static void score_launch(void){
+-    if(g_a2_target&&score_peer.paired&&!score_peer.session&&
+-       score_peer.uid==g_host_client.xuid&&host_equal(score_peer.sid,g_host_client.sid,8))
+-        score_peer.await_party=1;
+-}
+ static void score_begin(DWORD flags,const BYTE *sid,HANDLE session){
+-    if(!session||score_peer.session||!score_peer.paired)return;
+-    if(flags==5){
+-        if(!score_peer.await_party)return;
+-    }else if((flags&1)||!sid||!host_equal(sid,score_peer.sid,8))return;
+-    score_peer.await_party=0;score_peer.session=session;
+-    __atomic_store_n(&score_enabled,1,__ATOMIC_RELEASE);
+-}
+-/* Called under the admission lock. Confirm the connected native game ID before
+- * recording or sending on either handle route, including after a room change. */
+-static int score_room_current(void){
+-    return g_remote_dedicated_active&&!g_dedicated_advert_active&&
+-        rules_native_guest_room(rd32le(score_peer.sid),rd32le(score_peer.sid+4));
++    if((flags&1)||score_peer.session||!score_peer.paired||!host_equal(sid,score_peer.sid,8))return;
++    score_peer.session=session;__atomic_store_n(&score_enabled,1,__ATOMIC_RELEASE);
+ }
+ static void score_sample(DWORD player,DWORD view){
+     if(!__atomic_load_n(&score_enabled,__ATOMIC_ACQUIRE)||!g_remote_dedicated_active||!player)return;
+@@ -49,7 +32,7 @@
+     cur.entity=pbw1_word(player+4);cur.round=pbw1_word(game+0xc8);cur.phase=pbw1_word(game+0xa8);
+     cur.fired=pbw1_word(player+0x478);cur.hit=pbw1_word(player+0x47c);
+     host_lock();
+-    if(!score_enabled||uid!=score_peer.uid||!score_room_current()){host_unlock();return;}
++    if(!score_enabled||uid!=score_peer.uid){host_unlock();return;}
+     SCORE_POINT prev=score_last[view].last;
+     DWORD fresh=!score_last[view].valid||!host_equal((BYTE*)prev.match,(BYTE*)cur.match,16)||prev.entity!=cur.entity;
+     DWORD why=fresh?1:(cur.fired<prev.fired||cur.hit<prev.hit)?2:(cur.round!=prev.round||cur.phase!=prev.phase)?3:now-score_last[view].tick>=5000?4:0;
+@@ -71,7 +54,7 @@
+     if(!__atomic_load_n(&score_pending,__ATOMIC_ACQUIRE))return;
+     DWORD now=pGetTickCount();if(now-score_pump_tick<100)return;
+     BYTE p[HOST_WIRE_SIZE];SOCKADDR_IN to;host_lock();
+-    if(!score_enabled||!score_count||!score_room_current()){host_unlock();return;}
++    if(!score_enabled||!score_count){host_unlock();return;}
+     memcpy(p,score_frames[score_head],sizeof(p));to=score_peer.target;score_head=(score_head+1)&31;
+     if(!--score_count)__atomic_store_n(&score_pending,0,__ATOMIC_RELEASE);
+     score_pump_tick=now;host_unlock();host_send(p,&to);
+--- a/xlive_generated.c
++++ b/xlive_generated.c
+@@ -2966,19 +2966,6 @@
+  v[14]=v[15]=0;for(i=0;i<VRECV_TRACK_MAX;i++)if(g_vrecv_track[i].ov)v[14]++;
+  for(i=0;i<SR176_OV_MAX;i++)if(g_sr176_ov[i].used)v[15]++;
+ }
+-static void m66_cap(DWORD api,INT rr,DWORD bytes,void*ov,void*bufs,DWORD cnt,const void*from,INT fromlen,DWORD err);
+-/* Retail consumes immediate overlapped receives without polling their result.
+- * Normalize the sender and process control traffic once, before either path
+- * returns the completed datagram to the game. */
+-static void sr177_finish_sender(VRECV_TRACK *t, DWORD length){
+-    if(!t->from || !t->fromlen || *t->fromlen<(INT)sizeof(SOCKADDR_IN))return;
+-    if(!length)return;
+-    /* Use the contiguous, already unwrapped bytes even when the caller uses several buffers. */
+-    if(srd_punch_handle_bytes(t->scratch,length,(const SOCKADDR_IN *)t->from))return;
+-    m66_cap(2,0,length,t->ov,t->netbuf,1,t->from,*t->fromlen,0);
+-    translate_inbound_sockaddr(t->from,*t->fromlen);
+-}
+-
+ static DWORD sr177_finish_recv(VRECV_TRACK*t,DWORD wire_bytes){
+     DWORD logical,cap;
+     if(!t)return wire_bytes;
+@@ -2989,7 +2976,6 @@
+     if(cap==0xFFFFFFFFUL)cap=0;
+     if(logical>cap){__atomic_fetch_add(&g_nd1_truncated,1,__ATOMIC_RELAXED);logical=cap;}
+     if(logical)sr176_wsabuf_copy_in(t->bufs,t->cnt,t->scratch,logical);
+-    sr177_finish_sender(t,logical);
+     t->processed=1;t->logical_bytes=logical;
+     return logical;
+ }
+@@ -3033,7 +3019,7 @@
+     }
+ }
+ EXPORT INT STDCALL XSocketConnect(SOCKET s,const void* a,INT len){trace_line("XSocketConnect"); RESOLVE(P_connect,f,"connect"); return f(s,a,len); }
+-
++static void m66_cap(DWORD api,INT rr,DWORD bytes,void*ov,void*bufs,DWORD cnt,const void*from,INT fromlen,DWORD err);
+ EXPORT INT STDCALL XSocketRecvFrom(SOCKET s,char* b,INT l,INT fl,void* from,INT* fromlen){
+     trace_line("XSocketRecvFrom");
+     RESOLVE(P_recvfrom,f,"recvfrom");
+@@ -3108,7 +3094,7 @@
+             SR176_OV*c=sr176_ov_get(ov,1);c->kind=2;cj2_io_prepare();
+             r=f(s,t->netbuf,1,recvd,flags,from,fromlen,ov,cb);
+             if(r!=0)cjerr=cj2_io_error();cj2_io_add(r==0?5:cjerr==997?6:7);
+-            if(r==0 && recvd)*recvd=sr177_finish_recv(t,*recvd);
++            if(r==0){DWORD got=recvd?*recvd:0;got=sr177_finish_recv(t,got);if(recvd)*recvd=got;}
+         } else if(!ov){
+             DWORD one[2];one[0]=SR176_MAX_PACKET;one[1]=(DWORD)(ULONG_PTR)g_sr177_recv_sync;
+             r=f(s,one,1,recvd,flags,from,fromlen,ov,cb);
+@@ -3209,9 +3195,11 @@
+             else {
+                 VRECV_TRACK *t=vfind_recv(ov);
+                 cj2_io_add(t?11:12);
+-                if(t){
+-                    DWORD count=sr177_finish_recv(t,bytes?*bytes:0);
+-                    if(bytes)*bytes=count;
++                if(t && t->from && t->fromlen){
++                    int ctrl=0;DWORD got=t->processed?t->logical_bytes:(bytes?*bytes:0);
++                    got=sr177_finish_recv(t,got);if(bytes)*bytes=got;
++                    if(got&&t->bufs&&t->cnt){DWORD*w=(DWORD*)t->bufs;if(w[1]&&w[0]>=got)ctrl=srd_punch_handle_bytes((const BYTE*)(ULONG_PTR)w[1],got,(const SOCKADDR_IN*)t->from);}
++                    if(!ctrl&&got){m66_cap(2,0,got,ov,t->bufs,t->cnt,t->from,*t->fromlen,0);translate_inbound_sockaddr(t->from,*t->fromlen);}
+                     vclear_recv(t);
+                 }
+                 sr176_ov_clear(ov);
+@@ -8071,7 +8059,7 @@
+     if(info && !preserve_remote) *info=slot->info;
+     if(outHandle) *outHandle=(HANDLE)slot;
+ 
+-    if(flags==5||(!(flags&1)&&preserve_remote))rules_guest_begin(flags,slot->info.sessionID.ab,(HANDLE)slot);
++    if(!(flags&1)&&preserve_remote)rules_guest_begin(flags,slot->info.sessionID.ab,(HANDLE)slot);
+     trace_session_create_detail(flags,slot,preserve_remote);
+     if(!preserve_remote)srd_register_session(slot,"create");
+ 

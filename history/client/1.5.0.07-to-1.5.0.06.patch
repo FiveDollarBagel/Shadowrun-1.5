@@ -1,0 +1,832 @@
+--- a/build_a1.py
++++ b/build_a1.py
+@@ -91,7 +91,6 @@
+ }
+ """
+ s += '\nEXPORT DWORD CDECL arm_fov_probe(DWORD i){static const void*p[]={arm_model_install,arm_model_draw,arm_camera_update,&g_fov_base,&g_fov_degrees,&pVirtualProtect,&pVirtualQuery,&arm_restore_error,dxvk_legacy_offset,dxvk_update_handle,&pReadFile,&pSetFilePointer,&pWriteFile,fov_poll,fov_reset,&g_fov_asset_ready,&g_fov_owner,&g_fov_handle,&fov_get_value,&fov_set_value,&fov_write_ini,g_fov_path};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}'
+-s += '\nEXPORT DWORD CDECL host_rules_probe(DWORD i){static const void*p[]={rules_install,rules_effective,&rules_ready,rule_patches,&g_fov_base,&g_host_installed,&rules_owner_bits,&rules_guest_bits,&g_online_host_active,&g_remote_dedicated_active,&g_dedicated_advert_active,&g_host_sid_valid,&g_pbw2_epoch,rules_commit_locked,rules_valid,rules_press,rules_poll,rules_packet,rules_receive,&rules_peer,g_host_grants,&pVirtualProtect,&pVirtualQuery,&g_guide72_flush,m109_atomic_line,host21_lobby_log,&pGetTickCount,rules_guest_begin,rules_unpair,host_send,rules_accept_offer,&g_host_client,g_host_sid,rules_epoch_start,rules_epoch_end,&rules_choice,&rules_draft,&rules_row,&rules_value,host_caption,host_text,g_host_legacy,rules_auth,host_admit_members};return i<sizeof(p)/sizeof(p[0])?(DWORD)(ULONG_PTR)p[i]:0;}'
+ (r/'pm1_probe.c').write_text(s)
+ zig=os.environ.get('ZIG','zig');common=[zig,'cc','-target','x86-windows-msvc','-Os','-fno-stack-protector']
+ with (out/'build-a1.log').open('w') as log:
+--- a/dwarf_essence.inc
++++ /dev/null
+@@ -1,38 +0,0 @@
+-/* The race assets set the new base rate; Smoke's original upkeep is 0.10.
+-   This branch keeps that upkeep in force in the last half pip as well.
+-   The native code already computed room under the reservation-adjusted cap. */
+-static DWORD essence_do_upkeep, essence_skip_upkeep;
+-__declspec(naked) static void essence_smoke_room(void) { __asm {
+-    cmp dword ptr [esp+18h], 03e99999ah /* model base rate = 0.30f */
+-    jne original_rule
+-    cmp dword ptr [edi+80h], 03dcccccDh /* Dwarf Smoke upkeep = 0.10f */
+-    jne original_rule
+-    xorps xmm1, xmm1
+-    comiss xmm1, dword ptr [esp+1ch]
+-    jae skip
+-    jmp dword ptr [essence_do_upkeep]
+-original_rule:
+-    comiss xmm1, dword ptr [esp+1ch]
+-    ja skip
+-    jmp dword ptr [essence_do_upkeep]
+-skip:
+-    jmp dword ptr [essence_skip_upkeep]
+-}}
+-static void essence_install(void) {
+-    const DWORD base = ct_title_base();
+-    const DWORD site = base + 0x47dafd;
+-    static const BYTE expected[] = {0x0f,0x2f,0x4c,0x24,0x1c,0x77,0x38};
+-    BYTE jump[sizeof(expected)] = {0xe9,0,0,0,0,0x90,0x90};
+-    if (!base || !pVirtualProtect || !g_guide72_flush ||
+-        !guide72_signature(site,expected,sizeof(expected))) {
+-        append_line("DWARF ESSENCE: Smoke check unavailable");
+-        return;
+-    }
+-    essence_do_upkeep = base + 0x47db04;
+-    essence_skip_upkeep = base + 0x47db3c;
+-    *(DWORD *)(jump+1) = (DWORD)(ULONG_PTR)essence_smoke_room - (site+5);
+-    if (!guide72_patch(site,jump,sizeof(jump)))
+-        append_line("DWARF ESSENCE: Smoke check failed");
+-    else
+-        append_line("DWARF ESSENCE: Smoke upkeep verified and installed");
+-}
+--- a/hd1.inc
++++ b/hd1.inc
+@@ -19,7 +19,7 @@
+   target=HD1_SKIN_PATCHED;
+  }else{
+   for(i=0;i<sizeof(hd1_assets)/sizeof(hd1_assets[0]);++i)
+-   if(hd1_assets[i].size==size&&(h==hd1_assets[i].original||h==hd1_assets[i].patched||(hd1_assets[i].kind==2&&h==0x56b56cedUL)||(hd1_assets[i].kind==1&&(h==HD1_EDIT_HASH||h==RULES_hd1_host_FNV||h==RULES_hd1_edit_FNV))||(hd1_assets[i].kind==4&&(h==0x3234a228UL||h==0xd33b642dUL||h==0xc9eb487bUL))))break;
++   if(hd1_assets[i].size==size&&(h==hd1_assets[i].original||h==hd1_assets[i].patched||(hd1_assets[i].kind==2&&h==0x56b56cedUL)||(hd1_assets[i].kind==1&&h==HD1_EDIT_HASH)||(hd1_assets[i].kind==4&&(h==0x3234a228UL||h==0xd33b642dUL||h==0xc9eb487bUL))))break;
+   if(i==sizeof(hd1_assets)/sizeof(hd1_assets[0]))return 0;
+   kind=hd1_assets[i].kind;
+   if((kind==1||kind==2)&&!g_host_installed)return 0;
+@@ -28,7 +28,6 @@
+   src=hd1_assets[i].data;target=hd1_assets[i].patched;
+   if(kind==4){src=hd53_video;target=0xc9eb487bUL;}
+   if(kind==1&&g_host32_creating){src=hd1_edit;target=HD1_EDIT_HASH;}
+-  if(kind==1&&rules_ready){src=g_host32_creating?rules_hd1_edit:rules_hd1_host;target=g_host32_creating?RULES_hd1_edit_FNV:RULES_hd1_host_FNV;}
+  }
+  if(h!=target){
+   if(!pVirtualQuery(b,&m,sizeof(m)))return 0;
+--- a/host1_net.inc
++++ b/host1_net.inc
+@@ -8,7 +8,7 @@
+ #define HOST_GRANTS 32
+ static BYTE g_host_key[32],g_host_sid[8];
+ static DWORD g_host_generation=1,g_host_sid_valid,g_host_lock;
+-typedef struct {DWORD used,ip;WORD port;DWORD tick,send_tick,generation,authorized,joined;BYTE nonce[16],challenge[32],rule_key[32];DWORD rule_key_valid,rule_reply,rules_capable;XUID xuid;} HOST_GRANT;
++typedef struct {DWORD used,ip;WORD port;DWORD tick,send_tick,generation,authorized,joined;BYTE nonce[16],challenge[32];XUID xuid;} HOST_GRANT;
+ static HOST_GRANT g_host_grants[HOST_GRANTS];
+ static XUID g_host_legacy[HOST_GRANTS];
+ static struct {DWORD state,start,last,owner,generation;SOCKADDR_IN target;BYTE sid[8],nonce[16],challenge[32],key[32];XUID xuid;DWORD force_password;} g_host_client;
+@@ -22,17 +22,12 @@
+ static void host_proof(const BYTE *key,const BYTE*p,BYTE*out){BYTE m[72];memcpy(m,p+8,56);memcpy(m+56,p+96,16);host_hmac(key,m,sizeof(m),out);host_wipe(m,sizeof(m));}
+ #include "admission_client_a2.inc"
+ static void host_send(const BYTE*p,const SOCKADDR_IN*to){if(g_game_socket!=INVALID_SOCKET)XSocketSendTo(g_game_socket,(const char*)p,HOST_WIRE_SIZE,0,to,sizeof(*to));}
+-static void rules_offer(HOST_GRANT*,BYTE*);
+-static void host_reply(HOST_GRANT*g,DWORD op,const SOCKADDR_IN*to){BYTE p[HOST_WIRE_SIZE];host_packet(p,op,g_host_sid,g->nonce,g->challenge,g->xuid,g->generation,g_host_protected);if(op==4)rules_offer(g,p);host_send(p,to);host_wipe(p,sizeof(p));}
+-static __declspec(noinline) void host_session_reset(void){host_lock();rules_epoch_end();pbw2_store(&g_pbw2_epoch,0);g_host_sid_valid=0;host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));host_unlock();}
+-static __declspec(noinline) void host_session_start(const BYTE *sid){host_lock();if(!g_host_sid_valid||!host_equal(sid,g_host_sid,8)){host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));memcpy(g_host_sid,sid,8);g_host_sid_valid=1;pbw2_session_start();rules_epoch_start();host_key(g_host_protected?g_host_password:L"",g_host_key);}host_unlock();}
+-static __declspec(noinline) int host_apply(int locked,const unsigned short *pass,int edit,DWORD epoch,DWORD bits){BYTE key[32],test[16];DWORD i;
++static void host_reply(HOST_GRANT*g,DWORD op,const SOCKADDR_IN*to){BYTE p[HOST_WIRE_SIZE];host_packet(p,op,g_host_sid,g->nonce,g->challenge,g->xuid,g->generation,g_host_protected);host_send(p,to);host_wipe(p,sizeof(p));}
++static __declspec(noinline) void host_session_reset(void){host_lock();pbw2_store(&g_pbw2_epoch,0);g_host_sid_valid=0;host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));host_unlock();}
++static __declspec(noinline) void host_session_start(const BYTE *sid){host_lock();if(!g_host_sid_valid||!host_equal(sid,g_host_sid,8)){host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));memcpy(g_host_sid,sid,8);g_host_sid_valid=1;pbw2_session_start();host_key(g_host_protected?g_host_password:L"",g_host_key);}host_unlock();}
++static __declspec(noinline) int host_apply(int locked,const unsigned short *pass){BYTE key[32],test[16];DWORD i;
+  if(locked&&(!pass||!pass[0]))return 0;if(!host_key(locked?pass:L"",key)||!host_random(test,sizeof(test))){host_wipe(key,32);return 0;}
+  host_lock();if(locked){for(i=0;i<HOST_GRANTS;i++)if(g_host_legacy[i]){host_unlock();host_wipe(key,32);host_wipe(test,sizeof(test));return -1;}}
+- if(rules_ready){
+-  int allowed=rules_commit_locked(edit,epoch,bits);
+-  if(allowed!=1){host_unlock();host_wipe(key,32);host_wipe(test,sizeof(test));return allowed;}
+- }
+  g_host_protected=locked!=0;host_password_copy(g_host_password,locked?pass:L"");memcpy(g_host_key,key,32);g_host_generation++;if(!g_host_generation)g_host_generation=1;
+  /* Only confirmed native members keep admission across password changes. */
+  for(i=0;i<HOST_GRANTS;i++)if(g_host_grants[i].used&&!g_host_grants[i].joined)host_wipe(&g_host_grants[i],sizeof(HOST_GRANT));
+@@ -60,7 +55,6 @@
+    denied pre-auth traffic into a nonzero all-zero type-0 tombstone.  Retail
+    already ignores type-0 control datagrams (including the preserved STUN
+    path), while the original sensitive bytes never reach the engine. */
+-#include "private_rules_sync.inc"
+ static int host_stun_passthrough(const BYTE*p,DWORD n){
+  return p&&n>=20&&p[0]==0x01&&p[1]==0x01&&p[4]==0x21&&p[5]==0x12&&p[6]==0xA4&&p[7]==0x42&&stun_txid_equal(p+8);
+ }
+@@ -74,7 +68,6 @@
+  host_lock();
+  if(n>=4&&rd32le(p)==HOST_MAGIC){
+   ret=0;if(n!=HOST_WIRE_SIZE||p[4]!=1||p[6]||p[7])goto done;op=p[5];
+-  if(op==6||op==7){rules_receive(p,a,now);goto done;}
+   if(host_is_owner()&&g_host_sid_valid&&host_equal(p+8,g_host_sid,8)&&(op==1||op==3)){
+    g=host_grant_find(a);
+    if(op==1){
+@@ -84,13 +77,13 @@
+     if(!host_equal(p+16,g->nonce,16)||g->generation!=g_host_generation||now-g->tick>10000){
+      /* Do not let an unauthenticated HELLO evict a live member. */
+      if(g->joined)goto done;
+-     g->authorized=0;g->rule_key_valid=0;g->rules_capable=(rd32le(p+64)==RULE_TAG);g->generation=g_host_generation;g->xuid=rd64le(p+96);memcpy(g->nonce,p+16,16);g->tick=now;
++     g->authorized=0;g->generation=g_host_generation;g->xuid=rd64le(p+96);memcpy(g->nonce,p+16,16);g->tick=now;
+      if(!host_random(g->challenge,32)){host_wipe(g,sizeof(*g));goto done;}
+     }
+     g->send_tick=now;host_reply(g,2,a);
+    }else if(g&&!g->joined&&g->generation==g_host_generation&&now-g->tick<=10000&&host_equal(g->nonce,p+16,16)&&host_equal(g->challenge,p+32,32)&&rd64le(p+96)==g->xuid&&rd32le(p+104)==g->generation&&rd32le(p+108)==g_host_protected){
+     host_proof(g_host_key,p,proof);
+-    if(host_equal(proof,p+64,32)&&(!rules_owner_bits||g->rules_capable)){g->authorized=1;g->tick=now;host_reply(g,4,a);m109_atomic_line("HOST1 password admission accepted");}
++    if(host_equal(proof,p+64,32)){g->authorized=1;g->tick=now;host_reply(g,4,a);m109_atomic_line("HOST1 password admission accepted");}
+     else{host_reply(g,5,a);g->authorized=0;m109_atomic_line("HOST1 password admission rejected");}
+     host_wipe(proof,32);
+    }
+@@ -120,7 +113,7 @@
+     memcpy(g_host_client.challenge,p+32,32);g_host_client.generation=rd32le(p+104);g_host_client.force_password=rd32le(p+108);
+     if(!g_host_client.force_password)host_key(L"",g_host_client.key);
+     g_host_client.state=2;g_host_client.last=now-600;m109_atomic_line("HOST10 client challenge accepted");
+-   }else if((op==4||op==5)&&g_host_client.state==2&&host_equal(p+32,g_host_client.challenge,32)&&rd32le(p+104)==g_host_client.generation){if(op==4)rules_accept_offer(p);g_host_client.state=op==4?3:4;m109_atomic_line(g_a2_target?(op==4?"A2 client dedicated admission accepted":"A2 client dedicated admission rejected"):(op==4?"HOST10 client admission accepted":"HOST10 client admission rejected"));}
++   }else if((op==4||op==5)&&g_host_client.state==2&&host_equal(p+32,g_host_client.challenge,32)&&rd32le(p+104)==g_host_client.generation){g_host_client.state=op==4?3:4;m109_atomic_line(g_a2_target?(op==4?"A2 client dedicated admission accepted":"A2 client dedicated admission rejected"):(op==4?"HOST10 client admission accepted":"HOST10 client admission rejected"));}
+   }
+   goto done;
+  }
+@@ -139,7 +132,7 @@
+  for(i=0;i<count;i++){approved[i]=0;for(j=0;j<HOST_GRANTS;j++){
+   HOST_GRANT*g=&g_host_grants[j];
+   if(g->used&&g->authorized&&g->xuid==xuids[i]&&(g->joined||now-g->tick<=10000)){approved[i]=g;break;}
+- }if((!approved[i]&&g_host_protected)||(rules_owner_bits&&(!approved[i]||!approved[i]->rule_key_valid))){host_unlock();return 0;}}
++ }if(!approved[i]&&g_host_protected){host_unlock();return 0;}}
+  for(i=0;i<count;i++)if(approved[i])approved[i]->joined=1;else{
+   /* A legacy open-match player must not be disconnected by enabling a password. */
+   k=HOST_GRANTS;for(j=0;j<HOST_GRANTS;j++){if(g_host_legacy[j]==xuids[i]){k=j;break;}if(!g_host_legacy[j])k=j;}
+@@ -155,7 +148,7 @@
+ static __declspec(noinline) int host_client_begin(DWORD owner,SRD_MATCH*m,const unsigned short*password){IN_ADDR vip;BYTE key[32],nonce[16];XUID uid=0;
+  if(!host_key(password,key)||!host_random(nonce,16)){host_wipe(key,32);return 0;}
+  if(XUserGetXUID(0,&uid)!=0||XNetXnAddrToInAddr((XNADDR*)(m->info+8),(XNKID*)m->info,&vip)!=0){host_wipe(key,32);return 0;}
+- host_client_cancel();host_lock();rules_unpair();g_host_client.state=1;g_host_client.start=host_now();g_host_client.last=g_host_client.start-600;g_host_client.owner=owner;g_host_client.xuid=uid;g_a2_target=(m->flags&0x10000000UL)!=0;
++ host_client_cancel();host_lock();g_host_client.state=1;g_host_client.start=host_now();g_host_client.last=g_host_client.start-600;g_host_client.owner=owner;g_host_client.xuid=uid;g_a2_target=(m->flags&0x10000000UL)!=0;
+  memcpy(g_host_client.key,key,32);memcpy(g_host_client.nonce,nonce,16);memcpy(g_host_client.sid,m->info,8);g_host_client.target.sin_family=AF_INET;g_host_client.target.sin_addr=vip;g_host_client.target.sin_port=((XNADDR*)(m->info+8))->wPortOnline;host_unlock();
+  /* HOST13: accelerate only the HOST1 pre-auth path. Keep selector174's global
+     12-send direct-first policy unchanged for every other join. A HOST1 player
+@@ -224,7 +217,6 @@
+  if((state==1||state==2)&&now-g_host_client.start>(g_a2_target?30000UL:12000UL)){g_host_client.state=5;state=5;}
+  if((state==1||state==2)&&now-g_host_client.last>=500){
+   host_packet(p,state==1?1:3,g_host_client.sid,g_host_client.nonce,g_host_client.challenge,g_host_client.xuid,g_host_client.generation,g_host_client.force_password);
+-  if(state==1&&rules_ready&&!g_a2_target)wr32le(p+64,RULE_TAG);
+   if(state==2){
+    if(g_a2_target){
+     if(!g_a2_proof_ready){host_unlock();if(!a2_proof_begin(p)){host_lock();if(a2_same_request(p))g_host_client.state=4;host_unlock();}host_wipe(p,sizeof(p));return;}
+--- a/host1_ui.inc
++++ b/host1_ui.inc
+@@ -3,7 +3,6 @@
+    Normal printable typing remains completely native. After our own password text
+    replacement/focus handoff, HOST39 asks XUI to place the caret at the end. */
+ #include "host_assets.inc"
+-#include "host_rules_assets.inc"
+ #define HOST_DIR_PASSWORD 0x40000000UL
+ #define HOST_PASS_MAX 32
+ static DWORD g_host_installed,g_host_ready[4],g_host_owner,g_host_lobby,g_host_lobby_hooks;
+@@ -14,7 +13,7 @@
+ static DWORD g_host51_access_mark;
+ static DWORD g_host_open_edit,g_host_edit,g_host_draft_protected,g_host_show_password,g_host_protected;
+ static unsigned short g_host_password[HOST_PASS_MAX+1];
+-static int host_apply(int locked,const unsigned short *password,int edit,DWORD epoch,DWORD bits);
++static int host_apply(int locked,const unsigned short *password);
+ static int host_is_owner(void);
+ static void host_client_cancel(void);
+ static int host_gateway_press(DWORD owner,DWORD sender,DWORD extra,DWORD handled);
+@@ -79,7 +78,6 @@
+  if(g_host39_caret_armed){g_host39_caret_armed=0;host21_lobby_log("HOST39 CARET_MISS handle/pos/show/focus",h,n,g_host_show_password,g_host_owner?host_read(g_host_owner,0x48):0);}
+ }
+ static int host_password_copy(unsigned short *d,const unsigned short*s){DWORD i;for(i=0;i<HOST_PASS_MAX&&s[i];++i)d[i]=s[i];d[i]=0;return !s[i];}
+-#include "private_rules_ui.inc"
+ static void host_controls(void){
+  /* HOST51: the full-width settings row owns input; a noninteractive square
+     mirrors its existing protection state. Caption is the static left label. */
+@@ -100,7 +98,7 @@
+  g_host51_access_mark=host_bind(owner,L"PasswordCheckMark");
+  g_host_access=host_bind(owner,L"btn_Access");g_host_show=host_bind(owner,L"btn_Show");g_host_create=host_bind(owner,L"btn_CreateMatch");
+  g_host_masked=host_bind(owner,L"PasswordMasked");g_host_plain=host_bind(owner,L"PasswordVisible");g_host_label=host_bind(owner,L"PasswordLabel");g_host_help=host_bind(owner,L"HostHelp");
+- host_edit_text(g_host_masked,g_host_password);host_edit_text(g_host_plain,g_host_password);host_controls();rules_open(owner);
++ host_edit_text(g_host_masked,g_host_password);host_edit_text(g_host_plain,g_host_password);host_controls();
+  if(g_host_access){*(DWORD*)(ULONG_PTR)(owner+0x48)=g_host_access;*(DWORD*)(ULONG_PTR)(owner+0x4c)=g_host_access;}
+  m109_atomic_line(g_host_edit?"HOST32 EDIT_CONTROLS_PREPARED":"HOST32 CREATE_CONTROLS_PREPARED");
+  host21_lobby_log("HOST24 OPTIONS_BIND owner/access/show/apply",owner,g_host_access,g_host_show,g_host_create);
+@@ -122,7 +120,7 @@
+ static int __thiscall host32_destroy(DWORD o,DWORD flags){
+  DWORD cached=host_read(g_fov_base,0xde2d40);int r;
+  if(o==g_host32_edit_owner){g_host32_edit_owner=0;g_host_lobby_pending=0;}
+- if(o==g_host_owner){g_host_owner=0;g_host_edit=0;rules_row=0;rules_value=0;}
++ if(o==g_host_owner){g_host_owner=0;g_host_edit=0;}
+  r=((HOST32_DESTROY)(ULONG_PTR)(g_fov_base+0x1a670))(o,flags);
+  /* Retail destructor unconditionally clears the pre-create singleton. A
+     second instance must leave a different, still-live singleton untouched. */
+@@ -135,7 +133,6 @@
+   if(!g_host_edit||!mgr||host_read(mgr,0x68)!=o||host_read(mgr,0x64)){if(handled)*(DWORD*)(ULONG_PTR)handled=1;return 0;}
+  }
+  if(!g_host_ready[1]||o!=g_host_owner)return ((HOST_EVENT3)(ULONG_PTR)(g_fov_base+0x2f7c0))(o,sender,extra,handled);
+- if(rules_press(sender))goto consumed;
+  if(sender==g_host_access){g_host_draft_protected=!g_host_draft_protected;host_controls();}
+  else if(sender==g_host_show){
+   DWORD oldfocus=host_read(o,0x48),target;
+@@ -149,12 +146,9 @@
+   if(g_host_edit&&!host_is_owner()){host_text(g_host_help,L"Only the host can change these options.");goto consumed;}
+   ok=host_password_copy(pass,host_edit_read(g_host_show_password?g_host_plain:g_host_masked));
+   if(g_host_draft_protected&&(!ok||!pass[0])){host_text(g_host_help,L"Enter a password (1-32 characters), or uncheck Password.");goto clear_pass;}
+-  ok=host_apply(g_host_draft_protected,pass,g_host_edit,rules_open_epoch,rules_draft);
+-  if(ok==-3){host_text(g_host_help,L"Everyone in this lobby needs the Host Options update to use custom rules.");goto clear_pass;}
+-  if(ok==-2){host_text(g_host_help,L"The lobby changed. Reopen Host Options.");goto clear_pass;}
++  ok=host_apply(g_host_draft_protected,pass);
+   if(ok<0){host_text(g_host_help,L"A connected player needs the HOST1 update. Keep Open until they leave.");goto clear_pass;}
+   if(!ok){host_text(g_host_help,L"Could not apply Host Options. Please try again.");goto clear_pass;}
+-  if(rules_ready)host21_lobby_log("HOST RULES committed",rules_draft,g_host_edit,rules_open_epoch,0);
+   if(g_host_edit){
+    if(!host32_close_edit())host_text(g_host_help,L"Options saved. Could not return to the lobby; try Back.");
+   }else{
+@@ -167,7 +161,6 @@
+ clear_pass: for(DWORD i=0;i<=HOST_PASS_MAX;i++)pass[i]=0;
+  }else if(sender==host_read(o,0xc)){
+   if(g_host_edit){host32_close_edit();goto consumed;}
+-  rules_cancel_create();
+   /* Original pre-create Back cancels native session setup and returns to Multiplayer. */
+   return ((HOST_EVENT3)(ULONG_PTR)(g_fov_base+0x2f7c0))(o,sender,extra,handled);
+  }else return ((HOST_EVENT3)(ULONG_PTR)(g_fov_base+0x285b0))(o,sender,extra,handled);
+@@ -314,7 +307,7 @@
+  for(i=0;i<sizeof(host_assets)/sizeof(host_assets[0]);i++)if(host_assets[i].size==size)break;
+  if(i==sizeof(host_assets)/sizeof(host_assets[0])||!guide72_range(addr,size,0))return 0;
+  for(j=0;j<size;j++)h=(h^b[j])*16777619UL;
+- for(i=0;i<sizeof(host_assets)/sizeof(host_assets[0]);i++)if(host_assets[i].size==size&&(host_assets[i].original==h||host_assets[i].patched==h||(host_assets[i].kind==1&&(h==HOST32_EDIT_HASH||h==RULES_host_asset_0_FNV||h==RULES_host32_edit_asset_FNV))))break;
++ for(i=0;i<sizeof(host_assets)/sizeof(host_assets[0]);i++)if(host_assets[i].size==size&&(host_assets[i].original==h||host_assets[i].patched==h||(host_assets[i].kind==1&&h==HOST32_EDIT_HASH)))break;
+  if(i==sizeof(host_assets)/sizeof(host_assets[0]))return 0;
+  /* HOST20 / 199.23.1: restore the corrected HOST4 lobby asset only after
+     the exact retail PrivateMatch_Lobby vtable has been found and hooked.
+@@ -322,7 +315,6 @@
+  if(host_assets[i].kind==2&&!g_host_lobby_hooks)return 0;
+  data=host_assets[i].data;target=host_assets[i].patched;
+  if(host_assets[i].kind==1&&g_host32_creating){data=host32_edit_asset;target=HOST32_EDIT_HASH;}
+- if(host_assets[i].kind==1&&rules_ready){data=g_host32_creating?rules_host32_edit_asset:rules_host_asset_0;target=g_host32_creating?RULES_host32_edit_asset_FNV:RULES_host_asset_0_FNV;}
+  if(h!=target){
+   if(!pVirtualQuery(b,&m,sizeof(m)))return 0;
+   if(m.Type==0x40000UL||!guide72_range(addr,size,1)){if(!pVirtualProtect(b,size,m.Type==0x20000UL?4:8,&old))return 0;changed=1;}
+--- a/host_rules_assets.inc
++++ /dev/null
+@@ -1,9 +0,0 @@
+-/* Generated from the stock and HD private lobby scenes. */
+-#define RULES_host_asset_0_FNV 0xc73ea546UL
+-static const BYTE rules_host_asset_0[]={88,85,73,66,0,0,0,5,0,0,0,0,0,12,0,0,30,124,0,4,83,84,82,78,0,0,0,68,0,0,5,190,86,69,67,84,0,0,6,2,0,0,0,204,67,85,83,84,0,0,6,206,0,0,0,224,68,65,84,65,0,0,7,174,0,0,3,42,0,9,0,88,0,117,0,105,0,67,0,97,0,110,0,118,0,97,0,115,0,8,0,88,0,117,0,105,0,83,0,99,0,101,0,110,0,101,0,17,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,95,0,88,0,98,0,111,0,120,0,5,0,83,0,82,0,95,0,98,0,103,0,10,0,98,0,116,0,110,0,95,0,65,0,99,0,99,0,101,0,115,0,115,0,8,0,88,0,117,0,105,0,76,0,97,0,98,0,101,0,108,0,2,0,98,0,103,0,28,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,27,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,117,0,98,0,108,0,105,0,99,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,12,0,71,0,97,0,109,0,101,0,73,0,110,0,102,0,111,0,84,0,101,0,120,0,116,0,17,0,72,0,111,0,115,0,116,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,80,0,97,0,110,0,101,0,108,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,112,0,111,0,112,0,117,0,112,0,95,0,108,0,97,0,114,0,103,0,101,0,17,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,12,0,72,0,79,0,83,0,84,0,32,0,79,0,80,0,84,0,73,0,79,0,78,0,83,0,13,0,88,0,117,0,105,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,14,0,88,0,98,0,111,0,120,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,66,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,4,0,66,0,65,0,67,0,75,0,16,0,88,0,98,0,111,0,120,0,83,0,101,0,108,0,101,0,99,0,116,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,65,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,6,0,83,0,69,0,76,0,69,0,67,0,84,0,9,0,88,0,117,0,105,0,66,0,117,0,116,0,116,0,111,0,110,0,23,0,83,0,82,0,95,0,115,0,112,0,105,0,110,0,110,0,101,0,114,0,95,0,115,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,95,0,98,0,116,0,110,0,15,0,98,0,116,0,110,0,95,0,67,0,114,0,101,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,14,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,77,0,97,0,115,0,107,0,101,0,100,0,7,0,88,0,117,0,105,0,84,0,101,0,120,0,116,0,19,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,78,0,97,0,109,0,101,0,8,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,9,0,88,0,117,0,105,0,70,0,105,0,103,0,117,0,114,0,101,0,20,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,79,0,117,0,116,0,108,0,105,0,110,0,101,0,17,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,77,0,97,0,114,0,107,0,8,0,98,0,116,0,110,0,95,0,83,0,104,0,111,0,119,0,13,0,83,0,72,0,79,0,87,0,32,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,12,0,67,0,82,0,69,0,65,0,84,0,69,0,32,0,77,0,65,0,84,0,67,0,72,0,13,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,76,0,97,0,98,0,101,0,108,0,7,0,88,0,117,0,105,0,69,0,100,0,105,0,116,0,22,0,69,0,100,0,105,0,116,0,95,0,83,0,82,0,95,0,98,0,116,0,110,0,95,0,109,0,97,0,105,0,110,0,95,0,115,0,109,0,97,0,108,0,108,0,1,0,42,0,15,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,86,0,105,0,115,0,105,0,98,0,108,0,101,0,8,0,72,0,111,0,115,0,116,0,72,0,101,0,108,0,112,0,76,0,79,0,112,0,101,0,110,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,108,0,101,0,116,0,32,0,97,0,110,0,121,0,111,0,110,0,101,0,32,0,106,0,111,0,105,0,110,0,46,0,32,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,32,0,112,0,114,0,111,0,116,0,101,0,99,0,116,0,101,0,100,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,114,0,101,0,113,0,117,0,105,0,114,0,101,0,32,0,97,0,32,0,112,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,46,0,8,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,13,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,10,0,77,0,65,0,84,0,67,0,72,0,32,0,82,0,85,0,76,0,69,0,5,0,86,0,65,0,76,0,85,0,69,0,13,0,82,0,117,0,108,0,101,0,78,0,97,0,109,0,101,0,76,0,97,0,98,0,101,0,108,0,14,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,76,0,97,0,98,0,101,0,108,0,10,0,77,0,97,0,116,0,99,0,104,0,32,0,82,0,117,0,108,0,101,0,5,0,86,0,97,0,108,0,117,0,101,67,54,128,0,0,0,0,0,0,0,0,0,66,52,0,0,0,0,0,0,0,0,0,0,68,60,32,0,68,10,192,0,0,0,0,0,68,22,160,0,68,10,192,0,0,0,0,0,67,99,128,0,67,29,0,0,0,0,0,0,67,143,192,0,67,29,0,0,0,0,0,0,68,63,224,0,67,36,0,0,0,0,0,0,68,64,224,0,67,40,0,0,0,0,0,0,67,99,128,0,67,117,0,0,0,0,0,0,67,99,128,0,67,198,128,0,0,0,0,0,67,153,192,0,67,73,0,0,0,0,0,0,68,17,160,0,67,73,0,0,0,0,0,0,67,143,192,0,67,225,0,0,0,0,0,0,67,99,128,0,67,145,0,0,0,0,0,0,67,99,128,0,67,167,128,0,0,0,0,0,67,143,192,0,67,145,0,0,0,0,0,0,67,143,192,0,67,167,128,0,0,0,0,0,0,0,0,108,65,160,0,0,65,160,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,0,0,0,0,0,0,0,108,65,64,0,0,65,64,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,0,0,0,0,0,1,3,0,2,12,0,0,0,6,68,146,224,0,68,37,0,0,0,0,0,0,1,0,2,3,0,6,20,0,0,0,7,0,3,68,146,224,0,68,37,0,0,10,0,3,0,3,0,4,1,1,0,5,0,0,0,19,0,6,1,0,10,36,0,0,2,71,0,7,68,146,224,0,68,37,0,0,63,128,0,0,1,34,0,242,0,4,0,8,0,9,0,10,0,10,0,0,6,1,0,7,44,0,0,2,79,0,11,68,74,128,0,68,37,0,0,0,0,0,0,63,128,0,0,1,2,0,2,0,12,0,0,6,1,0,8,44,0,0,2,79,0,13,68,146,224,0,67,12,0,0,0,0,0,1,63,128,0,0,1,10,1,2,0,14,0,15,0,0,16,1,0,10,44,0,0,2,79,0,17,67,72,0,0,66,32,0,0,0,0,0,2,63,128,0,0,1,18,1,10,0,18,1,0,19,1,1,0,0,88,65,0,0,16,1,0,9,44,0,0,2,79,0,20,67,72,0,0,66,32,0,0,0,0,0,3,63,128,0,0,1,18,1,10,0,21,1,0,22,0,0,0,23,1,0,8,28,0,0,0,15,0,5,68,52,0,0,66,8,0,0,0,0,0,4,26,1,194,0,24,0,25,0,26,0,0,0,0,27,1,0,8,28,0,0,0,15,0,28,67,180,0,0,66,8,0,0,0,0,0,5,25,43,0,29,255,163,166,177,65,112,0,0,0,0,16,20,0,30,1,0,9,36,0,0,2,15,0,31,65,160,0,0,65,160,0,0,0,0,0,6,1,25,15,0,2,9,3,64,0,0,0,255,130,140,180,0,1,2,0,2,255,37,43,68,1,0,0,0,0,0,30,1,0,8,36,0,0,2,15,0,32,65,64,0,0,65,64,0,0,0,0,0,7,0,17,14,0,1,2,0,2,255,163,166,177,1,0,0,0,112,0,23,1,0,8,28,0,0,0,15,0,33,68,52,0,0,66,8,0,0,0,0,0,8,26,1,194,0,24,0,26,0,43,0,34,0,0,23,1,0,8,28,0,0,0,15,0,43,68,52,0,0,66,8,0,0,0,0,0,13,26,1,194,0,24,0,33,0,44,0,45,0,0,27,1,0,8,28,0,0,0,15,0,47,67,180,0,0,66,8,0,0,0,0,0,15,25,43,0,49,255,163,166,177,65,112,0,0,0,0,16,20,0,23,1,0,8,28,0,0,0,15,0,44,68,52,0,0,66,8,0,0,0,0,0,14,26,1,194,0,24,0,43,0,25,0,46,0,0,27,1,0,8,28,0,0,0,15,0,48,67,180,0,0,66,8,0,0,0,0,0,16,25,43,0,50,255,163,166,177,65,112,0,0,0,0,16,20,0,23,1,0,8,28,0,0,0,15,0,25,68,52,0,0,66,8,0,0,0,0,0,9,26,1,194,0,24,0,44,0,5,0,35,0,0,27,1,0,8,28,0,0,0,15,0,36,67,137,128,0,66,8,0,0,0,0,0,10,25,43,0,29,255,163,166,177,65,112,0,0,0,0,16,20,0,37,1,0,10,36,0,0,2,15,0,26,67,177,128,0,66,16,0,0,0,0,0,11,1,18,0,194,0,38,0,5,0,33,9,5,0,0,0,32,0,39,0,37,1,0,10,36,0,0,2,15,0,40,67,177,128,0,66,16,0,0,0,0,0,11,0,18,0,194,0,38,0,5,0,33,9,5,0,0,0,32,0,0,0,27,1,0,8,28,0,0,0,15,0,41,68,29,128,0,66,160,0,0,0,0,0,12,25,43,0,42,255,163,166,177,65,112,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+-#define RULES_host32_edit_asset_FNV 0x227fc936UL
+-static const BYTE rules_host32_edit_asset[]={88,85,73,66,0,0,0,5,0,0,0,0,0,12,0,0,30,124,0,4,83,84,82,78,0,0,0,68,0,0,5,148,86,69,67,84,0,0,5,216,0,0,0,204,67,85,83,84,0,0,6,164,0,0,0,224,68,65,84,65,0,0,7,132,0,0,3,41,0,9,0,88,0,117,0,105,0,67,0,97,0,110,0,118,0,97,0,115,0,8,0,88,0,117,0,105,0,83,0,99,0,101,0,110,0,101,0,17,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,95,0,88,0,98,0,111,0,120,0,5,0,83,0,82,0,95,0,98,0,103,0,10,0,98,0,116,0,110,0,95,0,65,0,99,0,99,0,101,0,115,0,115,0,8,0,88,0,117,0,105,0,76,0,97,0,98,0,101,0,108,0,2,0,98,0,103,0,28,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,27,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,117,0,98,0,108,0,105,0,99,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,12,0,71,0,97,0,109,0,101,0,73,0,110,0,102,0,111,0,84,0,101,0,120,0,116,0,17,0,72,0,111,0,115,0,116,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,80,0,97,0,110,0,101,0,108,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,112,0,111,0,112,0,117,0,112,0,95,0,108,0,97,0,114,0,103,0,101,0,17,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,12,0,72,0,79,0,83,0,84,0,32,0,79,0,80,0,84,0,73,0,79,0,78,0,83,0,9,0,88,0,117,0,105,0,66,0,117,0,116,0,116,0,111,0,110,0,14,0,88,0,98,0,111,0,120,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,66,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,4,0,66,0,65,0,67,0,75,0,16,0,88,0,98,0,111,0,120,0,83,0,101,0,108,0,101,0,99,0,116,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,65,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,6,0,83,0,69,0,76,0,69,0,67,0,84,0,23,0,83,0,82,0,95,0,115,0,112,0,105,0,110,0,110,0,101,0,114,0,95,0,115,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,95,0,98,0,116,0,110,0,15,0,98,0,116,0,110,0,95,0,67,0,114,0,101,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,14,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,77,0,97,0,115,0,107,0,101,0,100,0,7,0,88,0,117,0,105,0,84,0,101,0,120,0,116,0,19,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,78,0,97,0,109,0,101,0,8,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,9,0,88,0,117,0,105,0,70,0,105,0,103,0,117,0,114,0,101,0,20,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,79,0,117,0,116,0,108,0,105,0,110,0,101,0,17,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,77,0,97,0,114,0,107,0,8,0,98,0,116,0,110,0,95,0,83,0,104,0,111,0,119,0,13,0,83,0,72,0,79,0,87,0,32,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,5,0,65,0,80,0,80,0,76,0,89,0,13,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,76,0,97,0,98,0,101,0,108,0,7,0,88,0,117,0,105,0,69,0,100,0,105,0,116,0,22,0,69,0,100,0,105,0,116,0,95,0,83,0,82,0,95,0,98,0,116,0,110,0,95,0,109,0,97,0,105,0,110,0,95,0,115,0,109,0,97,0,108,0,108,0,1,0,42,0,15,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,86,0,105,0,115,0,105,0,98,0,108,0,101,0,8,0,72,0,111,0,115,0,116,0,72,0,101,0,108,0,112,0,76,0,79,0,112,0,101,0,110,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,108,0,101,0,116,0,32,0,97,0,110,0,121,0,111,0,110,0,101,0,32,0,106,0,111,0,105,0,110,0,46,0,32,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,32,0,112,0,114,0,111,0,116,0,101,0,99,0,116,0,101,0,100,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,114,0,101,0,113,0,117,0,105,0,114,0,101,0,32,0,97,0,32,0,112,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,46,0,8,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,13,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,10,0,77,0,65,0,84,0,67,0,72,0,32,0,82,0,85,0,76,0,69,0,5,0,86,0,65,0,76,0,85,0,69,0,13,0,82,0,117,0,108,0,101,0,78,0,97,0,109,0,101,0,76,0,97,0,98,0,101,0,108,0,14,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,76,0,97,0,98,0,101,0,108,0,10,0,77,0,97,0,116,0,99,0,104,0,32,0,82,0,117,0,108,0,101,0,5,0,86,0,97,0,108,0,117,0,101,67,54,128,0,0,0,0,0,0,0,0,0,66,52,0,0,0,0,0,0,0,0,0,0,68,60,32,0,68,10,192,0,0,0,0,0,68,22,160,0,68,10,192,0,0,0,0,0,67,99,128,0,67,29,0,0,0,0,0,0,67,143,192,0,67,29,0,0,0,0,0,0,68,63,224,0,67,36,0,0,0,0,0,0,68,64,224,0,67,40,0,0,0,0,0,0,67,99,128,0,67,117,0,0,0,0,0,0,67,99,128,0,67,198,128,0,0,0,0,0,67,153,192,0,67,73,0,0,0,0,0,0,68,17,160,0,67,73,0,0,0,0,0,0,67,143,192,0,67,225,0,0,0,0,0,0,67,99,128,0,67,145,0,0,0,0,0,0,67,99,128,0,67,167,128,0,0,0,0,0,67,143,192,0,67,145,0,0,0,0,0,0,67,143,192,0,67,167,128,0,0,0,0,0,0,0,0,108,65,160,0,0,65,160,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,0,0,0,0,0,0,0,108,65,64,0,0,65,64,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,0,0,0,0,0,1,3,0,2,12,0,0,0,6,68,146,224,0,68,37,0,0,0,0,0,0,1,0,2,3,0,6,20,0,0,0,7,0,3,68,146,224,0,68,37,0,0,10,0,3,0,3,0,4,1,1,0,5,0,0,0,19,0,6,1,0,10,36,0,0,2,71,0,7,68,146,224,0,68,37,0,0,63,128,0,0,1,34,0,242,0,4,0,8,0,9,0,10,0,10,0,0,6,1,0,7,44,0,0,2,79,0,11,68,74,128,0,68,37,0,0,0,0,0,0,63,128,0,0,1,2,0,2,0,12,0,0,6,1,0,8,44,0,0,2,79,0,13,68,146,224,0,67,12,0,0,0,0,0,1,63,128,0,0,1,10,1,2,0,14,0,15,0,0,16,1,0,10,44,0,0,2,79,0,17,67,72,0,0,66,32,0,0,0,0,0,2,63,128,0,0,1,18,1,10,0,18,1,0,19,1,1,0,0,88,65,0,16,1,0,10,44,0,0,2,79,0,20,67,72,0,0,66,32,0,0,0,0,0,3,63,128,0,0,0,26,1,14,0,21,0,0,0,22,0,0,16,1,0,8,28,0,0,0,15,0,5,68,52,0,0,66,8,0,0,0,0,0,4,26,1,194,0,23,0,24,0,25,0,0,0,0,26,1,0,8,28,0,0,0,15,0,27,67,180,0,0,66,8,0,0,0,0,0,5,25,43,0,28,255,163,166,177,65,112,0,0,0,0,16,20,0,29,1,0,9,36,0,0,2,15,0,30,65,160,0,0,65,160,0,0,0,0,0,6,1,25,15,0,2,9,3,64,0,0,0,255,130,140,180,0,1,2,0,2,255,37,43,68,1,0,0,0,0,0,29,1,0,8,36,0,0,2,15,0,31,65,64,0,0,65,64,0,0,0,0,0,7,0,17,14,0,1,2,0,2,255,163,166,177,1,0,0,0,112,0,16,1,0,8,28,0,0,0,15,0,32,68,52,0,0,66,8,0,0,0,0,0,8,26,1,194,0,23,0,25,0,42,0,33,0,0,16,1,0,8,28,0,0,0,15,0,42,68,52,0,0,66,8,0,0,0,0,0,13,26,1,194,0,23,0,32,0,43,0,44,0,0,26,1,0,8,28,0,0,0,15,0,46,67,180,0,0,66,8,0,0,0,0,0,15,25,43,0,48,255,163,166,177,65,112,0,0,0,0,16,20,0,16,1,0,8,28,0,0,0,15,0,43,68,52,0,0,66,8,0,0,0,0,0,14,26,1,194,0,23,0,42,0,24,0,45,0,0,26,1,0,8,28,0,0,0,15,0,47,67,180,0,0,66,8,0,0,0,0,0,16,25,43,0,49,255,163,166,177,65,112,0,0,0,0,16,20,0,16,1,0,8,28,0,0,0,15,0,24,68,52,0,0,66,8,0,0,0,0,0,9,26,1,194,0,23,0,43,0,5,0,34,0,0,26,1,0,8,28,0,0,0,15,0,35,67,137,128,0,66,8,0,0,0,0,0,10,25,43,0,28,255,163,166,177,65,112,0,0,0,0,16,20,0,36,1,0,10,36,0,0,2,15,0,25,67,177,128,0,66,16,0,0,0,0,0,11,1,18,0,194,0,37,0,5,0,32,9,5,0,0,0,32,0,38,0,36,1,0,10,36,0,0,2,15,0,39,67,177,128,0,66,16,0,0,0,0,0,11,0,18,0,194,0,37,0,5,0,32,9,5,0,0,0,32,0,0,0,26,1,0,8,28,0,0,0,15,0,40,68,29,128,0,66,160,0,0,0,0,0,12,25,43,0,41,255,163,166,177,65,112,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+-#define RULES_hd1_host_FNV 0x6534cc90UL
+-static const BYTE rules_hd1_host[]={88,85,73,66,0,0,0,5,0,0,0,0,0,12,0,0,32,20,0,4,83,84,82,78,0,0,0,68,0,0,5,190,86,69,67,84,0,0,6,2,0,0,0,204,67,85,83,84,0,0,6,206,0,0,0,224,68,65,84,65,0,0,7,174,0,0,3,42,0,9,0,88,0,117,0,105,0,67,0,97,0,110,0,118,0,97,0,115,0,8,0,88,0,117,0,105,0,83,0,99,0,101,0,110,0,101,0,17,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,95,0,88,0,98,0,111,0,120,0,5,0,83,0,82,0,95,0,98,0,103,0,10,0,98,0,116,0,110,0,95,0,65,0,99,0,99,0,101,0,115,0,115,0,8,0,88,0,117,0,105,0,76,0,97,0,98,0,101,0,108,0,2,0,98,0,103,0,28,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,27,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,117,0,98,0,108,0,105,0,99,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,12,0,71,0,97,0,109,0,101,0,73,0,110,0,102,0,111,0,84,0,101,0,120,0,116,0,17,0,72,0,111,0,115,0,116,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,80,0,97,0,110,0,101,0,108,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,112,0,111,0,112,0,117,0,112,0,95,0,108,0,97,0,114,0,103,0,101,0,17,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,12,0,72,0,79,0,83,0,84,0,32,0,79,0,80,0,84,0,73,0,79,0,78,0,83,0,13,0,88,0,117,0,105,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,14,0,88,0,98,0,111,0,120,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,66,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,4,0,66,0,65,0,67,0,75,0,16,0,88,0,98,0,111,0,120,0,83,0,101,0,108,0,101,0,99,0,116,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,65,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,6,0,83,0,69,0,76,0,69,0,67,0,84,0,9,0,88,0,117,0,105,0,66,0,117,0,116,0,116,0,111,0,110,0,23,0,83,0,82,0,95,0,115,0,112,0,105,0,110,0,110,0,101,0,114,0,95,0,115,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,95,0,98,0,116,0,110,0,15,0,98,0,116,0,110,0,95,0,67,0,114,0,101,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,14,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,77,0,97,0,115,0,107,0,101,0,100,0,7,0,88,0,117,0,105,0,84,0,101,0,120,0,116,0,19,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,78,0,97,0,109,0,101,0,8,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,9,0,88,0,117,0,105,0,70,0,105,0,103,0,117,0,114,0,101,0,20,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,79,0,117,0,116,0,108,0,105,0,110,0,101,0,17,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,77,0,97,0,114,0,107,0,8,0,98,0,116,0,110,0,95,0,83,0,104,0,111,0,119,0,13,0,83,0,72,0,79,0,87,0,32,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,12,0,67,0,82,0,69,0,65,0,84,0,69,0,32,0,77,0,65,0,84,0,67,0,72,0,13,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,76,0,97,0,98,0,101,0,108,0,7,0,88,0,117,0,105,0,69,0,100,0,105,0,116,0,22,0,69,0,100,0,105,0,116,0,95,0,83,0,82,0,95,0,98,0,116,0,110,0,95,0,109,0,97,0,105,0,110,0,95,0,115,0,109,0,97,0,108,0,108,0,1,0,42,0,15,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,86,0,105,0,115,0,105,0,98,0,108,0,101,0,8,0,72,0,111,0,115,0,116,0,72,0,101,0,108,0,112,0,76,0,79,0,112,0,101,0,110,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,108,0,101,0,116,0,32,0,97,0,110,0,121,0,111,0,110,0,101,0,32,0,106,0,111,0,105,0,110,0,46,0,32,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,32,0,112,0,114,0,111,0,116,0,101,0,99,0,116,0,101,0,100,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,114,0,101,0,113,0,117,0,105,0,114,0,101,0,32,0,97,0,32,0,112,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,46,0,8,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,13,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,10,0,77,0,65,0,84,0,67,0,72,0,32,0,82,0,85,0,76,0,69,0,5,0,86,0,65,0,76,0,85,0,69,0,13,0,82,0,117,0,108,0,101,0,78,0,97,0,109,0,101,0,76,0,97,0,98,0,101,0,108,0,14,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,76,0,97,0,98,0,101,0,108,0,10,0,77,0,97,0,116,0,99,0,104,0,32,0,82,0,117,0,108,0,101,0,5,0,86,0,97,0,108,0,117,0,101,67,54,128,0,0,0,0,0,0,0,0,0,66,52,0,0,0,0,0,0,0,0,0,0,68,60,32,0,68,10,192,0,0,0,0,0,68,22,160,0,68,10,192,0,0,0,0,0,67,99,128,0,67,29,0,0,0,0,0,0,67,143,192,0,67,29,0,0,0,0,0,0,68,63,224,0,67,36,0,0,0,0,0,0,68,64,224,0,67,40,0,0,0,0,0,0,67,99,128,0,67,117,0,0,0,0,0,0,67,99,128,0,67,198,128,0,0,0,0,0,67,153,192,0,67,73,0,0,0,0,0,0,68,17,160,0,67,73,0,0,0,0,0,0,67,143,192,0,67,225,0,0,0,0,0,0,67,99,128,0,67,145,0,0,0,0,0,0,67,99,128,0,67,167,128,0,0,0,0,0,67,143,192,0,67,145,0,0,0,0,0,0,67,143,192,0,67,167,128,0,0,0,0,0,0,0,0,108,65,160,0,0,65,160,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,0,0,0,0,0,0,0,108,65,64,0,0,65,64,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,0,0,0,0,0,1,3,0,2,12,0,0,0,6,68,146,224,0,68,37,0,0,0,0,0,0,1,0,2,3,0,6,20,0,0,0,7,0,3,68,146,224,0,68,37,0,0,10,0,3,0,3,0,4,1,1,0,5,0,0,0,19,0,6,1,0,10,36,0,0,2,71,0,7,68,146,224,0,68,37,0,0,63,128,0,0,1,34,0,242,0,4,0,8,0,9,0,10,0,10,0,0,6,1,0,7,44,0,0,2,79,0,11,68,74,128,0,68,37,0,0,0,0,0,0,63,128,0,0,1,2,0,2,0,12,0,0,6,1,0,8,44,0,0,2,79,0,13,68,146,224,0,67,12,0,0,0,0,0,1,63,128,0,0,1,10,1,2,0,14,0,15,0,0,16,1,0,10,44,0,0,2,79,0,17,67,72,0,0,66,32,0,0,0,0,0,2,63,128,0,0,1,18,1,10,0,18,1,0,19,1,1,0,0,88,65,0,0,16,1,0,9,44,0,0,2,79,0,20,67,72,0,0,66,32,0,0,0,0,0,3,63,128,0,0,1,18,1,10,0,21,1,0,22,0,0,0,23,1,0,8,28,0,0,0,15,0,5,68,52,0,0,66,8,0,0,0,0,0,4,26,1,194,0,24,0,25,0,26,0,0,0,0,27,1,0,8,28,0,0,0,15,0,28,67,180,0,0,66,8,0,0,0,0,0,5,25,43,0,29,255,163,166,177,65,112,0,0,0,0,16,20,0,30,1,0,9,36,0,0,2,15,0,31,65,160,0,0,65,160,0,0,0,0,0,6,1,25,15,0,2,9,3,64,0,0,0,255,130,140,180,0,1,2,0,2,255,37,43,68,1,0,0,0,0,0,30,1,0,8,36,0,0,2,15,0,32,65,64,0,0,65,64,0,0,0,0,0,7,0,17,14,0,1,2,0,2,255,163,166,177,1,0,0,0,112,0,23,1,0,8,28,0,0,0,15,0,33,68,52,0,0,66,8,0,0,0,0,0,8,26,1,194,0,24,0,26,0,43,0,34,0,0,23,1,0,8,28,0,0,0,15,0,43,68,52,0,0,66,8,0,0,0,0,0,13,26,1,194,0,24,0,33,0,44,0,45,0,0,27,1,0,8,28,0,0,0,15,0,47,67,180,0,0,66,8,0,0,0,0,0,15,25,43,0,49,255,163,166,177,65,112,0,0,0,0,16,20,0,23,1,0,8,28,0,0,0,15,0,44,68,52,0,0,66,8,0,0,0,0,0,14,26,1,194,0,24,0,43,0,25,0,46,0,0,27,1,0,8,28,0,0,0,15,0,48,67,180,0,0,66,8,0,0,0,0,0,16,25,43,0,50,255,163,166,177,65,112,0,0,0,0,16,20,0,23,1,0,8,28,0,0,0,15,0,25,68,52,0,0,66,8,0,0,0,0,0,9,26,1,194,0,24,0,44,0,5,0,35,0,0,27,1,0,8,28,0,0,0,15,0,36,67,137,128,0,66,8,0,0,0,0,0,10,25,43,0,29,255,163,166,177,65,112,0,0,0,0,16,20,0,37,1,0,10,36,0,0,2,15,0,26,67,177,128,0,66,16,0,0,0,0,0,11,1,18,0,194,0,38,0,5,0,33,9,5,0,0,0,32,0,39,0,37,1,0,10,36,0,0,2,15,0,40,67,177,128,0,66,16,0,0,0,0,0,11,0,18,0,194,0,38,0,5,0,33,9,5,0,0,0,32,0,0,0,27,1,0,8,28,0,0,0,15,0,41,68,29,128,0,66,160,0,0,0,0,0,12,25,43,0,42,255,163,166,177,65,112,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+-#define RULES_hd1_edit_FNV 0xbce03e64UL
+-static const BYTE rules_hd1_edit[]={88,85,73,66,0,0,0,5,0,0,0,0,0,12,0,0,32,20,0,4,83,84,82,78,0,0,0,68,0,0,5,148,86,69,67,84,0,0,5,216,0,0,0,204,67,85,83,84,0,0,6,164,0,0,0,224,68,65,84,65,0,0,7,132,0,0,3,41,0,9,0,88,0,117,0,105,0,67,0,97,0,110,0,118,0,97,0,115,0,8,0,88,0,117,0,105,0,83,0,99,0,101,0,110,0,101,0,17,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,95,0,88,0,98,0,111,0,120,0,5,0,83,0,82,0,95,0,98,0,103,0,10,0,98,0,116,0,110,0,95,0,65,0,99,0,99,0,101,0,115,0,115,0,8,0,88,0,117,0,105,0,76,0,97,0,98,0,101,0,108,0,2,0,98,0,103,0,28,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,114,0,105,0,118,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,27,0,83,0,82,0,77,0,97,0,105,0,110,0,77,0,101,0,110,0,117,0,80,0,117,0,98,0,108,0,105,0,99,0,77,0,97,0,116,0,99,0,104,0,66,0,117,0,116,0,116,0,111,0,110,0,12,0,71,0,97,0,109,0,101,0,73,0,110,0,102,0,111,0,84,0,101,0,120,0,116,0,17,0,72,0,111,0,115,0,116,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,80,0,97,0,110,0,101,0,108,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,112,0,111,0,112,0,117,0,112,0,95,0,108,0,97,0,114,0,103,0,101,0,17,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,20,0,83,0,82,0,95,0,102,0,114,0,97,0,109,0,101,0,95,0,104,0,101,0,97,0,100,0,101,0,114,0,95,0,116,0,101,0,120,0,116,0,12,0,72,0,79,0,83,0,84,0,32,0,79,0,80,0,84,0,73,0,79,0,78,0,83,0,9,0,88,0,117,0,105,0,66,0,117,0,116,0,116,0,111,0,110,0,14,0,88,0,98,0,111,0,120,0,66,0,97,0,99,0,107,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,66,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,4,0,66,0,65,0,67,0,75,0,16,0,88,0,98,0,111,0,120,0,83,0,101,0,108,0,101,0,99,0,116,0,66,0,117,0,116,0,116,0,111,0,110,0,13,0,83,0,82,0,95,0,65,0,95,0,98,0,116,0,110,0,95,0,88,0,66,0,79,0,88,0,6,0,83,0,69,0,76,0,69,0,67,0,84,0,23,0,83,0,82,0,95,0,115,0,112,0,105,0,110,0,110,0,101,0,114,0,95,0,115,0,101,0,116,0,116,0,105,0,110,0,103,0,115,0,95,0,98,0,116,0,110,0,15,0,98,0,116,0,110,0,95,0,67,0,114,0,101,0,97,0,116,0,101,0,77,0,97,0,116,0,99,0,104,0,14,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,77,0,97,0,115,0,107,0,101,0,100,0,7,0,88,0,117,0,105,0,84,0,101,0,120,0,116,0,19,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,83,0,101,0,116,0,116,0,105,0,110,0,103,0,78,0,97,0,109,0,101,0,8,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,9,0,88,0,117,0,105,0,70,0,105,0,103,0,117,0,114,0,101,0,20,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,79,0,117,0,116,0,108,0,105,0,110,0,101,0,17,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,67,0,104,0,101,0,99,0,107,0,77,0,97,0,114,0,107,0,8,0,98,0,116,0,110,0,95,0,83,0,104,0,111,0,119,0,13,0,83,0,72,0,79,0,87,0,32,0,80,0,65,0,83,0,83,0,87,0,79,0,82,0,68,0,5,0,65,0,80,0,80,0,76,0,89,0,13,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,76,0,97,0,98,0,101,0,108,0,7,0,88,0,117,0,105,0,69,0,100,0,105,0,116,0,22,0,69,0,100,0,105,0,116,0,95,0,83,0,82,0,95,0,98,0,116,0,110,0,95,0,109,0,97,0,105,0,110,0,95,0,115,0,109,0,97,0,108,0,108,0,1,0,42,0,15,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,86,0,105,0,115,0,105,0,98,0,108,0,101,0,8,0,72,0,111,0,115,0,116,0,72,0,101,0,108,0,112,0,76,0,79,0,112,0,101,0,110,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,108,0,101,0,116,0,32,0,97,0,110,0,121,0,111,0,110,0,101,0,32,0,106,0,111,0,105,0,110,0,46,0,32,0,80,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,32,0,112,0,114,0,111,0,116,0,101,0,99,0,116,0,101,0,100,0,32,0,109,0,97,0,116,0,99,0,104,0,101,0,115,0,32,0,114,0,101,0,113,0,117,0,105,0,114,0,101,0,32,0,97,0,32,0,112,0,97,0,115,0,115,0,119,0,111,0,114,0,100,0,46,0,8,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,13,0,72,0,111,0,115,0,116,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,10,0,77,0,65,0,84,0,67,0,72,0,32,0,82,0,85,0,76,0,69,0,5,0,86,0,65,0,76,0,85,0,69,0,13,0,82,0,117,0,108,0,101,0,78,0,97,0,109,0,101,0,76,0,97,0,98,0,101,0,108,0,14,0,82,0,117,0,108,0,101,0,86,0,97,0,108,0,117,0,101,0,76,0,97,0,98,0,101,0,108,0,10,0,77,0,97,0,116,0,99,0,104,0,32,0,82,0,117,0,108,0,101,0,5,0,86,0,97,0,108,0,117,0,101,67,54,128,0,0,0,0,0,0,0,0,0,66,52,0,0,0,0,0,0,0,0,0,0,68,60,32,0,68,10,192,0,0,0,0,0,68,22,160,0,68,10,192,0,0,0,0,0,67,99,128,0,67,29,0,0,0,0,0,0,67,143,192,0,67,29,0,0,0,0,0,0,68,63,224,0,67,36,0,0,0,0,0,0,68,64,224,0,67,40,0,0,0,0,0,0,67,99,128,0,67,117,0,0,0,0,0,0,67,99,128,0,67,198,128,0,0,0,0,0,67,153,192,0,67,73,0,0,0,0,0,0,68,17,160,0,67,73,0,0,0,0,0,0,67,143,192,0,67,225,0,0,0,0,0,0,67,99,128,0,67,145,0,0,0,0,0,0,67,99,128,0,67,167,128,0,0,0,0,0,67,143,192,0,67,145,0,0,0,0,0,0,67,143,192,0,67,167,128,0,0,0,0,0,0,0,0,108,65,160,0,0,65,160,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,65,160,0,0,0,0,0,0,0,0,0,0,0,0,0,108,65,64,0,0,65,64,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,65,64,0,0,0,0,0,0,0,0,0,0,0,1,3,0,2,12,0,0,0,6,68,146,224,0,68,37,0,0,0,0,0,0,1,0,2,3,0,6,20,0,0,0,7,0,3,68,146,224,0,68,37,0,0,10,0,3,0,3,0,4,1,1,0,5,0,0,0,19,0,6,1,0,10,36,0,0,2,71,0,7,68,146,224,0,68,37,0,0,63,128,0,0,1,34,0,242,0,4,0,8,0,9,0,10,0,10,0,0,6,1,0,7,44,0,0,2,79,0,11,68,74,128,0,68,37,0,0,0,0,0,0,63,128,0,0,1,2,0,2,0,12,0,0,6,1,0,8,44,0,0,2,79,0,13,68,146,224,0,67,12,0,0,0,0,0,1,63,128,0,0,1,10,1,2,0,14,0,15,0,0,16,1,0,10,44,0,0,2,79,0,17,67,72,0,0,66,32,0,0,0,0,0,2,63,128,0,0,1,18,1,10,0,18,1,0,19,1,1,0,0,88,65,0,16,1,0,10,44,0,0,2,79,0,20,67,72,0,0,66,32,0,0,0,0,0,3,63,128,0,0,0,26,1,14,0,21,0,0,0,22,0,0,16,1,0,8,28,0,0,0,15,0,5,68,52,0,0,66,8,0,0,0,0,0,4,26,1,194,0,23,0,24,0,25,0,0,0,0,26,1,0,8,28,0,0,0,15,0,27,67,180,0,0,66,8,0,0,0,0,0,5,25,43,0,28,255,163,166,177,65,112,0,0,0,0,16,20,0,29,1,0,9,36,0,0,2,15,0,30,65,160,0,0,65,160,0,0,0,0,0,6,1,25,15,0,2,9,3,64,0,0,0,255,130,140,180,0,1,2,0,2,255,37,43,68,1,0,0,0,0,0,29,1,0,8,36,0,0,2,15,0,31,65,64,0,0,65,64,0,0,0,0,0,7,0,17,14,0,1,2,0,2,255,163,166,177,1,0,0,0,112,0,16,1,0,8,28,0,0,0,15,0,32,68,52,0,0,66,8,0,0,0,0,0,8,26,1,194,0,23,0,25,0,42,0,33,0,0,16,1,0,8,28,0,0,0,15,0,42,68,52,0,0,66,8,0,0,0,0,0,13,26,1,194,0,23,0,32,0,43,0,44,0,0,26,1,0,8,28,0,0,0,15,0,46,67,180,0,0,66,8,0,0,0,0,0,15,25,43,0,48,255,163,166,177,65,112,0,0,0,0,16,20,0,16,1,0,8,28,0,0,0,15,0,43,68,52,0,0,66,8,0,0,0,0,0,14,26,1,194,0,23,0,42,0,24,0,45,0,0,26,1,0,8,28,0,0,0,15,0,47,67,180,0,0,66,8,0,0,0,0,0,16,25,43,0,49,255,163,166,177,65,112,0,0,0,0,16,20,0,16,1,0,8,28,0,0,0,15,0,24,68,52,0,0,66,8,0,0,0,0,0,9,26,1,194,0,23,0,43,0,5,0,34,0,0,26,1,0,8,28,0,0,0,15,0,35,67,137,128,0,66,8,0,0,0,0,0,10,25,43,0,28,255,163,166,177,65,112,0,0,0,0,16,20,0,36,1,0,10,36,0,0,2,15,0,25,67,177,128,0,66,16,0,0,0,0,0,11,1,18,0,194,0,37,0,5,0,32,9,5,0,0,0,32,0,38,0,36,1,0,10,36,0,0,2,15,0,39,67,177,128,0,66,16,0,0,0,0,0,11,0,18,0,194,0,37,0,5,0,32,9,5,0,0,0,32,0,0,0,26,1,0,8,28,0,0,0,15,0,40,68,29,128,0,66,160,0,0,0,0,0,12,25,43,0,41,255,163,166,177,65,112,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+--- a/make_rules_assets.py
++++ /dev/null
+@@ -1,60 +0,0 @@
+-"""Add two focusable controls to the existing native Host Options scene."""
+-from pathlib import Path
+-import re, struct, sys
+-root=Path(sys.argv[1])
+-source=(root/'host_assets.inc').read_text()+(root/'hd1_assets.inc').read_text()
+-def fnv(b):
+-    h=2166136261
+-    for byte in b: h=(h^byte)*16777619 & 0xffffffff
+-    return h
+-def render(b):
+-    payload={}
+-    for i in range(4):
+-        tag,offset,size=struct.unpack_from('>4sII',b,20+12*i)
+-        payload[tag]=b[offset:offset+size]
+-    names=['']; off=0
+-    while off<len(payload[b'STRN']):
+-        size=struct.unpack_from('>H',payload[b'STRN'],off)[0]*2
+-        names.append(payload[b'STRN'][off+2:off+2+size].decode('utf-16be')); off+=2+size
+-    for s in ['HostRule','HostRuleValue','MATCH RULE','VALUE','RuleNameLabel','RuleValueLabel','Match Rule','Value']:
+-        names.append(s)
+-        payload[b'STRN']+=struct.pack('>H',len(s))+s.encode('utf-16be')
+-    def idx(s):return names.index(s)
+-    def row(id,vector,up,down,caption):
+-        return (struct.pack('>H',idx('XuiButton'))+bytes.fromhex('01 00 08 1c 00 00 00 0f')
+-                +struct.pack('>HffI',idx(id),720.,34.,vector)+bytes.fromhex('1a 01 c2')
+-                +struct.pack('>HHHH',idx('SR_spinner_settings_btn'),idx(up),idx(down),idx(caption))+bytes(1))
+-    def label(id,vector,caption):
+-        return (struct.pack('>H',idx('XuiText'))+bytes.fromhex('01 00 08 1c 00 00 00 0f')
+-                +struct.pack('>HffI',idx(id),360.,34.,vector)+bytes.fromhex('19 2b')
+-                +struct.pack('>HIfI',idx(caption),0xffa3a6b1,15.,0x1014))
+-    d=payload[b'DATA']
+-    # Count belongs to the scene root, immediately before the background label.
+-    key=bytes.fromhex('01 01 00 05 00 00 00 0f')+struct.pack('>H',idx('XuiLabel'))
+-    assert d.count(key)==1
+-    d=d.replace(key,key[:7]+bytes([19])+key[8:])
+-    create='CREATE MATCH' if 'CREATE MATCH' in names else 'APPLY'
+-    for before,after in [(row('btn_Show',8,'PasswordMasked','btn_CreateMatch','SHOW PASSWORD'),
+-                          row('btn_Show',8,'PasswordMasked','HostRule','SHOW PASSWORD')),
+-                         (row('btn_CreateMatch',9,'btn_Show','btn_Access',create),
+-                          row('HostRule',13,'btn_Show','HostRuleValue','MATCH RULE')+
+-                          label('RuleNameLabel',15,'Match Rule')+
+-                          row('HostRuleValue',14,'HostRule','btn_CreateMatch','VALUE')+
+-                          label('RuleValueLabel',16,'Value')+
+-                          row('btn_CreateMatch',9,'HostRuleValue','btn_Access',create))]:
+-        assert d.count(before)==1; d=d.replace(before,after)
+-    payload[b'DATA']=d
+-    payload[b'VECT']+=struct.pack('>12f',227.5,290.,0.,227.5,335.,0.,287.5,290.,0.,287.5,335.,0.)
+-    out=bytearray(b[:68])
+-    for i,(tag,p) in enumerate(payload.items()):
+-        struct.pack_into('>4sII',out,20+i*12,tag,len(out),len(p));out.extend(p)
+-    assert len(out)<=len(b)
+-    return bytes(out).ljust(len(b),b'\0')
+-out=['/* Generated from the stock and HD private lobby scenes. */']
+-for n in ['host_asset_0','host32_edit_asset','hd1_host','hd1_edit']:
+-    raw=bytes.fromhex(re.search(n+r'\[\]=\{(.*?)\}',source,re.S)[1].replace('0x','').replace(',',' '))
+-    scene=render(raw)
+-    out.append(f'#define RULES_{n}_FNV 0x{fnv(scene):08x}UL')
+-    out.append('static const BYTE rules_'+n+'[]={'+','.join(map(str,scene))+'};')
+-    (root/(n+'-rules.xur')).write_bytes(scene)
+-(root/'host_rules_assets.inc').write_text('\n'.join(out)+'\n')
+--- a/menu_native16.inc
++++ b/menu_native16.inc
+@@ -37,8 +37,6 @@
+  if(owner==o&&root==h)return;
+  if(g_host_ready[1]&&o==g_host_owner&&v==g_fov_base+0xb0d4e4){
+   ui16_native_text(o,L"PasswordSettingName",15,0);
+-  ui16_native_text(o,L"RuleNameLabel",15,0);
+-  ui16_native_text(o,L"RuleValueLabel",15,0);
+   ui16_native_text(o,L"PasswordLabel",15,0);ui16_native_text(o,L"HostHelp",15,0);
+  }else if(g_host_ready[3]&&v==g_fov_base+0xb0d17c){
+   static const WORD*names[]={L"txt_Ping",L"txt_Size",L"txt_Map",L"txt_Password",L"txt_dummy1",L"txt_dummy2",L"txt_dummy3"};
+--- a/private_rules.inc
++++ /dev/null
+@@ -1,264 +0,0 @@
+-/* Settings belong to exactly one private XSession. Only the owner commits.
+-   A guest can mirror that owner's bounded values for local prediction. */
+-static DWORD rules_pending,rules_pending_tick;
+-static DWORD rules_read(DWORD *epoch){
+-    DWORD value;host_lock();*epoch=g_pbw2_epoch;value=rules_owner_bits;host_unlock();
+-    return value;
+-}
+-static void rules_cancel_create(void){
+-    host_lock();rules_pending=0;host_unlock();
+-}
+-static void rules_epoch_end(void){
+-    __atomic_store_n(&rules_owner_bits,0,__ATOMIC_RELEASE);rules_pending=0;
+-}
+-static void rules_epoch_start(void){
+-    DWORD value=host_now()-rules_pending_tick<60000?rules_pending:0;
+-    __atomic_store_n(&rules_owner_bits,value,__ATOMIC_RELEASE);rules_pending=0;
+-}
+-static int rules_valid(DWORD bits){
+-    return !(bits>>17)&&((bits>>1)&7)<5&&((bits>>8)&7)<5&&
+-           ((bits>>11)&7)<5&&((bits>>14)&7)<5;
+-}
+-/* Password and match rules commit under the same admission lock. */
+-static int rules_commit_locked(int edit,DWORD epoch,DWORD bits){
+-    if(!rules_valid(bits))return -2;
+-    if(edit&&(!host_is_owner()||!g_host_sid_valid||!epoch||epoch!=g_pbw2_epoch))return -2;
+-    if(bits){
+-        for(DWORD i=0;i<HOST_GRANTS;++i){
+-            if(g_host_legacy[i]||(g_host_grants[i].joined&&!g_host_grants[i].rule_key_valid))return -3;
+-        }
+-    }
+-    if(host_is_owner()&&g_host_sid_valid)
+-        __atomic_store_n(&rules_owner_bits,bits,__ATOMIC_RELEASE);
+-    else {rules_pending=bits;rules_pending_tick=host_now();}
+-    return 1;
+-}
+-/* All checks here are integer reads of fixed game globals. No per-frame
+-   allocation, logging or lookup through an expired game-object pointer. */
+-static DWORD __attribute__((noinline)) rules_effective(void){
+-    DWORD b=g_fov_base, con=b+0x153e520;
+-    DWORD host=__atomic_load_n(&rules_owner_bits,__ATOMIC_ACQUIRE);
+-    DWORD guest=__atomic_load_n(&rules_guest_bits,__ATOMIC_ACQUIRE);
+-    if(!(host|guest)||!b||g_dedicated_advert_active||g_remote_dedicated_active||
+-       pbw1_byte(b+0x1542c0c)||pbw1_word(con)!=b+0xb3b784||
+-       pbw1_word(con+0x10)!=1||pbw1_word(con+0x68)!=7)return 0;
+-    if(g_online_host_active&&pbw1_byte(con+0xaf8)==1&&
+-       pbw1_word(con+0xe00)&&pbw1_word(con+0xe00)==pbw1_word(con+0xca8))return host;
+-    if(!g_online_host_active&&!pbw1_byte(con+0xaf8)&&pbw1_word(con+0xca8)&&
+-       pbw1_word(con+0xe00)!=pbw1_word(con+0xca8))return guest;
+-    return 0;
+-}
+-__declspec(naked) static void rules_query(void){__asm{
+-    push ecx
+-    push edx
+-    call rules_effective
+-    pop edx
+-    pop ecx
+-    ret
+-}}
+-static float rules_factors[]={1.f,1.5f,2.f,.5f,.75f};
+-static float rules_spread[]={1.f,0.66666667f,.5f,2.f,1.33333333f};
+-static float rules_ten=10.f;
+-static DWORD rules_protect_cont,rules_damage_cont,rules_construct,rules_ess_cont,rules_ess_write;
+-static DWORD rules_cash_cont,rules_ground_cont,rules_air_cont,rules_accuracy_cont,rules_ammo_original;
+-__declspec(naked) static void rules_protect(void){__asm{
+-    pushfd
+-    push eax
+-    call rules_query
+-    test al,1
+-    jnz unprotected
+-    pop eax
+-    popfd
+-    mov eax,[edi]
+-    mov edx,[eax+200h]
+-    mov ecx,edi
+-    call edx
+-    jmp dword ptr [rules_protect_cont]
+-unprotected:
+-    pop eax
+-    popfd
+-    fld1
+-    jmp dword ptr [rules_protect_cont]
+-}}
+-/* Native stack slot +1C is set only for a biped source. The controller's
+-   native is-human virtual returned by the game is used for remote players too. */
+-static int rules_human_source(DWORD pawn){
+-    if(!pawn)return 0;
+-    DWORD handle=*(DWORD*)(ULONG_PTR)(pawn+0xf90);
+-    DWORD table=g_fov_base+0xde8cf0+(handle&65535)*8;
+-    DWORD player=pbw1_word(table);
+-    return handle&&player&&pbw1_word(table+4)==handle&&pbw1_word(player)==g_fov_base+0xb4b874;
+-}
+-__declspec(naked) static void rules_damage(void){__asm{
+-    pushfd
+-    push eax
+-    call rules_query
+-    test al,01eh
+-    jz original
+-    push ecx
+-    push edx
+-    push eax
+-    push dword ptr [esp+30h] /* original +1C plus five pushes */
+-    call rules_human_source
+-    add esp,4
+-    test eax,eax
+-    pop eax
+-    pop edx
+-    pop ecx
+-    jz original
+-    fld dword ptr [esp+1ch]
+-    test al,10h
+-    jz scale
+-    fmul dword ptr [rules_ten]
+-    jmp store
+-scale:
+-    shr eax,1
+-    and eax,7
+-    fmul dword ptr [rules_factors+eax*4]
+-store:
+-    fstp dword ptr [esp+1ch]
+-original:
+-    pop eax
+-    popfd
+-    lea ecx,[esp+44h]
+-    call dword ptr [rules_construct]
+-    jmp dword ptr [rules_damage_cont]
+-}}
+-__declspec(naked) static void rules_essence(void){__asm{
+-    pushfd
+-    push eax
+-    call rules_query
+-    test al,20h
+-    jz original
+-    pop eax
+-    popfd
+-    mov eax,[esp+0ch]
+-    mov ecx,[eax+65ch]
+-    sub ecx,esi
+-    sub ecx,ebx
+-    xorps xmm0,xmm0
+-    test ecx,ecx
+-    jle write_amount
+-    cvtsi2ss xmm0,ecx
+-write_amount:
+-    jmp dword ptr [rules_ess_write]
+-original:
+-    pop eax
+-    popfd
+-    movss xmm0,[edi+970h]
+-    jmp dword ptr [rules_ess_cont]
+-}}
+-__declspec(naked) static void rules_cash(void){__asm{
+-    push eax
+-    call rules_query
+-    test al,40h
+-    pop eax
+-    jz cash_store
+-    cmp eax,99999
+-    jge cash_store
+-    mov eax,99999
+-cash_store:
+-    cmp byte ptr [esi+444h],0
+-    jmp dword ptr [rules_cash_cont]
+-}}
+-/* A successful shot already passed the native loaded-rounds check. Leave
+-   those rounds in the magazine and preserve the amount-consumed return ABI. */
+-__declspec(naked) static void rules_ammo(void){__asm{
+-    call rules_query
+-    test al,80h
+-    jz native
+-    mov eax,[esp+4]
+-    ret 8
+-native:
+-    jmp dword ptr [rules_ammo_original]
+-}}
+-/* These loads are inputs to the character solver's two horizontal target axes.
+-   They preserve jump impulse, gravity and external impulses. */
+-__declspec(naked) static void rules_ground(void){__asm{
+-    movss xmm0,[ebx+0ch]
+-    pushfd
+-    push eax
+-    call rules_query
+-    shr eax,8
+-    and eax,7
+-    jz finish
+-    mulss xmm0,[rules_factors+eax*4]
+-finish:
+-    pop eax
+-    popfd
+-    jmp dword ptr [rules_ground_cont]
+-}}
+-__declspec(naked) static void rules_air(void){__asm{
+-    movss xmm1,[ecx+0ch]
+-    pushfd
+-    push eax
+-    call rules_query
+-    shr eax,11
+-    and eax,7
+-    jz finish
+-    mulss xmm1,[rules_factors+eax*4]
+-finish:
+-    pop eax
+-    popfd
+-    jmp dword ptr [rules_air_cont]
+-}}
+-__declspec(naked) static void rules_accuracy(void){__asm{
+-    pushfd
+-    push eax
+-    call rules_query
+-    shr eax,14
+-    and eax,7
+-    jz finish
+-    push ecx
+-    push edx
+-    push eax
+-    push edi /* firing pawn, also used for the original native scale */
+-    call rules_human_source
+-    add esp,4
+-    test eax,eax
+-    pop eax
+-    pop edx
+-    pop ecx
+-    jz finish
+-    fmul dword ptr [rules_spread+eax*4]
+-finish:
+-    pop eax
+-    popfd
+-    fstp dword ptr [esp+24h]
+-    xorps xmm0,xmm0
+-    jmp dword ptr [rules_accuracy_cont]
+-}}
+-typedef struct {DWORD rva,length;BYTE opcode,expect[12];void *handler;} RULE_PATCH;
+-static const RULE_PATCH rule_patches[]={
+-    {0x4ee233,12,0xe9,{0x8b,7,0x8b,0x90,0,2,0,0,0x8b,0xcf,0xff,0xd2},rules_protect},
+-    {0x4ee247,9,0xe9,{0x8d,0x4c,0x24,0x44,0xe8,0x40,0xcf,0xff,0xff},rules_damage},
+-    {0x3d63b6,8,0xe9,{0xf3,0x0f,0x10,0x87,0x70,9,0,0},rules_essence},
+-    {0x38067d,7,0xe9,{0x80,0xbe,0x44,4,0,0,0},rules_cash},
+-    {0x22b64d,5,0xe9,{0xf3,0x0f,0x10,0x43,0x0c},rules_ground},
+-    {0x22b0cc,5,0xe9,{0xf3,0x0f,0x10,0x49,0x0c},rules_air},
+-    {0x493c7a,7,0xe9,{0xd9,0x5c,0x24,0x24,0x0f,0x57,0xc0},rules_accuracy},
+-    {0x491873,5,0xe8,{0xe8,0x98,0x19,0xfd,0xff},rules_ammo}
+-};
+-static void rules_install(void){
+-    DWORD b=g_fov_base,i,n=sizeof(rule_patches)/sizeof(rule_patches[0]);BYTE bytes[12];
+-    if(!g_host_installed||rules_ready)return;
+-    for(i=0;i<n;++i){
+-        const RULE_PATCH *p=&rule_patches[i];
+-        if(!guide72_signature(b+p->rva,p->expect,p->length)){
+-            host21_lobby_log("HOST RULES signature unavailable",p->rva,i,0,0);return;
+-        }
+-    }
+-    rules_protect_cont=b+0x4ee23f;rules_damage_cont=b+0x4ee250;rules_construct=b+0x4eb190;
+-    rules_ess_cont=b+0x3d63be;rules_ess_write=b+0x3d6434;rules_cash_cont=b+0x380684;
+-    rules_ground_cont=b+0x22b652;rules_air_cont=b+0x22b0d1;rules_accuracy_cont=b+0x493c81;
+-    rules_ammo_original=b+0x463210;
+-    for(i=0;i<n;++i){
+-        const RULE_PATCH *p=&rule_patches[i];for(DWORD j=0;j<p->length;++j)bytes[j]=0x90;
+-        bytes[0]=p->opcode;wr32le(bytes+1,(DWORD)(ULONG_PTR)p->handler-(b+p->rva+5));
+-        if(!guide72_patch(b+p->rva,bytes,p->length)){
+-            while(i){p=&rule_patches[--i];guide72_patch(b+p->rva,(BYTE*)p->expect,p->length);}
+-            m109_atomic_line("HOST RULES installation failed");return;
+-        }
+-    }
+-    rules_ready=1;m109_atomic_line("HOST RULES private match settings ready");
+-}
+--- a/private_rules_sync.inc
++++ /dev/null
+@@ -1,94 +0,0 @@
+-/* Only the already selected private host can provide predicted match rules.
+-   The admission reply gives that guest a per-join key. The guest asks for a
+-   fixed-size snapshot. No client packet can change a rule on a host. */
+-#define RULE_TAG 0x31524d50UL
+-static DWORD rules_guest_bits,rules_owner_bits;
+-static DWORD rules_poll_active,rules_poll_tick;
+-static struct {
+-    BYTE key[32],sid[8];
+-    XUID uid;
+-    SOCKADDR_IN endpoint;
+-    DWORD paired,seq,last_send,last_reply,accepted;
+-    HANDLE session;
+-} rules_peer;
+-static int rules_valid(DWORD bits);
+-static void rules_unpair(void){
+-    __atomic_store_n(&rules_poll_active,0,__ATOMIC_RELEASE);
+-    host_wipe(&rules_peer,sizeof(rules_peer));
+-    __atomic_store_n(&rules_guest_bits,0,__ATOMIC_RELEASE);
+-}
+-static void rules_guest_end(HANDLE session){
+-    host_lock();if(rules_peer.session==session)rules_unpair();host_unlock();
+-}
+-static void rules_guest_begin(DWORD flags,const BYTE *sid,HANDLE session){
+-    host_lock();
+-    if(!(flags&1)&&(flags==0x28||flags==0x2c)&&rules_peer.paired&&
+-        host_equal(sid,rules_peer.sid,8)&&!g_remote_dedicated_active){
+-        rules_peer.session=session;rules_peer.last_send=host_now()-3000;
+-        __atomic_store_n(&rules_poll_tick,rules_peer.last_send,__ATOMIC_RELEASE);
+-        __atomic_store_n(&rules_poll_active,1,__ATOMIC_RELEASE);
+-    }else if((flags&0x28)==0x28)rules_unpair();
+-    host_unlock();
+-}
+-static void rules_offer(HOST_GRANT *g,BYTE *packet){
+-    if(!rules_ready||!g->rules_capable)return;
+-    if(!g->rule_key_valid){
+-        if(!host_random(g->rule_key,32))return;
+-        wr32le(g->rule_key,RULE_TAG);g->rule_key_valid=1;
+-    }
+-    memcpy(packet+64,g->rule_key,32);
+-}
+-static void rules_accept_offer(const BYTE *packet){
+-    rules_unpair();
+-    if(!rules_ready||g_a2_target||rd32le(packet+64)!=RULE_TAG)return;
+-    memcpy(rules_peer.key,packet+64,32);
+-    memcpy(rules_peer.sid,g_host_client.sid,8);
+-    rules_peer.endpoint=g_host_client.target;rules_peer.uid=g_host_client.xuid;
+-    rules_peer.paired=1;
+-}
+-/* The HMAC covers direction, schema, SID, serial, XUID and the entire value.
+-   The unused admission bytes are cleared on construction, including the MAC. */
+-static void rules_sign(BYTE*p,const BYTE*key){
+-    BYTE mac[32];host_hmac(key,p,64,mac);memcpy(p+64,mac,32);host_wipe(mac,32);
+-}
+-static int rules_auth(const BYTE*p,const BYTE*key){
+-    BYTE mac[32];host_hmac(key,p,64,mac);int ok=host_equal(mac,p+64,32);
+-    host_wipe(mac,32);return ok;
+-}
+-static void rules_packet(BYTE*p,int op,const BYTE*sid,XUID uid,DWORD seq,DWORD bits,const BYTE*key){
+-    mem_zero(p,HOST_WIRE_SIZE);wr32le(p,HOST_MAGIC);p[4]=1;p[5]=(BYTE)op;
+-    memcpy(p+8,sid,8);wr32le(p+16,seq);wr32le(p+20,bits);wr64le(p+24,uid);
+-    wr32le(p+32,RULE_TAG);rules_sign(p,key);
+-}
+-/* Called under the existing admission lock. */
+-static void rules_receive(BYTE*p,const SOCKADDR_IN*from,DWORD now){
+-    DWORD seq=rd32le(p+16),bits=rd32le(p+20);XUID uid=rd64le(p+24);
+-    if(!rules_ready||!seq||rd32le(p+32)!=RULE_TAG)return;
+-    if(p[5]==6){
+-        if(!host_is_owner()||!g_host_sid_valid||!host_equal(p+8,g_host_sid,8)||bits)return;
+-        HOST_GRANT*g=host_grant_find(from);
+-        if(!g||!g->joined||!g->authorized||!g->rule_key_valid||g->xuid!=uid||
+-           now-g->rule_reply<400||!rules_auth(p,g->rule_key))return;
+-        BYTE reply[HOST_WIRE_SIZE];g->rule_reply=now;
+-        rules_packet(reply,7,g_host_sid,uid,seq,rules_owner_bits,g->rule_key);
+-        host_send(reply,from);
+-    }else if(rules_peer.paired&&rules_peer.session&&!host_is_owner()&&!g_remote_dedicated_active&&
+-             rules_peer.seq==seq&&rules_peer.accepted!=seq&&rules_peer.uid==uid&&
+-             host_equal(p+8,rules_peer.sid,8)&&rules_valid(bits)&&rules_auth(p,rules_peer.key)){
+-        if(!rules_peer.accepted||rules_guest_bits!=bits)host21_lobby_log("HOST RULES guest confirmed",bits,seq,0,0);
+-        rules_peer.accepted=seq;rules_peer.last_reply=now;
+-        __atomic_store_n(&rules_guest_bits,bits,__ATOMIC_RELEASE);
+-    }
+-}
+-static void rules_poll(void){
+-    if(!rules_ready||!__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE))return;
+-    DWORD now=host_now();BYTE p[HOST_WIRE_SIZE];SOCKADDR_IN target;
+-    if(now-__atomic_load_n(&rules_poll_tick,__ATOMIC_ACQUIRE)<2500)return;
+-    host_lock();
+-    if(!rules_peer.session||now-rules_peer.last_send<2500){host_unlock();return;}
+-    if(now-rules_peer.last_reply>12000)__atomic_store_n(&rules_guest_bits,0,__ATOMIC_RELEASE);
+-    rules_peer.last_send=now;__atomic_store_n(&rules_poll_tick,now,__ATOMIC_RELEASE);if(++rules_peer.seq==0)++rules_peer.seq;
+-    rules_packet(p,6,rules_peer.sid,rules_peer.uid,rules_peer.seq,0,rules_peer.key);
+-    target=rules_peer.endpoint;
+-    host_unlock();host_send(p,&target);
+-}
+--- a/private_rules_ui.inc
++++ /dev/null
+@@ -1,52 +0,0 @@
+-/* Values are drafts until the host accepts the existing Create / Apply action. */
+-enum { RULE_GUARD, RULE_DAMAGE, RULE_MEGA, RULE_ESSENCE, RULE_CASH, RULE_AMMO, RULE_GROUND, RULE_AIR, RULE_ACCURACY, RULE_COUNT };
+-static const struct {
+-    const WORD *title, *help;
+-    DWORD shift, choices;
+-    const WORD *values[5];
+-} rules_menu[RULE_COUNT] = {
+-    {L"Damage protection", L"Use the shared incoming damage protection. Troll hardening still uses Essence.", 0,2,{L"On",L"Off"}},
+-    {L"Player damage",L"Scale damage dealt by player characters. Mega Damage overrides this value.",1,5,{L"1x",L"1.5x",L"2x",L"0.5x",L"0.75x"}},
+-    {L"Mega Damage",L"Player attacks deal ten times their normal damage.",4,2,{L"Off",L"On"}},
+-    {L"Unlimited Essence",L"Refill available Essence during play. Tech reservations and spell cooldowns still apply.",5,2,{L"Off",L"On"}},
+-    {L"Unlimited Money",L"Maintain at least $99,999 whenever the game updates a player's wallet.",6,2,{L"Off",L"On"}},
+-    {L"Infinite Ammo",L"Firing a loaded gun leaves its ammunition in the magazine.",7,2,{L"Off",L"On"}},
+-    {L"Ground Speed",L"Scale the movement speed players can reach on the ground.",8,5,{L"1x",L"1.5x",L"2x",L"0.5x",L"0.75x"}},
+-    {L"Air Speed",L"Scale the horizontal speed players steer toward while airborne.",11,5,{L"1x",L"1.5x",L"2x",L"0.5x",L"0.75x"}},
+-    {L"Player Accuracy",L"Higher accuracy tightens weapon spread. Lower accuracy widens it.",14,5,{L"1x",L"1.5x",L"2x",L"0.5x",L"0.75x"}}
+-};
+-static DWORD rules_row,rules_value,rules_choice,rules_draft,rules_ready,rules_open_epoch;
+-static DWORD rules_read(DWORD *epoch);
+-static int rules_commit_locked(int edit,DWORD epoch,DWORD bits);
+-static void rules_cancel_create(void);
+-static void rules_display(void){
+-    DWORD i=rules_choice;
+-    DWORD choice=(rules_draft>>rules_menu[i].shift)&(rules_menu[i].choices>2?7:1);
+-    if(!rules_ready||!rules_row||!rules_value)return;
+-    host_caption(rules_row,rules_menu[i].title);
+-    host_caption(rules_value,rules_menu[i].values[choice]);
+-    host_text(g_host_help,rules_menu[i].help);
+-}
+-static void rules_open(DWORD owner){
+-    rules_choice=0;
+-    rules_draft=rules_read(&rules_open_epoch);
+-    if(!g_host_edit){rules_cancel_create();rules_draft=0;}
+-    rules_row=host_bind(owner,L"HostRule"); rules_value=host_bind(owner,L"HostRuleValue");
+-    if(!rules_ready||!rules_row||!rules_value){
+-        host_visible(rules_row,0);host_visible(rules_value,0);return;
+-    }
+-    rules_display();
+-    host_text(g_host_help,L"Choose a match rule, then select its value. Create Match or Apply saves your changes.");
+-}
+-static int rules_press(DWORD sender){
+-    if(!rules_ready||!sender||!rules_row||!rules_value)return 0;
+-    if(sender==rules_row)rules_choice=(rules_choice+1)%RULE_COUNT;
+-    else if(sender==rules_value){
+-        DWORD shift=rules_menu[rules_choice].shift,count=rules_menu[rules_choice].choices;
+-        DWORD mask=count>2?7:1;
+-        DWORD next=(((rules_draft>>shift)&mask)+1)%count;
+-        rules_draft=(rules_draft&~(mask<<shift))|(next<<shift);
+-    }else return 0;
+-    rules_display();
+-    return 1;
+-}
+--- a/xlive_generated.c
++++ b/xlive_generated.c
+@@ -404,7 +404,6 @@
+     return addr>=lo && bytes<=hi-addr;
+ }
+ #include "guide72.inc"
+-#include "dwarf_essence.inc"
+ static int host_patch_asset(DWORD buffer,DWORD size);
+ static DWORD host_filter(char*,DWORD,void*,INT*);
+ static int cn_wire(char*,DWORD,void*,INT*);
+@@ -413,12 +412,6 @@
+ static void cn_lan_invalidate(void);
+ static void host_session_start(const BYTE*);
+ static void host_session_reset(void);
+-static void rules_install(void);
+-static void rules_poll(void);
+-static void rules_guest_end(HANDLE);
+-static void rules_guest_begin(DWORD,const BYTE*,HANDLE);
+-static void rules_epoch_start(void);
+-static void rules_epoch_end(void);
+ static void host_client_cancel(void);
+ static void host_browser_flags(DWORD);
+ static void srd_directory_heartbeat_tick(void);
+@@ -6800,7 +6793,7 @@
+ 
+ EXPORT INT STDCALL XNetStartup(const void* p){trace_line("XNetStartup"); install_m101_exception(); append_line("TITLE54 experimental title alpha/state hooks HARD disabled; retail title behavior restored");
+     append_line("CI24 selected dedicated-server route exempt from second-player relay steering"); append_line("CI25 dedicated relaunch identity and early endpoint adoption");
+-    append_line("GUIDE199.17.17 Candidate72 native PCGuideButton Show/Enabled suppression"); guide72_install(); essence_install(); fov_install(); append_line("HD58 199.25.58 HD55 quiet gameplay preserved; native D3D9 in-place COM method interception experimental"); menu_install(); menu_return_install(); host_install(); rules_install(); fire1_install(); jump1_install(); /* Do not install GUST1 passive native detours. Set the verified game image base directly so GUST3 and GUST4 corrections still install. */ g_gust1_base=ct_title_base(); gust2_install(); gust4_install(); kbm2_install(); append_line("KBM31 activation locks: native round/world gates + pawn ability lock; KBM30 timing and solo Gust preserved"); kbm5_install(); k25_menu_install(); mi_install(); cd_install(); cl_install(); mp1_install(); jip2_install(); jip3_install(); jip3r_install(); jip4_install(); pbw1_install(); pbw2_install(); ga1_install(); hc1_install();lj1_install(); wsg1_install(); tj1_install(); append_line("HD13 199.25.13: Training dialog anchor correction packaged in core.data; HD4 runtime preserved"); append_line("HD4 199.25.4: HD Video Display Mode CRLF value-list compatibility"); append_line("HD3 199.25.3: resolve forwarder exports safely in HD resource verification"); append_line("HD2 199.25.2: known HD UI TOC compatibility for browser listings"); append_line("HD1 199.25.1 enabled: HD UI 1.1.0 compatibility; RE functionality preserved"); append_line("SR selector199.15 dedicated rejoin remote-member gate + same-WAN host route"); append_line("ONLINE199.15 prevents duplicate XSessionJoinRemote announcements from re-triggering second-player relay steering; 199.14 route/199.12 identity+population preserved"); append_line("HOST17-QUIET2 199.22.27 active: HOST17 password/heartbeat behavior preserved; high-frequency packet disk tracing disabled"); append_line("HOST18 mesh-lease fix active: dedicated host SID refreshed every 10s without broad session mutation"); append_line("HOST19 199.22.38 clean candidate: HOST18 mesh lease + fresh direct-first state on session teardown; SYNC diagnostics disabled"); append_line("HOST20 199.23.1 lobby restore candidate: corrected HOST4 lobby asset + fail-closed runtime vtable discovery; no networking changes"); srd_load_config(); br1_install(); m1984_install(); install_m140_once(); install_m143_once(); m160_install(); m19816_install(); m161_install(); install_m46_once(); install_m48_once(); install_m83_once(); install_m84_once(); install_m85_once(); install_m86_once(); install_m55_once(); install_m68_once(); install_m97_once(); install_m108_callsite(); (void)p; dbg("ShadowrunNativeXLive: XNetStartup selector177\n"); return 0; }
++    append_line("GUIDE199.17.17 Candidate72 native PCGuideButton Show/Enabled suppression"); guide72_install(); fov_install(); append_line("HD58 199.25.58 HD55 quiet gameplay preserved; native D3D9 in-place COM method interception experimental"); menu_install(); menu_return_install(); host_install(); fire1_install(); jump1_install(); /* Do not install GUST1 passive native detours. Set the verified game image base directly so GUST3 and GUST4 corrections still install. */ g_gust1_base=ct_title_base(); gust2_install(); gust4_install(); kbm2_install(); append_line("KBM31 activation locks: native round/world gates + pawn ability lock; KBM30 timing and solo Gust preserved"); kbm5_install(); k25_menu_install(); mi_install(); cd_install(); cl_install(); mp1_install(); jip2_install(); jip3_install(); jip3r_install(); jip4_install(); pbw1_install(); pbw2_install(); ga1_install(); hc1_install();lj1_install(); wsg1_install(); tj1_install(); append_line("HD13 199.25.13: Training dialog anchor correction packaged in core.data; HD4 runtime preserved"); append_line("HD4 199.25.4: HD Video Display Mode CRLF value-list compatibility"); append_line("HD3 199.25.3: resolve forwarder exports safely in HD resource verification"); append_line("HD2 199.25.2: known HD UI TOC compatibility for browser listings"); append_line("HD1 199.25.1 enabled: HD UI 1.1.0 compatibility; RE functionality preserved"); append_line("SR selector199.15 dedicated rejoin remote-member gate + same-WAN host route"); append_line("ONLINE199.15 prevents duplicate XSessionJoinRemote announcements from re-triggering second-player relay steering; 199.14 route/199.12 identity+population preserved"); append_line("HOST17-QUIET2 199.22.27 active: HOST17 password/heartbeat behavior preserved; high-frequency packet disk tracing disabled"); append_line("HOST18 mesh-lease fix active: dedicated host SID refreshed every 10s without broad session mutation"); append_line("HOST19 199.22.38 clean candidate: HOST18 mesh lease + fresh direct-first state on session teardown; SYNC diagnostics disabled"); append_line("HOST20 199.23.1 lobby restore candidate: corrected HOST4 lobby asset + fail-closed runtime vtable discovery; no networking changes"); srd_load_config(); br1_install(); m1984_install(); install_m140_once(); install_m143_once(); m160_install(); m19816_install(); m161_install(); install_m46_once(); install_m48_once(); install_m83_once(); install_m84_once(); install_m85_once(); install_m86_once(); install_m55_once(); install_m68_once(); install_m97_once(); install_m108_callsite(); (void)p; dbg("ShadowrunNativeXLive: XNetStartup selector177\n"); return 0; }
+ EXPORT INT STDCALL XNetCleanup(void){trace_line("XNetCleanup"); return 0; }
+ EXPORT INT STDCALL XNetCreateKey(XNKID *id,XNKEY *key){
+     trace_line("XNetCreateKey");
+@@ -7181,7 +7174,7 @@
+     g_session_start_pending_ov=0;
+     append_line("XSessionStart_ASYNC_COMPLETE");
+ }
+-EXPORT DWORD STDCALL XLiveInput(void* p){trace_line("XLiveInput");mh12_heartbeat(0);rules_poll();srd_directory_heartbeat_tick();(void)p;pump_session_start_async(0);return 0;}
++EXPORT DWORD STDCALL XLiveInput(void* p){trace_line("XLiveInput");mh12_heartbeat(0);srd_directory_heartbeat_tick();(void)p;pump_session_start_async(0);return 0;}
+ EXPORT DWORD STDCALL XLiveRender(void){trace_line("XLiveRender");h56_flush();kbm2_flush();kbm5_flush();mh12_heartbeat(1);srd_directory_heartbeat_tick();pump_session_start_async(0);return 0;}
+ EXPORT DWORD STDCALL XLiveUninitialize(void){trace_line("XLiveUninitialize");return 0;}
+ EXPORT DWORD STDCALL XLiveOnCreateDevice(void* device, void* presentParams){trace_line("XLiveOnCreateDevice");(void)device;(void)presentParams;trace_line("XLiveOnCreateDevice_OK");return 0;}
+@@ -7660,7 +7653,6 @@
+ EXPORT DWORD STDCALL XSessionDelete(HANDLE h,void*o){
+     dj15_summary();
+     cn_lan_invalidate();
+-    rules_guest_end(h);
+     fov_session_reset("XSessionDelete");host_client_cancel();
+     guide72_session_note("XSessionDelete");
+     if(g_auto_relay_candidate||g_auto_relay_fallback||g_relay_peer_active){
+@@ -8080,7 +8072,6 @@
+     if(info && !preserve_remote) *info=slot->info;
+     if(outHandle) *outHandle=(HANDLE)slot;
+ 
+-    if((flags&0x28)==0x28)rules_guest_begin(flags,slot->info.sessionID.ab,(HANDLE)slot);
+     trace_session_create_detail(flags,slot,preserve_remote);
+     if(!preserve_remote)srd_register_session(slot,"create");
+ 
+@@ -8375,7 +8366,6 @@
+ }
+ 
+ #include "host1_net.inc"
+-#include "private_rules.inc"
+ #include "chat_net.inc"
+ #include "route_report21.inc"
+ #include "matchinfo_server.inc"

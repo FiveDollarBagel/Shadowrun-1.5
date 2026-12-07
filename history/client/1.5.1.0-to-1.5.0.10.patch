@@ -1,0 +1,564 @@
+--- a/death_audio.inc
++++ b/death_audio.inc
+@@ -25,81 +25,6 @@
+ static volatile DWORD ga1_pending;
+ static volatile DWORD ga1_last_check;
+ static DWORD ga1_human_id, ga1_body_id, ga1_stable_since, ga1_attempts, ga2_last_attempt;
+-/* On the game thread, remember one actual death of the primary player's owned
+- * pawn. Only the matching native resurrection target can authorize the
+- * settled death overlay exception. All fields are protected by ga1_lock. */
+-typedef DWORD (__thiscall *GA4_RESOLVE)(const void *);
+-static GA4_RESOLVE ga4_resolve;
+-static struct {
+-    DWORD human, body, camera, overlay, last_dead, target, notified_at;
+-    int notified, seen_alive;
+-} ga4_revive;
+-
+-static void ga4_clear(void) { mem_zero(&ga4_revive,sizeof(ga4_revive)); }
+-
+-static int ga2_smoke_clear(DWORD pawn);
+-
+-static void ga4_note_death(DWORD human, DWORD body, DWORD camera, DWORD now) {
+-    ga4_revive.human=human;
+-    ga4_revive.body=body;
+-    ga4_revive.camera=kbm1_u32(camera+4);
+-    ga4_revive.overlay=kbm1_u32(camera+0x45c);
+-    ga4_revive.last_dead=now;
+-}
+-
+-static int ga4_death_overlay(DWORD camera) {
+-    return kbm1_u32(camera+0x468)==0x3f800000 && !kbm1_u32(camera+0x46c);
+-}
+-
+-/* Dead players can stop receiving input callbacks. At an accepted target
+- * notification the former pawn may still be owned and natively dead. */
+-static void ga4_note_at_target(DWORD pawn, DWORD now) {
+-    DWORD owner=kbm1_u32(pawn+0xf90), human=kbm1_resolve(owner,0x694);
+-    DWORD app, camera, body, old, model;
+-    if (!human || !kbm1_is_human(human) || kbm1_u32(human+0x100) ||
+-        !*(BYTE *)(ULONG_PTR)(human+0x104) || *(BYTE *)(ULONG_PTR)(human+0x21a) ||
+-        *(BYTE *)(ULONG_PTR)(human+0x220)) return;
+-    body=kbm1_u32(human+0x11c);
+-    old=kbm1_resolve(body,0xf98);
+-    if (!old || kbm1_u32(old+0xf90)!=owner || !ga2_smoke_clear(old)) return;
+-    model=kbm1_resolve(kbm1_u32(old+0x1c),0xa8);
+-    if (!model || !*(BYTE *)(ULONG_PTR)(model+0x8d) ||
+-        !((KBM2_THIS0)(ULONG_PTR)(g_kbm1_base+0x37e2a0))((void *)(ULONG_PTR)human)) return;
+-    app=kbm1_u32(g_kbm1_base+0xe77b7c);
+-    if (!guide72_range(app,0x50,0)) return;
+-    camera=kbm1_resolve(kbm1_u32(app+0x40),0x470);
+-    if (camera && kbm1_u32(camera)==g_kbm1_base+0xb46e44 && ga4_death_overlay(camera))
+-        ga4_note_death(owner,body,camera,now);
+-}
+-
+-static DWORD __thiscall ga4_resurrection_target(const void *caster_ref) {
+-    DWORD result = ga4_resolve(caster_ref);
+-    DWORD pawn = (DWORD)(ULONG_PTR)caster_ref - 0x314;
+-    DWORD human, body, target, now;
+-    ga1_enter(&ga1_lock);
+-    if ((ga1_pending || ga3_bank_due ||
+-        __atomic_load_n(&ga3_bank_event,__ATOMIC_ACQUIRE)==GA3_BANK_DEAD) &&
+-        !ga4_revive.notified && guide72_range(pawn,0xf98,0)) {
+-        now=pGetTickCount();
+-        if (!ga4_revive.body || now-ga4_revive.last_dead > 5000)
+-            ga4_note_at_target(pawn,now);
+-        target=kbm1_u32(pawn+4);
+-        human=kbm1_resolve(ga4_revive.human,0x694);
+-        if (ga4_revive.body && human && kbm1_is_human(human) && now-ga4_revive.last_dead <= 5000 &&
+-            !kbm1_u32(human+0x100) && !*(BYTE *)(ULONG_PTR)(human+0x220) &&
+-            kbm1_resolve(target,0xf98)==pawn && kbm1_u32(pawn+0xf90)==ga4_revive.human) {
+-            body=kbm1_u32(human+0x11c);
+-            if (body==ga4_revive.body || body==target) {
+-                ga4_revive.target=target;
+-                ga4_revive.notified=1;
+-                ga4_revive.notified_at=now;
+-            }
+-        }
+-    }
+-    ga1_leave(&ga1_lock);
+-    return result;
+-}
+-
+ static const WORD *ga1_name(DWORD rva) { return (const WORD *)(ULONG_PTR)(g_kbm1_base+rva); }
+ 
+ static void ga1_clear_observation(void) {
+@@ -115,7 +40,6 @@
+         return ga1_native(group,value);
+     ga1_enter(&ga1_lock);
+     result = ga1_native(group,value);
+-    ga4_clear();
+     ga1_clear_observation();
+     /* A Smoke bank action can set the same mix directly on the audio thread,
+      * after the camera has already submitted alive. Keep one confirmation
+@@ -147,53 +71,31 @@
+     return pawn && kbm1_u32(pawn+0xf90)==kbm1_u32(human+4) && ga2_smoke_clear(pawn);
+ }
+ 
+-static int ga1_living_body(DWORD human, DWORD now, DWORD *body_id) {
++static int ga1_living_body(DWORD human, DWORD *body_id) {
+     DWORD app, view, pawn, camera, id, body, camera_index, other, model;
+-    int revive_overlay=0;
+     if (!kbm1_is_human(human)) return 0;
+     id = kbm1_u32(human+4);
+     if (kbm1_resolve(id,0x694) != human ||
+         !*(BYTE *)(ULONG_PTR)(human+0x104) || *(BYTE *)(ULONG_PTR)(human+0x21a) ||
+         *(BYTE *)(ULONG_PTR)(human+0x220) || kbm1_u32(human+0x100) != 0) return 0;
++    view = kbm1_resolve(kbm1_u32(human+0x690),0x464);
++    if (!view || !*(BYTE *)(ULONG_PTR)(view+0x14) || kbm1_u32(view+0x460) != id) return 0;
+     body = kbm1_u32(human+0x11c);
+     pawn = kbm1_resolve(body,0xf98);
+     if (!pawn || !ga2_smoke_clear(pawn) || kbm1_u32(pawn+4) != body || kbm1_u32(pawn+0xf90) != id) return 0;
+     model = kbm1_resolve(kbm1_u32(pawn+0x1c),0xa8);
+     if (!model || !*(BYTE *)(ULONG_PTR)(model+0x8d)) return 0;
++    if (((KBM2_THIS0)(ULONG_PTR)(g_kbm1_base+0x37e2a0))((void *)(ULONG_PTR)human)) return 0;
+     app = kbm1_u32(g_kbm1_base+0xe77b7c);
+     if (!guide72_range(app,0x50,0)) return 0;
+     camera = kbm1_resolve(kbm1_u32(app+0x40),0x470);
+     if (!camera || kbm1_u32(camera) != g_kbm1_base+0xb46e44) return 0;
+-    if (ga4_revive.body && (ga4_revive.human != id ||
+-        (body!=ga4_revive.body && ga4_revive.notified && body!=ga4_revive.target) ||
+-        (!ga4_revive.notified && body!=ga4_revive.body && now-ga4_revive.last_dead > 5000) ||
+-        ga4_revive.camera != kbm1_u32(camera+4) ||
+-        (ga4_revive.notified && now-ga4_revive.notified_at > (ga4_revive.seen_alive ? 15000U : 5000U)))) ga4_clear();
+-    if (((KBM2_THIS0)(ULONG_PTR)(g_kbm1_base+0x37e2a0))((void *)(ULONG_PTR)human)) {
+-        if (ga4_revive.seen_alive) ga4_clear();
+-        if (ga4_revive.body==body) ga4_revive.last_dead=now;
+-        if (ga4_resolve && !ga4_revive.body && (ga1_pending || ga3_bank_due) &&
+-            ga4_death_overlay(camera)) ga4_note_death(id,body,camera,now);
+-        return 0;
+-    }
+-    if (ga4_revive.notified && body==ga4_revive.target) ga4_revive.seen_alive=1;
+-    view = kbm1_resolve(kbm1_u32(human+0x690),0x464);
+-    if (!view || !*(BYTE *)(ULONG_PTR)(view+0x14) || kbm1_u32(view+0x460) != id) return 0;
+     /* The life group is global. Respect the other cameras in a local game. */
+     for (camera_index=0; camera_index<4; ++camera_index) {
+         other = kbm1_resolve(kbm1_u32(app+0x40+4*camera_index),0x470);
+-        if (!other) continue;
+-        if (camera_index && revive_overlay) return 0;
+-        if (kbm1_u32(other) != g_kbm1_base+0xb46e44 ||
+-            (camera_index && !ga2_secondary_clear(camera_index))) return 0;
+-        if (!camera_index && ga4_revive.seen_alive && body==ga4_revive.target &&
+-            *(BYTE *)(ULONG_PTR)(human+0x219) &&
+-            kbm1_u32(other+0x45c)==ga4_revive.overlay &&
+-            ga4_death_overlay(other)) {
+-            revive_overlay=1;
+-            continue;
+-        }
+-        if (kbm1_u32(other+0x45c) || kbm1_u32(other+0x468) || kbm1_u32(other+0x46c)) return 0;
++        if (other && (kbm1_u32(other) != g_kbm1_base+0xb46e44 ||
++            kbm1_u32(other+0x45c) || kbm1_u32(other+0x468) || kbm1_u32(other+0x46c) ||
++            (camera_index && !ga2_secondary_clear(camera_index)))) return 0;
+     }
+     *body_id = body;
+     return 1;
+@@ -213,7 +115,7 @@
+         __atomic_store_n(&ga3_bank_due,event == GA3_BANK_DEAD,__ATOMIC_RELEASE);
+     }
+     if (!ga1_pending && !ga3_bank_due) return;
+-    if (!ga1_living_body(human,now,&body)) { ga1_clear_observation(); return; }
++    if (!ga1_living_body(human,&body)) { ga1_clear_observation(); return; }
+     id = kbm1_u32(human+4);
+     if (id != ga1_human_id || body != ga1_body_id || now-last_check > 1000) {
+         if (id != ga1_human_id || body != ga1_body_id) ga1_attempts = 0;
+@@ -248,22 +150,6 @@
+         !ga1_try_enter(&ga1_lock)) return;
+     ga1_sample(human,now);
+     ga1_leave(&ga1_lock);
+-}
+-
+-/* Retail's accepted target loop has already resolved each res'd biped and its
+- * owner. This original lookup returns the previous caster on pawn+314. Keep
+- * its return value and ABI, even for teammates and unrelated rooms. */
+-static void ga4_install_revive(DWORD base) {
+-    static const BYTE sequence[] = {0x8d,0x8e,0x14,3,0,0, 0xf3,0x0f,0x11,0x86,0x98,9,0,0,
+-        0xe8,0xa8,0x67,0xeb,0xff, 0x8b,0x7c,0x24,0x1c,0x3b,0xc7,0x74,0x12};
+-    DWORD site=base+0x4682c3,old=0,touched=0;
+-    BYTE replacement[5]={0xe8};
+-    if (!guide72_signature(site-14,sequence,sizeof(sequence))) return;
+-    ga4_resolve=(GA4_RESOLVE)(ULONG_PTR)(base+0x31ea70);
+-    *(DWORD *)(replacement+1)=(DWORD)(ULONG_PTR)ga4_resurrection_target-(site+5);
+-    if (!pbw1_write(site,replacement,&old,&touched)) {
+-        if (touched) pbw1_restore(site,sequence+14,old);
+-    }
+ }
+ 
+ static void ga3_install_bank(DWORD base) {
+@@ -303,7 +189,6 @@
+         return;
+     }
+     ga3_install_bank(base);
+-    ga4_install_revive(base);
+ }
+ 
+ __declspec(noinline) static void ga1_install(void) {
+--- a/kbm18_prompt_panel.inc
++++ b/kbm18_prompt_panel.inc
+@@ -12,7 +12,7 @@
+ typedef struct {DWORD resource,view,type,texture,asset[20],command[40];} KBM18_PANEL;
+ static KBM18_PANEL g_kbm18_panels[KBM18_MAX];
+ static int kbm18_matches(DWORD view){
+- DWORD now,manager,human;
++ DWORD now,manager,human,chapter=0;
+  if(!g_kbm18_installed||!g_kbm5_installed||g_kbm5_capture||
+     !view||view!=g_kbm5_hide_view||!pGetTickCount||!pGetCurrentThreadId||
+     pGetCurrentThreadId()!=g_kbm5_thread)return 0;
+@@ -30,11 +30,12 @@
+  }
+  if(g_kbm4_device_result)return 0;
+  if(!guide72_range(view,0x48c,0)||!*(BYTE*)KBM5_PTR(view+0x14)||!*(BYTE*)KBM5_PTR(view+0x50))return 0;
+- /* The guided lesson wheel uses its original highlighted-item help, including
++ /* The Chapter 2 wheel uses its original highlighted-item help, including
+   * the numbered slot instructions. Let the title draw its panel and text. */
+  human=kbm1_resolve(kbm1_u32(view+0x460),0x694);
+  if(human&&*(BYTE*)KBM5_PTR(human+0x67c)){
+-  if(tk_training_mode()==TK_LESSON)return 0;
++  tk_training_selection(&chapter);
++  if(chapter==2)return 0;
+  }
+  return 1;
+ }
+--- a/kbm2.inc
++++ b/kbm2.inc
+@@ -459,13 +459,13 @@
+  g_kbm2_handle=identity;g_kbm2_pawn_handle=pawn_handle;
+  open=identity&&*(BYTE*)(ULONG_PTR)(human+0x67c);
+  mode=(rising||open||equip_edge)?tk_training_selection(&chapter):TK_IDLE;
+- if(mode==TK_LESSON&&(open||equip_edge)){
++ if(chapter==2&&(open||equip_edge)){
+   tk_assignment_input(human,open,equip_edge,down,shift);return;
+  }
+  g_tk_digits_down=7;
+- lesson_edge=mode==TK_LESSON&&!shift&&g_kbm2_armed&&tk_slot_key(human,rising,chapter);
++ lesson_edge=mode==TK_LESSON&&!shift&&g_kbm2_armed&&tk_slot_key(rising,chapter);
+  wheel_mode=mode;
+- if(mode==TK_LESSON&&(shift||!tk_slot_key(human,down,chapter)))wheel_mode=TK_NORMAL;
++ if(mode==TK_LESSON&&(shift||!tk_slot_key(down,chapter)))wheel_mode=TK_NORMAL;
+  gate=kbm2_game_gate_input(human,&pawn,&owner,rising&&g_kbm2_armed&&!lesson_edge&&mode!=TK_PENDING,wheel_mode,mode!=TK_BOT);
+  if(!gate&&mode==TK_PENDING)gate=31; /* Wait for the active training map to resolve. */
+  if(!gate&&(pGetAsyncKeyState(0x5b)&0x8000||pGetAsyncKeyState(0x5c)&0x8000))gate=12;
+--- a/private_rules_sync.inc
++++ b/private_rules_sync.inc
+@@ -5,7 +5,6 @@
+ #define RULE_SCHEMA 4
+ static DWORD rules_guest_bits,rules_owner_bits;
+ static DWORD rules_poll_active,rules_poll_tick;
+-static DWORD rules_timer_session; /* Authenticated game join generation owning the local party. */
+ static DWORD rules_guest_sid[2], rules_link_generation;
+ static struct {
+     BYTE key[32],sid[8];
+@@ -36,7 +35,6 @@
+ 
+ static void rules_unpair(void){
+     __atomic_store_n(&rules_poll_active,0,__ATOMIC_RELEASE);
+-    __atomic_store_n(&rules_timer_session,0,__ATOMIC_RELEASE);
+     host_wipe(&rules_peer,sizeof(rules_peer));
+     __atomic_store_n(&rules_guest_bits,0,__ATOMIC_RELEASE);
+ }
+@@ -64,7 +62,6 @@
+        ((flags==5&&rules_peer.await_party)||(!(flags&1)&&host_equal(sid,rules_peer.sid,8)))){
+         /* This handle owns teardown only. Its generated identity never
+            selects the rules or identifies the remote host. */
+-        __atomic_store_n(&rules_timer_session,rules_link_generation,__ATOMIC_RELEASE);
+         rules_peer.await_party=0;rules_peer.session=session;rules_peer.last_send=host_now()-3000;
+         __atomic_store_n(&rules_poll_tick,rules_peer.last_send,__ATOMIC_RELEASE);
+     }
+--- a/round_timer.inc
++++ b/round_timer.inc
+@@ -3,41 +3,15 @@
+  * three retail multiplayer modes. Older .07 archives also work. */
+ static DWORD round_clock_base,round_load_cont,round_read_cont;
+ static const DWORD round_seconds_high[] = {0x0,0x404e0000,0x405e0000,0x40668000,0x406e0000,0x4072c000,0x40768000,0x407a4000,0x407e0000,0x4080e000,0x4082c000,0x4084a000,0x40868000,0x40886000,0x408a4000,0x408c2000,0x408e0000,0x408fe000,0x4090e000,0x4091d000,0x4092c000,0x4093b000,0x4094a000,0x40959000,0x40968000,0x40977000,0x40986000,0x40995000,0x409a4000,0x409b3000,0x409c2000,0x409d1000,0x409e0000,0x409ef000,0x409fe000,0x40a06800,0x40a0e000,0x40a15800,0x40a1d000,0x40a24800,0x40a2c000,0x40a33800,0x40a3b000,0x40a42800,0x40a4a000,0x40a51800,0x40a59000,0x40a60800,0x40a68000,0x40a6f800,0x40a77000,0x40a7e800,0x40a86000,0x40a8d800,0x40a95000,0x40a9c800,0x40aa4000,0x40aab800,0x40ab3000,0x40aba800,0x40ac2000};
+-#ifdef PRIVATE_ROUND_SETTINGS
+-/* An admitted guest already has the host snapshot before the gateway launches
+- * retail. The lobby widget's ready flags can drop while the same party plays.
+- * Bind the clock to that party until teardown, and reject a different room. */
+-static DWORD round_private_minutes(DWORD mode){
+-    DWORD b=g_fov_base,room=b+0x153e520;
+-    if(!b||g_dedicated_advert_active||g_remote_dedicated_active||
+-       pbw1_byte(b+0x1542c0c)||pbw1_byte(mode+0x68))return 4;
+-    if(g_online_host_active){
+-        if(g_host_sid_valid&&(__atomic_load_n(&rules_owner_bits,__ATOMIC_ACQUIRE)&(1UL<<17)))
+-            return __atomic_load_n(&rules_host.value[RULE_TIMER],__ATOMIC_ACQUIRE);
+-        return 4;
+-    }
+-    DWORD generation=__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE);
+-    if(!generation)return 4;
+-    if(!rules_guest_room(0)){
+-        if(__atomic_load_n(&rules_timer_session,__ATOMIC_ACQUIRE)!=generation||
+-           pbw1_word(room)!=b+0xb3b784||pbw1_byte(room+0xaf8))return 4;
+-        DWORD lo=rd32le((const BYTE*)(room+0xade)),hi=rd32le((const BYTE*)(room+0xae2));
+-        if((lo|hi)&&(lo!=__atomic_load_n(&rules_guest_sid[0],__ATOMIC_RELAXED)||
+-                    hi!=__atomic_load_n(&rules_guest_sid[1],__ATOMIC_RELAXED)))return 4;
+-    }
+-    DWORD bits=__atomic_load_n(&rules_guest_bits,__ATOMIC_ACQUIRE);
+-    DWORD minutes=__atomic_load_n(&rules_client.value[RULE_TIMER],__ATOMIC_ACQUIRE);
+-    if(__atomic_load_n(&rules_poll_active,__ATOMIC_ACQUIRE)!=generation||!(bits&(1UL<<17)))return 4;
+-    return minutes;
+-}
+-#endif
+ static __attribute__((target("no-sse,no-sse2,no-mmx"))) void STDCALL round_clock_set(DWORD mode){
+     DWORD b=round_clock_base,vt=*(DWORD*)mode-b;
+     if(vt!=0xb486b4&&vt!=0xb489a4&&vt!=0xb48c84)return;
+     DWORD minutes=4;
+ #ifdef PRIVATE_ROUND_SETTINGS
+-    minutes=round_private_minutes(mode);
+-    if(minutes<1||minutes>60)minutes=4;
++    if(rules_scope()&(1UL<<17)){
++        DWORD request=rules_setting(RULE_TIMER);
++        if(request>=1&&request<=60)minutes=request;
++    }
+ #endif
+     DWORD *value=(DWORD*)(mode+0x90);
+     if(value[0]||value[1]!=round_seconds_high[minutes]){
+@@ -65,48 +39,14 @@
+     fsubr qword ptr [esi+90h]
+     jmp dword ptr [round_read_cont]
+ }}
+-/* Only the HUD formats this value into signed minutes and seconds. Keep the
+- * simulation's signed result for expiry, scoring, and Raid sudden death. */
+-static DWORD round_hud_cont,round_score_cont;
+-__declspec(naked) static void round_clock_hud(void){__asm{
+-    xorpd xmm0,xmm0
+-    maxsd xmm0,qword ptr [esp+2ch]
+-    jmp dword ptr [round_hud_cont]
+-}}
+-/* The scoreboard has its own float copy of the regulation clock. Other
+- * scoreboard phases have separate display semantics. */
+-__declspec(naked) static void round_clock_score(void){__asm{
+-    movss xmm0,dword ptr [esp+18h]
+-    pushfd
+-    cmp dword ptr [ebp+0a8h],3
+-    jne score_done
+-    xorps xmm0,xmm0
+-    maxss xmm0,dword ptr [esp+1ch]
+-score_done:
+-    popfd
+-    jmp dword ptr [round_score_cont]
+-}}
+ static void round_clock_install(DWORD b){
+     static const BYTE load[]={0x8b,0x06,0x8b,0x50,0x18};
+     static const BYTE read[]={0xdc,0xae,0x90,0,0,0};
+-    static const BYTE hud[]={0xf2,0x0f,0x10,0x44,0x24,0x2c};
+-    static const BYTE score[]={0xf3,0x0f,0x10,0x44,0x24,0x18};
+     BYTE op[6]={0xe9,0,0,0,0,0x90};
+-    if(round_clock_base||!b||!pVirtualProtect||!g_guide72_flush||!guide72_signature(b+0x11e574,load,5)||!guide72_signature(b+0x11db0b,read,6)||!guide72_signature(b+0x5044f1,hud,6)||!guide72_signature(b+0x35fbd8,score,6))return;
+-    round_clock_base=b;round_load_cont=b+0x11e579;round_read_cont=b+0x11db11;round_hud_cont=b+0x5044f7;round_score_cont=b+0x35fbde;
++    if(round_clock_base||!b||!pVirtualProtect||!g_guide72_flush||!guide72_signature(b+0x11e574,load,5)||!guide72_signature(b+0x11db0b,read,6))return;
++    round_clock_base=b;round_load_cont=b+0x11e579;round_read_cont=b+0x11db11;
+     wr32le(op+1,(DWORD)round_clock_load-(b+0x11e579));
+     if(!guide72_patch(b+0x11e574,op,5)){round_clock_base=0;return;}
+     wr32le(op+1,(DWORD)round_clock_read-(b+0x11db10));
+-    if(!guide72_patch(b+0x11db0b,op,6)){guide72_patch(b+0x11e574,(BYTE*)load,5);round_clock_base=0;return;}
+-    wr32le(op+1,(DWORD)round_clock_hud-(b+0x5044f6));
+-    if(!guide72_patch(b+0x5044f1,op,6)){
+-        guide72_patch(b+0x11db0b,(BYTE*)read,6);
+-        guide72_patch(b+0x11e574,(BYTE*)load,5);round_clock_base=0;return;
+-    }
+-    wr32le(op+1,(DWORD)round_clock_score-(b+0x35fbdd));
+-    if(!guide72_patch(b+0x35fbd8,op,6)){
+-        guide72_patch(b+0x5044f1,(BYTE*)hud,6);
+-        guide72_patch(b+0x11db0b,(BYTE*)read,6);
+-        guide72_patch(b+0x11e574,(BYTE*)load,5);round_clock_base=0;
+-    }
++    if(!guide72_patch(b+0x11db0b,op,6)){guide72_patch(b+0x11e574,(BYTE*)load,5);round_clock_base=0;}
+ }
+--- a/tutorial_keys.inc
++++ b/tutorial_keys.inc
+@@ -41,32 +41,24 @@
+  DWORD mode=tk_training_mode();
+  return mode==TK_LESSON||mode==TK_PENDING;
+ }
++static int tk_slot_key(DWORD mask,DWORD chapter){
++ if(chapter==2&&(mask==1||mask==2))return 1;
++ return mask==(1UL<<4)||mask==(1UL<<9)||mask==(1UL<<12);
++}
+ static DWORD tk_ability(DWORD human,DWORD slot){
+  DWORD row=human+0x338+slot*16,tech=kbm1_u32(row),magic=kbm1_u32(row+4);
+- DWORD thrown=kbm1_u32(row+8),i;
+- static const DWORD tech_ids[]={11,19,16,14};
+- if(magic!=TK_NO_ACTION&&tech==TK_NO_ACTION&&thrown==TK_NO_ACTION){
+-  if(magic==4)return 8; /* Smoke */
+-  for(i=0;i<6;++i)if(kbm2_ids[i]==magic)return i;
+- }else if(tech!=TK_NO_ACTION&&magic==TK_NO_ACTION&&thrown==TK_NO_ACTION){
+-  for(i=0;i<4;++i)if(tech_ids[i]==tech)return 9+i;
+- }else if(thrown!=TK_NO_ACTION&&magic==TK_NO_ACTION&&tech==TK_NO_ACTION){
+-  for(i=6;i<8;++i)if(kbm2_ids[i]==thrown)return i;
+- }
++ if(kbm1_u32(row+8)!=TK_NO_ACTION)return TK_NO_ACTION;
++ if(tech==TK_NO_ACTION&&magic==1)return 4;
++ if(tech==TK_NO_ACTION&&magic==2)return 0;
++ if(tech==TK_NO_ACTION&&magic==6)return 1;
++ if(magic==TK_NO_ACTION&&tech==11)return 9;
++ if(magic==TK_NO_ACTION&&tech==14)return 12;
+  return TK_NO_ACTION;
+ }
+ static DWORD tk_slot(DWORD human,DWORD ability){
+  DWORD i;
+  for(i=0;i<3;++i)if(tk_ability(human,i)==ability)return i;
+  return TK_NO_ACTION;
+-}
+-static int tk_slot_key(DWORD human,DWORD mask,DWORD chapter){
+- /* Script-required casts still wait for the lesson to grant the slot. Other
+-  * abilities use their normal controls until the player assigns them. */
+- if(chapter==2&&(mask==1||mask==2))return 1;
+- if(mask==(1UL<<4)||mask==(1UL<<9)||mask==(1UL<<12))return 1;
+- if(!mask||(mask&(mask-1))||!kbm1_is_human(human))return 0;
+- return tk_slot(human,__builtin_ctzl(mask))!=TK_NO_ACTION;
+ }
+ typedef BYTE (__thiscall *TK_DISPATCH)(void*,DWORD,float,float,DWORD,DWORD,DWORD);
+ /* The legacy input table can still contain the player's old wheel binding
+@@ -153,19 +145,19 @@
+ static WORD *CDECL tk_prompt(DWORD context,WORD *token,WORD *out,DWORD cap){
+  WORD label[32];DWORD ability=TK_NO_ACTION,i,human,chapter=0,slot;const WORD *end=token;
+  if(token&&out&&cap&&tk_training_selection(&chapter)==TK_LESSON&&k25_mode()==0){
+-  if(tk_token(token,"toggle binding"))ability=13;
+-  else if(tk_token(token,"treeoflifemagic"))ability=0;
+-  else if(tk_token(token,"resurrectionmagic"))ability=1;
++  if(chapter==2&&tk_token(token,"toggle binding"))ability=13;
++  else if(chapter==2&&tk_token(token,"treeoflifemagic"))ability=0;
++  else if(chapter==2&&tk_token(token,"resurrectionmagic"))ability=1;
+   else if(tk_token(token,"glidertech"))ability=9;
+   else if(tk_token(token,"teleportmagic"))ability=4;
+   else if(tk_token(token,"activate binding slot1")||tk_token(token,"activate binding slot2")||tk_token(token,"activate binding slot3")){
+    slot=token[sizeof("activate binding slot")-1]-'1';
+-   human=tk_prompt_human();
+-   if(chapter==2||!kbm1_is_human(human)||*(BYTE*)(ULONG_PTR)(human+0x67c)||tk_ability(human,slot)==TK_NO_ACTION){
++   if(chapter==2){
+     out[0]=0;if(cap>1){out[0]=(WORD)('1'+slot);out[1]=0;}
+     while(*end!=']')++end;return (WORD*)end;
+    }
+-   ability=tk_ability(human,slot);
++   human=tk_prompt_human();
++   if(kbm1_is_human(human)){ability=tk_ability(human,slot);if(ability<2)ability=TK_NO_ACTION;}
+   }
+   if(ability!=TK_NO_ACTION){
+    k25_load();k25_label(ability,label);
+--- a/verify_tutorial_assignment.py
++++ /dev/null
+@@ -1,102 +0,0 @@
+-"""Exercise all six guided chapters' native assignment controls."""
+-from pathlib import Path
+-exec(compile(Path(__file__).with_name('verify_tutorial_keys.py').read_text().split('\nfor gb in (0x400000,0x6b0000):')[0], 'lesson_fixture', 'exec'))
+-
+-class Assignment(Lesson):
+- def __init__(self,gb):
+-  super().__init__(gb)
+-  self.selected=2
+-  self.w(gb+0x153f4f8,2)
+-  self.rule=u32(self.u,gb+0xb5b434+0x24c)
+-  kr=addresses(self,b'kbm10_test_address',4);ks=addresses(self,b'kbm11_test_address',9)
+-  for entry,wrapper,cont in [(0x3c4fb0,kr[2],kr[3]),(0x37ebe0,ks[6],ks[7])]:
+-   site=gb+entry;self.w(cont,site+6)
+-   self.u.mem_write(site,b'\xe9'+struct.pack('<i',wrapper-site-5)+b'\x90')
+- def hook(self,u,a,size,x):
+-  rel=a-self.gb
+-  if a==getattr(self,'rule',None):self.ret(1,self.world_ok);return
+-  # HUD drawing, cursor capture and selected item are UI fixture boundaries.
+-  # The dispatcher, wheel state setter, assignment method, ownership check
+-  # call, and slot choice run from the original executable.
+-  if rel in (0x38ccc0,0x36b240):self.ret(1,0);return
+-  if rel==0x38cc10:self.ret(0,0x3001b800);return
+-  if rel in (0x50e160,0x50e120,0x50e1a0,0x50e250,0x50e2c0):
+-   values={0x50e160:0xffffffff,0x50e120:self.selected,0x50e1a0:0xffffffff}
+-   self.ret(0,values.get(rel,0));return
+-  return super().hook(u,a,size,x)
+- def wheel(self):return self.callthis(self.gb+0x3c4cf0,self.h,[0,0,0])&255
+- def apply_request(self):
+-  # Represent receipt of the successful native equipment request.
+-  slot,tech,magic,throw=self.requests[-1]
+-  for n,value in enumerate((tech,magic,throw)):self.w(self.h+0x338+16*slot+n*4,value)
+-  self.slots=bytes(self.u.mem_read(self.h+0x338,48))
+-
+-for gb in (0x400000,0x6b0000):
+- f=Assignment(gb)
+- assert f.prompt('toggle binding]')=='Key81'
+- assert [f.prompt(f'activate binding slot{i}]') for i in range(1,4)]==['1','2','3']
+- assert f.prompt('treeOfLifeMagic]')=='Key45' and f.prompt('resurrectionMagic]')=='Key27'
+- # Prepare the same cached local HUD context as DrawHelp uses. Its original
+- # panel must be visible for the open assignment wheel only.
+- hud=addresses(f,b'kbm18_test_address',15)
+- for addr,value in [(hud[4],1),(f.b[5],1),(f.b[12],123),(f.b[33],f.v),
+-                    (f.b[34],f.tick),(hud[10],f.manager),(hud[11],0),
+-                    (hud[12],1),(hud[13],f.tick)]:
+-  f.w(addr,value)
+- assert f.invoke(hud[0],[f.v])==1
+- f.poll_native();f.poll_native([0x51]);assert f.wheel() and f.dispatches[-1][0]==79,(f.wheel(),f.dispatches,f.events)
+- assert f.invoke(hud[0],[f.v])==0
+- f.poll_native([0x51]);assert f.wheel() and len(f.dispatches)==1
+- f.poll_native();f.poll_native([0x1c]);assert f.requests==[(1,0xffffffff,2,0xffffffff)],(f.requests,f.dispatches)
+- f.poll_native([0x1c]);assert len(f.requests)==1 and not f.calls
+- f.apply_request();f.poll_native();f.poll_native([0x51]);assert not f.wheel()
+- f.poll_native();f.callthis(gb+0x423ba0,f.h)
+- f.poll_native([0x2d]);assert f.calls==[('magic',2)] and f.events[-1]==(19,66)
+- f.poll_native();f.callthis(gb+0x423bb0,f.h)
+- f.rebind(13,0xba,0x35);f.rebind(1,0xb4)
+- assert f.prompt('toggle binding]')=='Key53' and f.prompt('resurrectionMagic]')=='M5'
+- f.poll_native([0x51]);assert not f.wheel()
+- f.poll_native();f.poll_native([0x35]);assert f.wheel()
+- f.selected=6;f.poll_native();f.poll_native([0x1d]);assert f.requests[-1]==(2,0xffffffff,6,0xffffffff)
+- f.apply_request();f.poll_native();f.poll_native([0x35]);assert not f.wheel()
+- f.poll_native();f.poll_native([0xb4]);assert f.calls[-1]==('magic',6) and f.dispatches[-1]==(67,0,0,2,0,1)
+- assert f.events[-1]==(19,67)
+- # Existing profiles where the same key still toggles the legacy assignment
+- # menu must receive the physical edge from retail only. No double toggle.
+- f.poll_native();f.w(0x3001a464,0x3001b900);f.w(0x3001a468,1)
+- f.w(0x3001b900,0x35);f.w(0x3001b904,79)
+- before=len(f.dispatches);f.poll_native([0x35]);assert len(f.dispatches)==before and not f.wheel()
+- f.w(0x3001a468,0)
+- # Focus loss, held entry and native restrictions prevent a buffered open.
+- f.poll_native();f.focus=0x9876;f.poll_native([0x35]);f.focus=0x1234
+- f.poll_native([0x35]);assert not f.wheel()
+- f.poll_native();f.callthis(gb+0x423ba0,f.h);f.poll_native([0x35]);assert not f.wheel()
+- f.callthis(gb+0x423bb0,f.h);f.poll_native();f.byte(0x300170a3,0)
+- assert f.prompt('toggle binding]')=='OLD';f.poll_native([0x35]);assert not f.wheel()
+- f.byte(0x300170a3,1)
+- for idx in (1,3,5,7,9,11):
+-  f.w(gb+0x153f4f8,idx);f.poll_native();f.poll_native([0x35]);assert not f.wheel()
+-  assert f.prompt('toggle binding]')=='OLD'
+- f.byte(f.world+0x68,0);f.poll_native();f.poll_native([0x35]);assert not f.wheel()
+- print('PASS guided Chapter 2 menu, numbered assignment, actual Tree and Resurrect slot casts, tutorial notifications, rebound controls, duplicate suppression, action locks, focus and mode isolation at',hex(gb))
+-
+- for chapter in range(1,7):
+-  for variant in range(2):
+-   f=Assignment(gb)
+-   f.byte(gb+0x1553f7c,variant)
+-   f.w(gb+0x153f4f8,2*(chapter-1))
+-   assert f.prompt('toggle binding]')=='Key81'
+-   f.poll_native();f.poll_native([0x51]);assert f.wheel()
+-   assert [f.prompt(f'activate binding slot{i}]') for i in range(1,4)]==['1','2','3']
+-   for slot,magic in enumerate((5,3,6)):
+-    f.selected=magic
+-    f.poll_native();f.poll_native([0x1b+slot])
+-    assert f.requests[-1]==(slot,0xffffffff,magic,0xffffffff)
+-    f.apply_request()
+-   f.poll_native();f.poll_native([0x51]);assert not f.wheel()
+-   for slot,(key,magic) in enumerate(((0x1c,5),(0x1f,3),(0x1b,6))):
+-    f.poll_native();f.poll_native([key])
+-    assert f.calls[-1]==('magic',magic) and f.events[-1]==(19,65+slot)
+-   before=len(f.dispatches);f.w(gb+0x153f4f8,2*chapter-1)
+-   f.poll_native();f.poll_native([0x51]);assert not f.wheel() and len(f.dispatches)==before
+- print('PASS wheel, numbered assignment and native cast notifications in all six guided chapters, both catalog layouts and six bot matches at',hex(gb))
+--- a/verify_tutorial_keys.py
++++ b/verify_tutorial_keys.py
+@@ -132,16 +132,16 @@
+  f.w(f.world,gb+0xb5b434);f.callthis(gb+0x423ba0,f.h);f.poll_native()
+  f.poll_native([0x1c]);assert f.last()[3]==7
+  f.poll_native();f.poll_native([0x51,0x48])
+- assert not f.requests and not f.callthis(gb+0x3c4cf0,f.h,[0,0,0])&255
++ assert f.last()[3]==7 and not f.requests
+  f.poll_native()
+  f.byte(f.h+0x67c,1)
+  assert f.callthis(gb+0x3c4cf0,f.h,[0,0,0])&255==1
+- before=len(f.dispatches);f.poll_native([0xb1]);assert len(f.dispatches)==before
+- f.byte(f.h+0x67c,0);f.poll_native([0xb1]);assert len(f.dispatches)==before
+- f.poll_native();f.poll_native([0xb1]);assert len(f.dispatches)==before+1 and f.last()[37:40]==[0,1,1]
++ f.poll_native([0xb1]);assert f.last()[3]==7 and f.last()[37:40]==[1,1,0]
++ f.byte(f.h+0x67c,0);f.poll_native([0xb1]);assert len(f.dispatches)==5
++ f.poll_native();f.poll_native([0xb1]);assert len(f.dispatches)==6 and f.last()[37:40]==[0,1,1]
+  # A real lesson still has to grant the requested ability before it can run.
+  f.w(f.h+0x33c,0xffffffff);f.slots=bytes(f.u.mem_read(f.h+0x338,48))
+- f.poll_native();f.poll_native([0xb1]);assert f.last()[3]==27 and f.last()[39]==0 and len(f.dispatches)==before+1
++ f.poll_native();f.poll_native([0xb1]);assert f.last()[3]==27 and f.last()[39]==0 and len(f.dispatches)==6
+  print('PASS closed locked wheel, genuinely open wheel, neutral arming, unassigned slot, retail tutorial dispatcher, lesson notifications, equipped slot, remap, held key, native lock, localized token cursor, cleanup, gamepad and multiplayer at',hex(gb))
+ 
+  # Both choices share the same chapter, world and player. Change only the map
