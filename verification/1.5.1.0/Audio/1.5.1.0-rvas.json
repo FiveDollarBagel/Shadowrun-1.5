@@ -1,0 +1,21 @@
+{
+  "sha256": "d269c55b567ff7a9aa53074d210f1410f86648e521d9dbefb2d769d792a48f14",
+  "rvas": {
+    "ga1_install": 48310,
+    "ga1_install_hooks": 255766,
+    "ga1_observe": 151162,
+    "ga1_state": 256342,
+    "pGetTickCount": 558128,
+    "ga1_leave": 2727936,
+    "g_kbm1_base": 2724216,
+    "pGetProcAddress": 624764,
+    "g_kbm2_installed": 558168,
+    "g_guide72_flush": 2413608,
+    "pGetCurrentThreadId": 624824,
+    "ga1_try_enter": 2727928,
+    "pVirtualProtect": 624768,
+    "ga1_enter": 4216416,
+    "ga1_pending": 2727912,
+    "pVirtualQuery": 624772
+  }
+}
