@@ -1,0 +1,19 @@
+[Unit]
+Description=Shadowrun RE Dedicated Server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=shadowrun
+Group=shadowrun
+WorkingDirectory=/opt/shadowrun-dedicated/game
+ExecStart=/opt/shadowrun-dedicated/run-shadowrun.sh
+ExecStop=/usr/bin/env HOME=/home/shadowrun WINEPREFIX=/home/shadowrun/.wine-shadowrun /usr/bin/wineserver -k
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

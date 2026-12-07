@@ -1,0 +1,16 @@
+[Unit]
+Description=Shadowrun RE Directory and UDP Relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/shadowrun-re
+ExecStart=/usr/bin/python3 /opt/shadowrun-re/directory_server.py --bind 0.0.0.0 --port 3075 --public-ip 192.0.2.10
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

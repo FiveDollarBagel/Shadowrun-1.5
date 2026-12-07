@@ -1,0 +1,31 @@
+[Unit]
+Description=Shadowrun live ranked Discord bot
+After=network-online.target shadowrun-ranked-worker.service
+Wants=network-online.target shadowrun-ranked-worker.service
+[Service]
+Type=exec
+User=shadowrun-queue
+Group=shadowrun-queue
+UMask=0077
+WorkingDirectory=/var/lib/shadowrun-queue-live
+LoadCredential=bot.token:/etc/shadowrun-rq4/bot.token
+ExecStart=/opt/shadowrun-ranked-rq4/venv/bin/python -u /opt/shadowrun-ranked-live/Source/hosted_bot.py
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/shadowrun-queue-live /var/lib/shadowrun-ranked-live/requests
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryMax=384M
+TasksMax=64
+[Install]
+WantedBy=multi-user.target
