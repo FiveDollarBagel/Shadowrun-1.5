@@ -1,0 +1,6 @@
+{
+  "domain": "downloads.example.invalid",
+  "ip": "192.0.2.20",
+  "prefix": "private-channel",
+  "base_url": "https://downloads.example.invalid/private-channel"
+}
