@@ -1,0 +1,14 @@
+extracted\base\360wide\huds\720wide\shaderballs\bars.texture{himip}
+extracted\base\360wide\huds\720wide\shaderballs\ramps.texture{himip}
+
+extracted\base\600mouse\huds\720wide\shaderballs\bars.texture{himip}
+extracted\base\600mouse\huds\720wide\shaderballs\ramps.texture{himip}
+
+extracted\base\600wide\huds\720wide\shaderballs\bars.texture{himip}
+extracted\base\600wide\huds\720wide\shaderballs\ramps.texture{himip}
+
+extracted\base\720wide\huds\720wide\shaderballs\bars.texture{himip}
+extracted\base\720wide\huds\720wide\shaderballs\ramps.texture{himip}
+
+extracted\base\720widemouse\huds\720wide\shaderballs\bars.texture{himip}
+extracted\base\720widemouse\huds\720wide\shaderballs\ramps.texture{himip}
