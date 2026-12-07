@@ -1,0 +1,21 @@
+{
+  "paths": [
+    "opt/shadowrun*",
+    "var/lib/shadowrun*",
+    "srv/shadowrun*",
+    "home/shadowrun",
+    "home/shadowrun-*",
+    "etc/sysctl.d/*shadowrun*",
+    "etc/systemd/system/*shadowrun*",
+    "etc/systemd/system/*.wants/*shadowrun*",
+    "etc/default/shadowrun*",
+    "etc/shadowrun*",
+    "etc/nginx/sites-available/*shadowrun*",
+    "etc/nginx/sites-enabled/*shadowrun*",
+    "etc/nginx/conf.d/*shadowrun*",
+    "etc/logrotate.d/*shadowrun*",
+    "etc/systemd/journald.conf.d/*shadowrun*",
+    "usr/local/bin/*shadowrun*",
+    "usr/local/sbin/*shadowrun*"
+  ]
+}
