@@ -1,0 +1,20 @@
+{
+  "sha256": "0a7677036716297458725cbd7c6580fbf079596cfc2cc2e0f00a05e6571e065b",
+  "rvas": {
+    "round_clock_read": 282366,
+    "round_clock_set@4": 282388,
+    "rules_guest_room": 142657,
+    "g_fov_base": 624604,
+    "g_online_host_active": 558444,
+    "g_host_sid_valid": 660488,
+    "rules_host": 660868,
+    "rules_owner_bits": 660544,
+    "rules_client": 660822,
+    "rules_guest_bits": 660864,
+    "rules_guest_sid.0": 665468,
+    "rules_guest_sid.1": 665472,
+    "rules_poll_active": 665484,
+    "round_read_cont": 4730732,
+    "round_clock_base": 4730724
+  }
+}
