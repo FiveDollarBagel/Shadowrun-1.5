@@ -1,0 +1,195 @@
+/* PF1: reset the native carryover bank after a confirmed protected world fall
+ * has removed and unbound the pawn. No health/death/damage writes or synthetic
+ * death callback. Exact player/pawn/world/thread identities, short lifetime,
+ * authority guard and native-death cancellation keep this narrowly scoped. */
+typedef struct {DWORD player,pid,pawn,bid,world,thread,tick,stage;} PF1_MARK;
+static PF1_MARK g_pf1_marks[32];
+static DWORD g_pf1_enabled,g_pf1_attempted,g_pf1_cont[4],g_pf1_seh[4];
+static volatile DWORD g_pf1_lock;
+__declspec(naked) static int CDECL pf1_lock(void){__asm{
+ xor eax,eax
+ mov edx,1
+ lock cmpxchg dword ptr [g_pf1_lock],edx
+ sete al
+ movzx eax,al
+ ret
+}}
+static int pf1_player(DWORD p){DWORD vt;
+ if(!guide72_range(p,0x438,0))return 0;
+ vt=kbm1_u32(p);
+ return (vt==g_kbm1_base+0xb4a614||vt==g_kbm1_base+0xb4b874)&&
+  kbm1_u32(vt+0x148)==g_kbm1_base+0x385710;
+}
+static void pf1_note(const char *kind,DWORD pid,DWORD bid,DWORD player){
+ char line[400],*p;DWORD i;
+ p=m109_cat(line,"PF1 ");p=m109_cat(p,kind);p=m109_cat(p," player=");p=m109_hex(p,pid);
+ p=m109_cat(p," pawn=");p=m109_hex(p,bid);
+ if(player){p=m109_cat(p," bank1=");for(i=0;i<4;++i){p=m109_hex(p,kbm1_u32(player+0x3b0+i*16));p=m109_cat(p,":");p=m109_hex(p,kbm1_u32(player+0x3b4+i*16));p=m109_cat(p," ");}}
+ *p=0;m109_atomic_line(line);
+}
+static void CDECL pf1_observe(DWORD event,DWORD *saved){
+ DWORD pawn,player,bid,pid,world,tid,now,i,index=32,free_index=32,caller=saved[9];PF1_MARK m;
+ if(!g_pf1_enabled||!pGetTickCount||!pGetCurrentThreadId)return;
+ world=kbm1_u32(g_kbm1_base+0xe79074);
+ if(!guide72_range(world,0x10e,0)||!*(BYTE*)(ULONG_PTR)(world+0x10d))return;
+ pawn=event==1?saved[10]:(event==4?saved[0]:saved[6]);
+ if(!guide72_range(pawn,0xfa0,0))return;
+ bid=kbm1_u32(pawn+4);if(kbm1_resolve(bid,0xfa0)!=pawn)return;
+ player=event==4?saved[1]:kbm1_resolve(kbm1_u32(pawn+0xf90),0x438);
+ if(!pf1_player(player))return;
+ pid=kbm1_u32(player+4);if(kbm1_resolve(pid,0x438)!=player)return;
+ if(event!=4&&kbm1_u32(player+0x11c)!=bid)return;
+ tid=pGetCurrentThreadId();now=pGetTickCount();
+ if(event==1&&caller!=g_kbm1_base+0x3a96c4)return; /* excludes landing damage */
+ if(event==2&&(caller!=g_kbm1_base+0x431235||(kbm1_u32(pawn+0x28)&8)))return;
+ if(!pf1_lock())return;
+ for(i=0;i<32;++i){PF1_MARK *r=&g_pf1_marks[i];
+  if(!r->stage||now-r->tick>5000){r->stage=0;if(free_index==32)free_index=i;continue;}
+  if(r->player==player&&r->pid==pid&&r->pawn==pawn&&r->bid==bid&&r->world==world&&r->thread==tid)index=i;
+ }
+ if(event==1){
+  if(index==32)index=free_index;
+  if(index<32){PF1_MARK *r=&g_pf1_marks[index];
+   r->player=player;r->pid=pid;r->pawn=pawn;r->bid=bid;r->world=world;r->thread=tid;r->tick=now;r->stage=1;
+  }
+  g_pf1_lock=0;if(index<32)pf1_note("WORLD_FALL",pid,bid,0);return;
+ }
+ if(index==32){g_pf1_lock=0;return;}
+ if(event==3){g_pf1_marks[index].stage=0;g_pf1_lock=0;pf1_note("RETAIL_DEATH",pid,bid,0);return;} /* retail death handled it */
+ if(event==2){g_pf1_marks[index].stage=2;g_pf1_lock=0;pf1_note("WORLD_REMOVE",pid,bid,0);return;}
+ if(event!=4||g_pf1_marks[index].stage!=2||kbm1_u32(player+0x11c)!=0){g_pf1_lock=0;return;}
+ m=g_pf1_marks[index];g_pf1_marks[index].stage=0;g_pf1_lock=0;
+ /* The native unbind has cleared +11C. Save(false) now takes its native
+  * no-pawn path, respecting its mode-specific dead-player gate before
+  * clearing bank-1 equipment and supplying defaults.
+  * Doing this AFTER unbind also prevents a last living-pawn save undoing it. */
+ pf1_note("RESET_BEFORE",m.pid,m.bid,player);
+ ((void (__thiscall *)(void*,DWORD))(ULONG_PTR)(g_kbm1_base+0x385710))((void*)(ULONG_PTR)player,0);
+ pf1_note("RESET_AFTER",m.pid,m.bid,player);
+}
+
+__declspec(naked) static void pf1_fall_wrap(void){__asm{
+ pushfd
+ pushad
+ mov ebx,esp
+ sub esp,528
+ and esp,-16
+ fxsave [esp]
+ fninit
+ cld
+ push ebx
+ push 1
+ call pf1_observe
+ add esp,8
+ fxrstor [esp]
+ mov esp,ebx
+ popad
+ popfd
+ push -1
+ push dword ptr [g_pf1_seh+0]
+ jmp dword ptr [g_pf1_cont+0]
+}}
+
+__declspec(naked) static void pf1_remove_wrap(void){__asm{
+ pushfd
+ pushad
+ mov ebx,esp
+ sub esp,528
+ and esp,-16
+ fxsave [esp]
+ fninit
+ cld
+ push ebx
+ push 2
+ call pf1_observe
+ add esp,8
+ fxrstor [esp]
+ mov esp,ebx
+ popad
+ popfd
+ push -1
+ push dword ptr [g_pf1_seh+4]
+ jmp dword ptr [g_pf1_cont+4]
+}}
+
+__declspec(naked) static void pf1_death_wrap(void){__asm{
+ pushfd
+ pushad
+ mov ebx,esp
+ sub esp,528
+ and esp,-16
+ fxsave [esp]
+ fninit
+ cld
+ push ebx
+ push 3
+ call pf1_observe
+ add esp,8
+ fxrstor [esp]
+ mov esp,ebx
+ popad
+ popfd
+ push -1
+ push dword ptr [g_pf1_seh+8]
+ jmp dword ptr [g_pf1_cont+8]
+}}
+
+__declspec(naked) static void pf1_unbind_wrap(void){__asm{
+ pushfd
+ pushad
+ mov ebx,esp
+ sub esp,528
+ and esp,-16
+ fxsave [esp]
+ fninit
+ cld
+ push ebx
+ push 4
+ call pf1_observe
+ add esp,8
+ fxrstor [esp]
+ mov esp,ebx
+ popad
+ popfd
+ pop edi
+ pop esi
+ ret 4
+}}
+
+static const KBM1_HOOK pf1_hooks[]={
+{0x3209b0,7,{0x6a,0xff,0x68,0xa6,0xeb,0xe4,0},pf1_fall_wrap},
+{0x3bab40,7,{0x6a,0xff,0x68,0x99,0x76,0xe5,0},pf1_remove_wrap},
+{0x3bacb0,7,{0x6a,0xff,0x68,0xd3,0x76,0xe5,0},pf1_death_wrap},
+{0x37cb9c,5,{0x5f,0x5e,0xc2,0x04,0x00},pf1_unbind_wrap},
+};
+static void pf1_expected(DWORD i,BYTE *b){DWORD j;
+ for(j=0;j<pf1_hooks[i].n;++j)b[j]=pf1_hooks[i].bytes[j];
+ if(i<3)*(DWORD*)(b+3)=g_kbm1_base+(*(DWORD*)(b+3)-0x400000UL);
+}
+static void pf1_install(void){
+ DWORD i,j,done=0,base=g_kbm1_base;BYTE expected[12],patch[12];
+ static const BYTE save_sig[]={0x83,0xec,0x40,0x53,0x55,0x56};
+ static const BYTE clear_sig[]={0xc6,0x84,0x1e,0xa4,0x03,0,0,7};
+ static const BYTE unbind_sig[]={0xc7,0x81,0x1c,0x01,0,0,0,0,0,0};
+ if(g_pf1_attempted||!base)return;g_pf1_attempted=1;
+ if(!pVirtualProtect||!g_guide72_flush||!pGetTickCount||!pGetCurrentThreadId)return;
+ if(!guide72_signature(base+0x385710,save_sig,sizeof(save_sig))||
+    !guide72_signature(base+0x3857bc,clear_sig,sizeof(clear_sig))||
+    !guide72_signature(base+0x10edb4,unbind_sig,sizeof(unbind_sig)))goto disabled;
+ for(i=0;i<4;++i){
+  pf1_expected(i,expected);
+  if(!guide72_signature(base+pf1_hooks[i].rva,expected,pf1_hooks[i].n))goto disabled;
+  g_pf1_cont[i]=base+pf1_hooks[i].rva+pf1_hooks[i].n;
+  if(i<3)g_pf1_seh[i]=*(DWORD*)(expected+3);
+ }
+ for(i=0;i<4;++i){
+  for(j=0;j<12;++j)patch[j]=0x90;
+  patch[0]=0xe9;*(DWORD*)(patch+1)=(DWORD)(ULONG_PTR)pf1_hooks[i].wrapper-(base+pf1_hooks[i].rva+5);
+  if(!guide72_patch(base+pf1_hooks[i].rva,patch,pf1_hooks[i].n))goto rollback;
+  done++;
+ }
+ g_pf1_enabled=1;m109_atomic_line("PF1 INSTALLED on KBM34: protected world-fall carryover reset after native unbind; SOLO candidate");return;
+ rollback:
+ while(done){--done;pf1_expected(done,expected);if(!guide72_patch(base+pf1_hooks[done].rva,expected,pf1_hooks[done].n))m109_atomic_line("PF1 ROLLBACK_WARNING inactive replay wrapper remains");}
+ disabled:m109_atomic_line("PF1 DISABLED: unsupported signatures or install failure");
+}
