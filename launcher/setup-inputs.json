@@ -1,0 +1,22 @@
+[
+  {
+    "path": "RuntimeProbe.exe",
+    "sha256": "9ebea4da2862420da8f4742ff0919d0407e3b71dcba25666b66e387834e5b5bd",
+    "bytes": 15360
+  },
+  {
+    "path": "Audio/buttonClick.wav",
+    "sha256": "9e3fb3eba068a082bd20bb0bf5bcacfa59334a8b112d0fa6664707108f75f85d",
+    "bytes": 57894
+  },
+  {
+    "path": "Audio/buttonHover.wav",
+    "sha256": "e8c6d4c2cd98a30eea0131912e817e5c37cdf632705719ac34e5a080d7155967",
+    "bytes": 5868
+  },
+  {
+    "path": "installation.json",
+    "sha256": "bdff6de55a3d1aba5b024e81e021c454b8e0db48a911238068016c3cad0b4f8a",
+    "bytes": 65
+  }
+]

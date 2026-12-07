@@ -1,0 +1,177 @@
+[
+  {
+    "path": "Native/header.bmp",
+    "bytes": 186054,
+    "sha256": "61c554b7bf020d2e986e919af0d5aa3f5f04dd659ad2e3166c6d97961af7b015"
+  },
+  {
+    "path": "Native/installer-art.bmp",
+    "bytes": 996314,
+    "sha256": "211d1a69018d0db5e153a277098b95820b5bc8ae7632f8e70831a06382388a70"
+  },
+  {
+    "path": "Native/installer-art.png",
+    "bytes": 358474,
+    "sha256": "f3cb9acbf3907b55b0a7c5d804915962ef9b698ca50eaade5a1295da6e14bc8f"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/2.ico",
+    "bytes": 2238,
+    "sha256": "e02b17757e38069bccf6377283e8fdacbaf8b634913bdf5386a718f00e271aff"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Audio/buttonClick.wav",
+    "bytes": 57894,
+    "sha256": "9e3fb3eba068a082bd20bb0bf5bcacfa59334a8b112d0fa6664707108f75f85d"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Audio/buttonHover.wav",
+    "bytes": 5868,
+    "sha256": "e8c6d4c2cd98a30eea0131912e817e5c37cdf632705719ac34e5a080d7155967"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Cursors/cursor.cur",
+    "bytes": 4286,
+    "sha256": "683b3140c21def01ef4d8becbbc0af40d3d2ec9b5cba161a52cce274cd236766"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Fonts/Shadowrun Regular.ttf",
+    "bytes": 80960,
+    "sha256": "b57bb50382a6cfc4a880dbda5348f8ea8d9e74a1163e52d0f2bed75b2734a1bb"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/BG.png",
+    "bytes": 441198,
+    "sha256": "e4249edd0fbe5873680be5f6fe85c63311bcbb2f70a742ad26fb0943195197ac"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/BG_old.png",
+    "bytes": 441198,
+    "sha256": "05538f9c690eb6c7581ffc1e742086bf3ca542b9f68a3bad19f370c53ed1144c"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/button_generic.png",
+    "bytes": 3845,
+    "sha256": "501fee90f75c8c784e03e01ab633ee79dd61e45d6e5c36a326da122ade561905"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/button_generic_clicked.png",
+    "bytes": 3676,
+    "sha256": "9f1ab1e6547388e10067390e01cb40c2db909d3d72cbf02175b6331d0a6476aa"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/button_generic_highlight.png",
+    "bytes": 4051,
+    "sha256": "c8d6f06065e3b2739a1853f74703449c85ee29bb37f8dd8e3c04e3f9cb7f18a7"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/circle_01.png",
+    "bytes": 10651,
+    "sha256": "afd0367493602d39d07886ccf56abd3a90fdffd4b41f0155d7f74cbbba318947"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/circle_02.png",
+    "bytes": 10576,
+    "sha256": "b58dcc4d61be0f4d14dbc934de8d40fd912f9d092d1acfee2511b2a0bf593347"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/circle_03.png",
+    "bytes": 4283,
+    "sha256": "60c43150a24119f1cf5c90ddd02ea3d2bc57a102bc985217fd956de905ddd696"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/circle_04.png",
+    "bytes": 7446,
+    "sha256": "d07e486ecbc7f746e8cc37e8bfc2910ddc5b5e54bd1092f266f12866a966e998"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/circle_05.png",
+    "bytes": 48872,
+    "sha256": "746b1fa1a60cc1e2f01216d74ef5601759b2acb731f74d6594df2a58947ac31f"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/close_button.png",
+    "bytes": 425,
+    "sha256": "f29579e0bc473882b45263173a93a39f2516bc83cdddbdda2a07c58a92c97fb6"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/close_button_clicked.png",
+    "bytes": 715,
+    "sha256": "f0cfad588a8dabdf0b236f604e72a142624f25364856d07f70f6fd985efac9ba"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/close_button_highlight.png",
+    "bytes": 570,
+    "sha256": "694d3ab91979ee0e3c9d5caf8d27df76b6fc8fac72600eeac7693a195bc04635"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/frame_bottom.png",
+    "bytes": 97199,
+    "sha256": "b2509b8cb277c6006ecd9aee0eac7a3c12fa83d8bee3ada1972be50cee06c713"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/frame_circle_left.png",
+    "bytes": 133259,
+    "sha256": "716d7c68629f9d2527b9c2708a7a6245e088be56ce20c034c1b329f72ee38b48"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/frame_circle_right.png",
+    "bytes": 38817,
+    "sha256": "d1961309e6099a8428d40025aa85b40d43a055a795ddcc49e842b5ca51d51f15"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/frame_top.png",
+    "bytes": 103412,
+    "sha256": "7939125fb2dd237c9b749cb16bbe02e828ccecbe84e6e80a4348b118a8822b2e"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/installer_art.png",
+    "bytes": 358474,
+    "sha256": "f3cb9acbf3907b55b0a7c5d804915962ef9b698ca50eaade5a1295da6e14bc8f"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/logo_shadowrun.png",
+    "bytes": 22732,
+    "sha256": "14b5eef2990de7ba599fb5ce1ca6e6702fbbf083b2ca9212da51a4d49a61f62e"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/minimize_button.png",
+    "bytes": 173,
+    "sha256": "f72d522c26d085f865b63da8327a96ecc93b236c00171b7ace966fdd8dea9079"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/minimize_button_clicked.png",
+    "bytes": 299,
+    "sha256": "7c48c7b19fd03ca7f52fcf3b49cde6bb941540800e9fd2777ef1280bfc70ad5c"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/minimize_button_highlight.png",
+    "bytes": 307,
+    "sha256": "dd2053a2f15c8b0b841f15bb520f3417829a3b80e9bf1f511fe0360a13a3e458"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/mountainMG.png",
+    "bytes": 358057,
+    "sha256": "5b3218e5b7d1ec550c57920fb10c67bc858c1d0705b48cc1baea8592620ebefc"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/mountainMG_flicker.png",
+    "bytes": 373714,
+    "sha256": "4889a152e6bf9413a0d8b0ad91ac25fe9bc6e721ba3c12a10d4d226625b29a56"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/question_button.png",
+    "bytes": 418,
+    "sha256": "4ea88f2bb06c1a89f8509712f4ae370d1e68ecde2ba7201e34e5e4a81fe85975"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/question_button_clicked.png",
+    "bytes": 553,
+    "sha256": "54022a8cf611558d499efd23252c30035b5bbb81b0857154c3471d7c2638c6d1"
+  },
+  {
+    "path": "Source/ShadowrunLauncher/ShadowrunLauncher/Images/question_button_highlight.png",
+    "bytes": 568,
+    "sha256": "a50794afd94b93c0012c50ac9b987c83d188b6c9ccaf2cea054588861f6e62d4"
+  }
+]
