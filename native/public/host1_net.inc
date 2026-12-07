@@ -1,0 +1,220 @@
+/* Host-side join admission. No password/plaintext verifier in directory metadata.
+   RHP1 control packets run over the same direct/relay paths as game traffic.
+   Every HOST1 client authenticates before native join, including open matches,
+   so changing Open -> Protected can retain existing authenticated members. */
+#include "host1_crypto.inc"
+#define HOST_WIRE_SIZE 112UL
+#define HOST_MAGIC 0x31504852UL
+#define HOST_GRANTS 32
+static BYTE g_host_key[32],g_host_sid[8];
+static DWORD g_host_generation=1,g_host_sid_valid,g_host_lock;
+typedef struct {DWORD used,ip;WORD port;DWORD tick,send_tick,generation,authorized,joined,activity,active_seen;BYTE nonce[16],challenge[32],score_key[32];DWORD score_capable,score_valid,score_seq;XUID xuid;} HOST_GRANT;
+static HOST_GRANT g_host_grants[HOST_GRANTS];
+static XUID g_host_legacy[HOST_GRANTS];
+static struct {DWORD state,start,last,owner,generation;SOCKADDR_IN target;BYTE sid[8],nonce[16],challenge[32],key[32];XUID xuid;DWORD force_password;} g_host_client;
+#include "admission_server_a2.inc"
+static void host_lock(void){while(__sync_lock_test_and_set(&g_host_lock,1)){} }
+static void host_unlock(void){__sync_lock_release(&g_host_lock);}
+static DWORD host_now(void){return pGetTickCount?pGetTickCount():sr176_tick();}
+static int host_is_owner(void){return g_online_host_active!=0&&(!g_dedicated_advert_active||g_host_protected==2);}
+static void host_packet(BYTE*p,DWORD op,const BYTE*sid,const BYTE*nonce,const BYTE*challenge,XUID xuid,DWORD generation,DWORD protected_mode){
+ mem_zero(p,HOST_WIRE_SIZE);wr32le(p,HOST_MAGIC);p[4]=1;p[5]=(BYTE)op;memcpy(p+8,sid,8);memcpy(p+16,nonce,16);if(challenge)memcpy(p+32,challenge,32);wr64le(p+96,xuid);wr32le(p+104,generation);wr32le(p+108,protected_mode);
+}
+static void host_proof(const BYTE *key,const BYTE*p,BYTE*out){BYTE m[72];memcpy(m,p+8,56);memcpy(m+56,p+96,16);host_hmac(key,m,sizeof(m),out);host_wipe(m,sizeof(m));}
+static void host_send(const BYTE*p,const SOCKADDR_IN*to){if(g_game_socket!=INVALID_SOCKET)XSocketSendTo(g_game_socket,(const char*)p,HOST_WIRE_SIZE,0,to,sizeof(*to));}
+#define SCORE_TAG 0x31524353UL
+static void score_grant(HOST_GRANT*,BYTE*);
+static void host_reply(HOST_GRANT*g,DWORD op,const SOCKADDR_IN*to){BYTE p[HOST_WIRE_SIZE];host_packet(p,op,g_host_sid,g->nonce,g->challenge,g->xuid,g->generation,g_host_protected);if(op==4)score_grant(g,p);host_send(p,to);host_wipe(p,sizeof(p));}
+static __declspec(noinline) void host_session_reset(void){host_lock();g_host_sid_valid=0;host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));host_unlock();}
+static __declspec(noinline) void host_session_start(const BYTE *sid){host_lock();if(!g_host_sid_valid||!host_equal(sid,g_host_sid,8)){host_wipe(g_host_grants,sizeof(g_host_grants));host_wipe(g_host_legacy,sizeof(g_host_legacy));memcpy(g_host_sid,sid,8);g_host_sid_valid=1;if(g_dedicated_advert_active)a2_server_load();else host_key(g_host_protected?g_host_password:L"",g_host_key);}host_unlock();}
+static __declspec(noinline) int host_apply(int locked,const unsigned short *pass){BYTE key[32],test[16];DWORD i;
+ if(locked&&(!pass||!pass[0]))return 0;if(!host_key(locked?pass:L"",key)||!host_random(test,sizeof(test))){host_wipe(key,32);return 0;}
+ host_lock();if(locked){for(i=0;i<HOST_GRANTS;i++)if(g_host_legacy[i]){host_unlock();host_wipe(key,32);host_wipe(test,sizeof(test));return -1;}}
+ g_host_protected=locked!=0;host_password_copy(g_host_password,locked?pass:L"");memcpy(g_host_key,key,32);g_host_generation++;if(!g_host_generation)g_host_generation=1;
+ /* Only confirmed native members keep admission across password changes. */
+ for(i=0;i<HOST_GRANTS;i++)if(g_host_grants[i].used&&!g_host_grants[i].joined)host_wipe(&g_host_grants[i],sizeof(HOST_GRANT));
+ host_unlock();host_wipe(key,32);host_wipe(test,sizeof(test));
+ for(i=0;i<SR_MAX_SESSIONS;i++)if(g_session_slots[i].active&&srd_is_live_match(&g_session_slots[i]))srd_register_session(&g_session_slots[i],"host-options");
+ m109_atomic_line(locked?"HOST1 applied: password protected":"HOST1 applied: open");return 1;
+}
+static SRD_MATCH *host_match_ids(DWORD lo,DWORD hi){DWORD i;for(i=0;i<g_srd_match_count;i++)if(g_srd_matches[i].owner_tag==hi&&rd32le(g_srd_matches[i].info+4)==lo)return &g_srd_matches[i];return 0;}
+static SRD_MATCH *host_gateway_match(DWORD o){return host_match_ids(host_read(o,0xa0),host_read(o,0xa4));}
+static void host_browser_flags(DWORD row){SRD_MATCH*m=host_match_ids(host_read(row,0),host_read(row,4));BYTE*p=(BYTE*)(ULONG_PTR)(row+0x144);*p&=0xef;if(m&&(m->flags&HOST_DIR_PASSWORD))*p|=0x10;}
+static HOST_GRANT *host_grant_find(const SOCKADDR_IN*a){DWORD i;for(i=0;i<HOST_GRANTS;i++)if(g_host_grants[i].used&&g_host_grants[i].ip==a->sin_addr.s_addr&&g_host_grants[i].port==a->sin_port)return &g_host_grants[i];
+ for(i=0;i<HOST_GRANTS;i++)if(g_host_grants[i].used&&g_host_grants[i].authorized){
+  HOST_GRANT*g=&g_host_grants[i];XNADDR x;DWORD tag=(DWORD)g->xuid,j;SR176_PEERID id;SR176_PEER*p;
+  mem_zero(&x,sizeof(x));x.abEnet[0]=2;x.abEnet[1]=(BYTE)tag;x.abEnet[2]=(BYTE)(tag>>8);x.abEnet[3]=(BYTE)(tag>>16);x.abEnet[4]=(BYTE)(tag>>24);x.abEnet[5]=1;
+  for(j=0;j<20;j++)x.abOnline[j]=(BYTE)(0x80+j+(tag&31));id=sr176_peer_id(g_host_sid,&x);p=sr176_peer_by_id(g_host_sid,id);
+  if(p&&p->virt_ip==a->sin_addr.s_addr&&p->logical_port==a->sin_port)return g;
+ }
+ return 0;}
+#include "score_server.inc"
+/* A2a: dedicated admission can carry live native traffic without receiving the
+ * player-host XSessionJoinRemote callback. Keep an authenticated transport's
+ * idle clock separate from the challenge/proof clock. Only already admitted,
+ * non-control traffic refreshes it; expired or unverified packets never do. */
+static int host_grant_expired(const HOST_GRANT*g,DWORD now){
+ if(g->joined)return 0;
+ if(g_dedicated_advert_active&&g->authorized)return now-g->activity>30000UL;
+ return now-g->tick>(g_dedicated_advert_active?30000UL:10000UL);
+}
+static HOST_GRANT *host_grant_new(const SOCKADDR_IN*a,DWORD now){DWORD i;for(i=0;i<HOST_GRANTS;i++)if(!g_host_grants[i].used||host_grant_expired(&g_host_grants[i],now)){
+ HOST_GRANT*g=&g_host_grants[i];host_wipe(g,sizeof(*g));g->used=1;g->ip=a->sin_addr.s_addr;g->port=a->sin_port;g->tick=now;return g;}return 0;}
+/* Never expose a successful zero-byte receive to retail networking.  HOST8
+   proved that Shadowrun's packet bit-reader can be called on a successful
+   receive even when the logical byte count is zero, leaving its backing
+   pointer null.  HOST9 therefore converts HOST/RHP1 control packets and
+   denied pre-auth traffic into a nonzero all-zero type-0 tombstone.  Retail
+   already ignores type-0 control datagrams (including the preserved STUN
+   path), while the original sensitive bytes never reach the engine. */
+static int host_stun_passthrough(const BYTE*p,DWORD n){
+ return p&&n>=20&&p[0]==0x01&&p[1]==0x01&&p[4]==0x21&&p[5]==0x12&&p[6]==0xA4&&p[7]==0x42&&stun_txid_equal(p+8);
+}
+static DWORD host_neutralize(BYTE*p,DWORD n){if(p&&n)mem_zero(p,n);return n;}
+static DWORD host_filter_ex(char*buf,DWORD n,void*from,INT*fromlen,DWORD*neutralized){BYTE*p=(BYTE*)buf;SOCKADDR_IN*a=(SOCKADDR_IN*)from;DWORD now=host_now(),op,ret=n;HOST_GRANT*g;BYTE proof[32];
+ if(neutralized)*neutralized=0;
+ if(!p||!n)return n;
+ if(!from||!fromlen||*fromlen<(INT)sizeof(*a)||a->sin_family!=AF_INET){if(host_is_owner()&&g_host_protected){if(neutralized)*neutralized=1;return host_neutralize(p,n);}return n;}
+ /* Keep STUN on the pre-HOST receive semantics.  Do not process it here; the
+    established srd_punch_handle_bytes() path below the linearizer does so. */
+ if(host_stun_passthrough(p,n))return n;
+ host_lock();
+ if(n>=4&&rd32le(p)==HOST_MAGIC){
+  ret=0;if(n!=HOST_WIRE_SIZE||p[4]!=1||p[6]||p[7])goto done;op=p[5];if(op==8){score_receive(p,a,now);goto done;}
+  if(host_is_owner()&&g_host_sid_valid&&host_equal(p+8,g_host_sid,8)&&(op==1||op==3)){
+   g=host_grant_find(a);
+   if(op==1){
+    /* A2d: dedicated sessions may never mark joined. A second account
+       arriving through the same endpoint must not revoke a live grant.
+       Keep same-account reconnect handling and expired endpoint reuse. */
+    if(g_dedicated_advert_active&&g&&g->authorized&&
+       rd64le(p+96)!=g->xuid&&!host_grant_expired(g,now))goto done;
+    if(g&&g->joined&&g->authorized&&host_equal(p+16,g->nonce,16)&&rd64le(p+96)==g->xuid){host_reply(g,4,a);goto done;}
+    if(g&&now-g->send_tick<250)goto done;
+    if(!g)g=host_grant_new(a,now);if(!g)goto done;
+    if(!host_equal(p+16,g->nonce,16)||g->generation!=g_host_generation||now-g->tick>(g_dedicated_advert_active?30000UL:10000UL)){
+     /* Do not let an unauthenticated HELLO evict a live member. */
+     if(g->joined)goto done;
+     g->score_capable=(rd32le(p+64)==SCORE_TAG);g->score_valid=g->score_seq=0;g->authorized=0;g->generation=g_host_generation;g->xuid=rd64le(p+96);memcpy(g->nonce,p+16,16);g->tick=now;
+     if(!host_random(g->challenge,32)){host_wipe(g,sizeof(*g));goto done;}
+    }
+    g->send_tick=now;host_reply(g,2,a);
+   }else if(g&&!g->joined&&g->generation==g_host_generation&&now-g->tick<=(g_dedicated_advert_active?30000UL:10000UL)&&host_equal(g->nonce,p+16,16)&&host_equal(g->challenge,p+32,32)&&rd64le(p+96)==g->xuid&&rd32le(p+104)==g->generation&&rd32le(p+108)==g_host_protected){
+    host_proof(g_host_key,p,proof);
+    if(host_equal(proof,p+64,32)){g->authorized=1;g->tick=now;g->activity=now;host_reply(g,4,a);m109_atomic_line(g_dedicated_advert_active?"A2 dedicated admission accepted":"HOST1 password admission accepted");}
+    else{host_reply(g,5,a);g->authorized=0;m109_atomic_line(g_dedicated_advert_active?"A2 dedicated admission rejected":"HOST1 password admission rejected");}
+    host_wipe(proof,32);
+   }
+  }else if(g_host_client.state&&host_equal(p+8,g_host_client.sid,8)&&host_equal(p+16,g_host_client.nonce,16)&&rd64le(p+96)==g_host_client.xuid){
+   /* Check both the selected direct endpoint and its translated relay identity. */
+   SOCKADDR_IN translated;const void*realto;SR_PEER_MAP*pm;SR_PEER_MAP pm_copy;int source_ok=0;translate_outbound_sockaddr(&g_host_client.target,sizeof(g_host_client.target),&translated,&realto);
+   const SOCKADDR_IN*t=(const SOCKADDR_IN*)realto;{int held=pm2_scope_enter();pm=peer_map_by_virtual(g_host_client.target.sin_addr.s_addr);if(pm){pm_copy=*pm;pm=&pm_copy;}pm2_scope_leave(held);}
+   /* HOST10: after direct-first falls back to SR76 relay, the selected host
+      keeps the same virtual IP but its inbound logical port is normalized to
+      the local game port (normally 1000).  The HOST9 source check compared it
+      only with the directory-advertised public/NAT port, so valid CHALLENGE /
+      ACCEPT packets were neutralized and the gateway stayed at "Checking".
+      Accept either endpoint view of the same already-selected virtual peer,
+      while still requiring exact SID + nonce + XUID above. */
+   if(a->sin_addr.s_addr==g_host_client.target.sin_addr.s_addr&&
+      (a->sin_port==g_host_client.target.sin_port||(pm&&a->sin_port==pm->virt_port)))source_ok=1;
+   if(a->sin_addr.s_addr==t->sin_addr.s_addr&&a->sin_port==t->sin_port)source_ok=1;
+   if(!source_ok)goto done;
+   if(op==2&&(g_host_client.state==1||g_host_client.state==2)){
+    memcpy(g_host_client.challenge,p+32,32);g_host_client.generation=rd32le(p+104);g_host_client.force_password=rd32le(p+108)!=0;
+    if(!g_host_client.force_password)host_key(L"",g_host_client.key);
+    g_host_client.state=2;g_host_client.last=now-600;m109_atomic_line("HOST10 client challenge accepted");
+   }else if((op==4||op==5)&&g_host_client.state==2&&host_equal(p+32,g_host_client.challenge,32)&&rd32le(p+104)==g_host_client.generation){g_host_client.state=op==4?3:4;m109_atomic_line(op==4?"HOST10 client admission accepted":"HOST10 client admission rejected");}
+  }
+  goto done;
+ }
+ if(host_is_owner()&&g_host_protected){
+  /* Leave the existing NAT control path available. It cannot admit a player. */
+  if(n==SRP_PACKET_BYTES&&rd32le(p)==SRP_MAGIC&&rd32le(p+4)==SRP_VERSION)goto done;
+  g=host_grant_find(a);
+  if(!g||!g->authorized)ret=0;
+  else if(host_grant_expired(g,now)){
+   ret=0;
+   if(g_dedicated_advert_active){m109_atomic_line("A2a dedicated admission expired after 30s without admitted traffic");host_wipe(g,sizeof(*g));}
+  }else if(g_dedicated_advert_active){
+   g->activity=now;
+   if(!g->active_seen){g->active_seen=1;m109_atomic_line("A2a dedicated authenticated traffic active; idle expiry enabled");}
+  }
+ }
+ done:host_unlock();if(!ret&&n){if(neutralized)*neutralized=1;return host_neutralize(p,n);}return ret;
+}
+static DWORD host_filter(char*buf,DWORD n,void*from,INT*fromlen){return host_filter_ex(buf,n,from,fromlen,0);}
+static __declspec(noinline) int host_admit_members(DWORD count,const XUID*xuids){DWORD i,j,k,now=host_now();HOST_GRANT*approved[HOST_GRANTS];if(!host_is_owner())return 1;
+ if(count>HOST_GRANTS||(count&&!xuids))return 0;
+ host_lock();
+ /* Validate the entire batch and expiry before confirming any native member. */
+ for(i=0;i<count;i++){approved[i]=0;for(j=0;j<HOST_GRANTS;j++){
+  HOST_GRANT*g=&g_host_grants[j];
+  if(g->used&&g->authorized&&g->xuid==xuids[i]&&!host_grant_expired(g,now)){approved[i]=g;break;}
+ }if(!approved[i]&&g_host_protected){host_unlock();return 0;}}
+ for(i=0;i<count;i++)if(approved[i])approved[i]->joined=1;else{
+  /* A legacy open-match player must not be disconnected by enabling a password. */
+  k=HOST_GRANTS;for(j=0;j<HOST_GRANTS;j++){if(g_host_legacy[j]==xuids[i]){k=j;break;}if(!g_host_legacy[j])k=j;}
+  if(k<HOST_GRANTS)g_host_legacy[k]=xuids[i];
+ }
+ host_unlock();return 1;
+}
+static __declspec(noinline) void host_forget_members(DWORD count,const XUID*xuids){DWORD i,j;if(!xuids||!host_is_owner())return;host_lock();for(i=0;i<count;i++)for(j=0;j<HOST_GRANTS;j++){
+ if(g_host_grants[j].used&&g_host_grants[j].xuid==xuids[i])host_wipe(&g_host_grants[j],sizeof(HOST_GRANT));
+ if(g_host_legacy[j]==xuids[i])g_host_legacy[j]=0;
+}host_unlock();}
+static void host_client_cancel(void){host_lock();host_wipe(&g_host_client,sizeof(g_host_client));host_unlock();}
+static __declspec(noinline) int host_client_begin(DWORD owner,SRD_MATCH*m,const unsigned short*password){IN_ADDR vip;BYTE key[32],nonce[16];XUID uid=0;
+ if(!host_key(password,key)||!host_random(nonce,16)){host_wipe(key,32);return 0;}
+ if(XUserGetXUID(0,&uid)!=0||XNetXnAddrToInAddr((XNADDR*)(m->info+8),(XNKID*)m->info,&vip)!=0){host_wipe(key,32);return 0;}
+ host_client_cancel();host_lock();g_host_client.state=1;g_host_client.start=host_now();g_host_client.last=g_host_client.start-600;g_host_client.owner=owner;g_host_client.xuid=uid;
+ memcpy(g_host_client.key,key,32);memcpy(g_host_client.nonce,nonce,16);memcpy(g_host_client.sid,m->info,8);g_host_client.target.sin_family=AF_INET;g_host_client.target.sin_addr=vip;g_host_client.target.sin_port=((XNADDR*)(m->info+8))->wPortOnline;host_unlock();
+ /* HOST13: accelerate only the HOST1 pre-auth path. Keep selector174's global
+    12-send direct-first policy unchanged for every other join. A HOST1 player
+    host gets one immediate direct HELLO and one 500ms retry; if neither gets
+    any direct reply, the second send reaches the existing relay threshold.
+    Any inbound direct packet still sets g_auto_relay_inbound_seen first and
+    preserves the direct route. */
+ if(g_auto_relay_available&&g_auto_relay_candidate&&!g_auto_relay_fallback&&
+    vip.s_addr==g_auto_relay_virt_ip&&auto_relay_kid_equal((XNKID*)m->info)){
+  g_auto_relay_send_count=AUTO_RELAY_SEND_THRESHOLD-2;
+  m109_atomic_line("HOST13 fast player-host relay probe armed");
+ }
+ host_wipe(key,32);host_wipe(nonce,16);return 1;
+}
+static DWORD g_host_gate_owner,g_host_gate_forced,g_host_gate_lo,g_host_gate_hi;
+static void host_gateway_identity(DWORD o){DWORD lo=host_read(o,0xa0),hi=host_read(o,0xa4);if(g_host_gate_owner!=o||g_host_gate_lo!=lo||g_host_gate_hi!=hi){host_client_cancel();g_host_gate_owner=o;g_host_gate_lo=lo;g_host_gate_hi=hi;g_host_gate_forced=0;host_edit_text(host_read(o,0x6c),L"");}}
+static __declspec(noinline) int host_gateway_press(DWORD o,DWORD s,DWORD e,DWORD h){SRD_MATCH*m=host_gateway_match(o);const unsigned short*pass;
+ host_gateway_identity(o);
+ if(s==host_read(o,0xc)){host_client_cancel();g_host_gate_forced=0;return 0;}
+ if(!m||loc_is_dedicated(m)||!(m->flags&0x20000000UL))return 0;
+ if(s!=host_read(o,0x94))return 0;
+ if(h)*(DWORD*)(ULONG_PTR)h=1;
+ if(g_host_client.state==1||g_host_client.state==2)return 1;
+ pass=host_edit_read(host_read(o,0x6c));
+ if(((m->flags&HOST_DIR_PASSWORD)||g_host_gate_forced)&&!pass[0]){host_text(host_read(o,0x70),L"Enter the match password, then choose Connect.");return 1;}
+ if(host_client_begin(o,m,pass))host_text(host_read(o,0x70),L"Checking match access...");
+ else host_text(host_read(o,0x70),L"Could not start the connection. Please try again.");return 1;
+}
+static __declspec(noinline) void host_gateway_tick(DWORD o){SRD_MATCH*m=host_gateway_match(o);DWORD state,now=host_now(),handled=0;BYTE p[HOST_WIRE_SIZE];SOCKADDR_IN target;
+ if(!m||loc_is_dedicated(m)||!(m->flags&0x20000000UL))return;
+ host_gateway_identity(o);
+ /* Retail sets this page from a browser record after its init notification. */
+ host_visible(host_read(o,0x68),((m->flags&HOST_DIR_PASSWORD)!=0)||g_host_gate_forced);
+ host_visible(host_read(o,0x6c),((m->flags&HOST_DIR_PASSWORD)!=0)||g_host_gate_forced);
+ host_visible(host_read(o,0x70),1);
+ host_lock();state=g_host_client.state;
+ if(g_host_client.owner!=o){host_unlock();return;}
+ if((state==1||state==2)&&now-g_host_client.start>12000){g_host_client.state=5;state=5;}
+ if((state==1||state==2)&&now-g_host_client.last>=500){
+  host_packet(p,state==1?1:3,g_host_client.sid,g_host_client.nonce,g_host_client.challenge,g_host_client.xuid,g_host_client.generation,g_host_client.force_password);
+  if(state==2)host_proof(g_host_client.key,p,p+64);target=g_host_client.target;g_host_client.last=now;host_unlock();host_send(p,&target);host_wipe(p,sizeof(p));return;
+ }
+ host_unlock();
+ if(state==3){
+  /* Authentication is complete before the original engine join starts. Keep
+     the gateway's local advertised-password comparison disabled for RE peers. */
+  host_client_cancel();*(BYTE*)(ULONG_PTR)(o+0x1f9)=0;
+  ((HOST_EVENT3)(ULONG_PTR)(g_fov_base+0x5bee0))(o,host_read(o,0x94),0,(DWORD)(ULONG_PTR)&handled);
+ }else if(state==4||state==5){g_host_gate_forced=1;host_client_cancel();host_text(host_read(o,0x70),state==4?L"Incorrect password. Try again, or go Back to Server Browser.":L"Host did not respond. Refresh Server Browser and try again.");}
+}
