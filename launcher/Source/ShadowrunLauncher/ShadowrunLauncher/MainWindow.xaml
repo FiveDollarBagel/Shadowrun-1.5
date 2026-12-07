@@ -1,0 +1,264 @@
+<Window x:Class="ShadowrunLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ShadowrunLauncher"
+        Title="Shadowrun RE" Height="550" Width="730" WindowStyle="None"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Background="#0D1526">
+    <Window.Resources>
+        <Storyboard x:Key="GlowAnimation" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="glowingImage" Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:4" AutoReverse="True"/>
+        </Storyboard>
+        <!-- Retain the keyboard outline for the DXVK checkbox; buttons use their artwork without a focus adorner. -->
+        <Style x:Key="KeyboardFocusOutline" TargetType="Control">
+            <Setter Property="Template"><Setter.Value><ControlTemplate>
+                <Rectangle Margin="3" Stroke="#A9C8EF" StrokeThickness="1" StrokeDashArray="2 2" IsHitTestVisible="False"/>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="GameButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Width" Value="161"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Foreground" Value="#FFCBCED6"/>
+            <Setter Property="FontFamily" Value="./Fonts/#Shadowrun"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Face" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                            <Image x:Name="Art" Source="/Images/button_generic.png"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Art" Property="Source" Value="/Images/button_generic_highlight.png"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Art" Property="Source" Value="/Images/button_generic_clicked.png"/>
+                                <Setter TargetName="Face" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.96" ScaleY="0.96"/></Setter.Value></Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WindowButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Width" Value="25"/><Setter Property="Height" Value="25"/>
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#8E9AA9"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="22"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#E1E9F2"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter Property="Foreground" Value="#79CDDE"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="questionButton" TargetType="Button" BasedOn="{StaticResource WindowButton}"><Setter Property="Content" Value="?"/></Style>
+        <Style x:Key="minimizeButton" TargetType="Button" BasedOn="{StaticResource WindowButton}"><Setter Property="Content" Value="−"/></Style>
+        <Style x:Key="closeButton" TargetType="Button" BasedOn="{StaticResource WindowButton}"><Setter Property="Content" Value="×"/></Style>
+        <Style x:Key="GraphicsCheck" TargetType="CheckBox">                            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="Box" Width="18" Height="18" Background="#0C172A" BorderBrush="#71819C" BorderThickness="1" Margin="0,0,10,0">
+                                        <Path x:Name="Tick" Visibility="Collapsed" Data="M 3,8 L 6,11 L 12,4" Stroke="#DDE7FF" StrokeThickness="2"/>
+                                    </Border>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#DDE7FF"/></Trigger>
+                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Width="730" Height="550">
+        <!-- Background image -->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\BG.png"/>
+
+        <!-- Mountain MG image-->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\mountainMG.png"/>
+
+        <!-- Frame Left Circle image-->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\frame_circle_left.png"/>
+
+        <!-- Frame Right Circle image-->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\frame_circle_right.png"/>
+
+        <!-- Top frame image -->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\frame_top.png"/>
+
+        <!-- Bottom frame image -->
+        <Image HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\frame_bottom.png"/>
+
+        <!-- Shadowrun Logo-->
+        <Image HorizontalAlignment="Left" Height="53" VerticalAlignment="Top" Width="282" Source="\Images\logo_shadowrun.png" Margin="46,25,0,0"/>
+
+        <!-- Define your image -->
+        <Image x:Name="glowingImage" HorizontalAlignment="Center" Height="550" VerticalAlignment="Center" Width="730" Source="\Images\mountainMG_flicker.png"/>
+
+        <!-- Container for all circle images with clipping region -->
+        <Grid HorizontalAlignment="Left" Margin="354,125,0,0" VerticalAlignment="Top" Width="300" Height="300">
+            <Grid.Clip>
+                <!-- Define a single clipping region for all circle images -->
+                <RectangleGeometry Rect="-500,-14,1000,332.5"/>
+            </Grid.Clip>
+
+            <!-- Individual circle images -->
+            <Image Source="/Images/circle_05.png"
+                   local:ImageProperties.RotationCenter="0.5,0.5"
+                   local:ImageProperties.RotationDirection="Clockwise"
+                   local:ImageProperties.RotationSpeed="2"
+                   local:ImageProperties.IsRotating="True"/>
+
+            <Image Source="/Images/circle_04.png"
+                   local:ImageProperties.RotationCenter="0.5,0.5"
+                   local:ImageProperties.RotationDirection="CounterClockwise"
+                   local:ImageProperties.RotationSpeed="3"
+                   local:ImageProperties.IsRotating="True"/>
+
+            <Image Source="/Images/circle_03.png"
+                   local:ImageProperties.RotationCenter="0.5,0.5"
+                   local:ImageProperties.RotationDirection="Clockwise"
+                   local:ImageProperties.RotationSpeed="2.5"
+                   local:ImageProperties.IsRotating="True"/>
+
+            <Image Source="/Images/circle_02.png"
+                   local:ImageProperties.RotationCenter="0.5,0.5"
+                   local:ImageProperties.RotationDirection="CounterClockwise"
+                   local:ImageProperties.RotationSpeed="3.5"
+                   local:ImageProperties.IsRotating="True"/>
+
+            <Image Source="/Images/circle_01.png"
+                   local:ImageProperties.RotationCenter="0.5,0.5"
+                   local:ImageProperties.RotationDirection="Clockwise"
+                   local:ImageProperties.RotationSpeed="4"
+                   local:ImageProperties.IsRotating="True"/>
+        </Grid>
+
+        <Border Height="105" VerticalAlignment="Top" Background="Transparent" MouseLeftButtonDown="DragHeader"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,13,0">
+            <Button x:Name="HelpButton" Style="{StaticResource questionButton}" Click="HelpClick" AutomationProperties.Name="Help" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource minimizeButton}" Click="MinimizeClick" AutomationProperties.Name="Minimize" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource closeButton}" Click="CloseClick" AutomationProperties.Name="Close"/>
+        </StackPanel>
+        <!-- No install/update/repair controls are visible until a fresh Discord
+             membership check has completed successfully. -->
+        <Grid x:Name="MainPanel" Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="68,155,0,0">
+                <Button x:Name="PrimaryButton" Style="{StaticResource GameButton}" Content="Install" Click="PrimaryClick" IsEnabled="False" Margin="0,0,0,8"/>
+                <Button x:Name="CheckButton" Style="{StaticResource GameButton}" Content="Check Updates" Click="CheckClick" Margin="0,0,0,8"/>
+                <Button x:Name="RepairButton" Style="{StaticResource GameButton}" Content="Repair" Click="RepairClick" Margin="0,0,0,8"/>
+                <Button x:Name="SettingsButton" Style="{StaticResource GameButton}" Content="Settings" Click="SettingsClick"/>
+            </StackPanel>
+            <Border x:Name="SettingsPanel" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="266,130,0,0" Width="428" Height="296" Padding="22,18"
+                    Background="#E00C172A" BorderBrush="#536A8B" BorderThickness="1" CornerRadius="7">
+                <Grid>
+                    <TextBlock Text="SETTINGS" FontFamily="./Fonts/#Shadowrun" FontSize="21" Foreground="#CBCED6" VerticalAlignment="Top"/>
+                    <Button Style="{StaticResource closeButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Click="CloseSettingsClick" AutomationProperties.Name="Close settings"/>
+                    <StackPanel Margin="0,48,0,0">
+                        <Button x:Name="FolderButton" Style="{StaticResource GameButton}" Content="Open Game Folder"
+                                HorizontalAlignment="Left" Click="FolderClick"/>
+                        <Border Height="1" Background="#43516B" Margin="0,12,0,12"/>
+                        <CheckBox Style="{StaticResource GraphicsCheck}" x:Name="DxvkCheck" Content="DXVK" IsChecked="True" FontFamily="./Fonts/#Shadowrun"
+                                  Foreground="#CBCED6" FontSize="16" Click="DxvkClick" VerticalContentAlignment="Center"
+                                  FocusVisualStyle="{StaticResource KeyboardFocusOutline}" Cursor="Hand">
+
+                        </CheckBox>
+                        <TextBlock Text="Disable if Vulkan causes display or compatibility problems." FontSize="12" Foreground="#BBC9E4"
+                                   TextWrapping="Wrap" Margin="28,6,0,12"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <CheckBox x:Name="FrameRateCheck" Content="Limit framerate" Style="{StaticResource GraphicsCheck}"
+                                      FontFamily="./Fonts/#Shadowrun" FontSize="16" Foreground="#CBCED6" Cursor="Hand"
+                                      VerticalAlignment="Center" Click="FrameRateClick" FocusVisualStyle="{StaticResource KeyboardFocusOutline}"/>
+                            <TextBox x:Name="FrameRateInput" Text="144" Width="58" Height="25" Margin="14,0,7,0"
+                                     Background="#0C172A" Foreground="#DDE7FF" BorderBrush="#71819C" Padding="5,2"
+                                     MaxLength="4" LostKeyboardFocus="FrameRateLostFocus" KeyDown="FrameRateKeyDown"
+                                     AutomationProperties.Name="Frame-rate limit in FPS"/>
+                            <TextBlock Text="FPS" Foreground="#BBC9E4" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <CheckBox x:Name="FpsCheck" Content="Show FPS" Style="{StaticResource GraphicsCheck}"
+                                  FontFamily="./Fonts/#Shadowrun" FontSize="16" Foreground="#CBCED6" Click="FpsClick"/>
+                        <TextBlock x:Name="DxvkStatusText" FontSize="12" Foreground="#BBC9E4" TextWrapping="Wrap" Margin="0,10,0,0"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <TextBlock x:Name="FolderText" Visibility="Collapsed" Margin="70,395,40,0" VerticalAlignment="Top" Foreground="#AAB5C9" FontSize="11" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="StatusText" Text="" Margin="40,462,145,0" Height="33" VerticalAlignment="Top" Foreground="#E0E5F1" FontSize="13" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="CancelButton" Style="{StaticResource GameButton}" Content="Cancel" Width="90" Height="27" Margin="0,457,38,0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="CancelClick" Visibility="Collapsed"/>
+            <ProgressBar x:Name="Progress" Height="6" Margin="40,497,40,0" VerticalAlignment="Top" Minimum="0" Maximum="100" Foreground="#668BC3" Background="#202A40" BorderThickness="0"/>
+            <TextBlock x:Name="VersionText" Margin="40,517,0,0" VerticalAlignment="Top" Foreground="#AAB5C9" FontSize="11"/>
+        </Grid>
+
+        <!-- The existing wallpaper, effects, controls and game updater remain
+             untouched behind this initial login-only state. -->
+        <Grid x:Name="LoginPanel" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+            <Border MaxWidth="430" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#E00C172A" BorderBrush="#536A8B" BorderThickness="1" CornerRadius="7" Padding="22,18">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button x:Name="LoginButton" Visibility="Collapsed" Style="{StaticResource GameButton}" Content="LOGIN" Width="256" Height="68"
+                            FontSize="27" Click="LoginClick" HorizontalAlignment="Center" AutomationProperties.Name="Login with Discord"/>
+                    <TextBlock x:Name="LoginStatusText" Text="Checking Discord server membership…"
+                               TextWrapping="Wrap" TextAlignment="Center" Foreground="#BBC9E4" FontSize="12"
+                               MaxWidth="360" MinHeight="0" Margin="0" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="LoginJoinButton" Style="{StaticResource GameButton}" Content="Join Discord Server"
+                            Width="194" Height="30" FontSize="14" HorizontalAlignment="Center" Click="JoinClick" Visibility="Collapsed"/>
+                    <Button x:Name="LoginCancelButton" Style="{StaticResource GameButton}" Content="Cancel Login"
+                            Width="154" Height="30" FontSize="13" HorizontalAlignment="Center" Click="CancelClick"
+                            Visibility="Collapsed" Margin="0,7,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border x:Name="HelpPanel" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="266,130,0,0" Width="428" Height="296" Padding="22,18"
+                Background="#E00C172A" BorderBrush="#536A8B" BorderThickness="1" CornerRadius="7">
+            <Grid>
+                <TextBlock Text="ABOUT SHADOWRUN" FontFamily="./Fonts/#Shadowrun" FontSize="21" Foreground="#CBCED6" VerticalAlignment="Top"/>
+                <Button Style="{StaticResource closeButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Click="CloseHelpClick" AutomationProperties.Name="Close help"/>
+                <StackPanel Margin="0,43,0,0">
+                    <TextBlock FontSize="13" Foreground="#BBC9E4" TextWrapping="Wrap"
+                               Text="A community project bringing Shadowrun (2007) back online, with multiplayer improvements, fixes, and modern quality-of-life features."/>
+                    <TextBlock FontSize="13" Foreground="#BBC9E4" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Text="Sign in with Discord, verify server membership, and launch the game. Use Settings to open your game folder, limit frame rate, or toggle DXVK."/>
+                    <TextBlock Text="TROUBLESHOOTING" FontFamily="./Fonts/#Shadowrun" FontSize="16" Foreground="#CBCED6" Margin="0,18,0,0"/>
+                    <TextBlock FontSize="13" Foreground="#BBC9E4" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="For help with the launcher, please ask in the Shadowrun Discord."/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="OnlineBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,123,0"
+              Width="120" Height="27" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+            <Image Source="/Images/button_generic.png"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="OnlineCountText" Text="—" FontFamily="./Fonts/#Shadowrun" FontSize="16" Foreground="#CBCED6"/>
+                <TextBlock Text=" Online" FontFamily="./Fonts/#Shadowrun" FontSize="16" Foreground="#CBCED6"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Identity appears in the top frame, only after verified login. -->
+        <StackPanel x:Name="IdentityPanel" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right"
+                    Margin="0,57,46,0" Visibility="Collapsed">
+            <TextBlock x:Name="AccountText" Foreground="#DDE7FF" FontSize="12" FontWeight="SemiBold" MaxWidth="226"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Grid Width="26" Height="26" Margin="0,0,10,0">
+                <Grid.Clip><EllipseGeometry Center="13,13" RadiusX="13" RadiusY="13"/></Grid.Clip>
+                <Ellipse Fill="#273B58"/>
+                <Path Data="M 8,10 A 5,5 0 1 1 18,10 A 5,5 0 1 1 8,10 M 3,27 L 3,23 Q 3,16 13,16 Q 23,16 23,23 L 23,27" Fill="#8FA6C7"/>
+                <Image x:Name="AvatarImage" Stretch="UniformToFill"/>
+            </Grid>
+            <Button x:Name="SignOutButton" Content="Sign Out" Width="76" Height="27" FontFamily="Segoe UI" FontSize="12"
+                    UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+                    Style="{StaticResource GameButton}" Click="SignOutClick"/>
+        </StackPanel>
+        <TextBlock x:Name="LauncherVersionText" Margin="0,517,40,0" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="#71819C" FontSize="11"/>
+    </Grid>
+</Window>

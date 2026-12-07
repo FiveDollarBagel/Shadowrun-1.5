@@ -1,0 +1,5 @@
+{
+  "manifestUrl": "https://downloads.example.invalid/private-channel/stable.json",
+  "authServiceUrl": "https://auth.example.invalid",
+  "existingGameOnly": false
+}

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>2.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <ProjectReference Include="..\ShadowrunLauncher.Core\ShadowrunLauncher.Core.csproj" />
+    <Resource Include="Images\*.png" />
+    <Resource Include="Fonts\Shadowrun Regular.ttf" />
+    <Resource Include="Cursors\cursor.cur" />
+    <Content Include="Audio\buttonClick.wav" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Audio\buttonHover.wav" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="launcher-config.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="SetupExtras.zip" /></ItemGroup>
+</Project>
