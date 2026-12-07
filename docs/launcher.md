@@ -1,0 +1,17 @@
+# Launcher, installer, authentication and release publishing
+
+| Component | How it works | Source |
+| --- | --- | --- |
+| Windows setup | Native bootstrapper checks install-path policy and permissions, offers scoped install/removal, and verifies the launcher payload against build metadata. Existing game settings and tracked install destinations have distinct handling. | [Native setup](../launcher/Native/setup.c), [install policy](../launcher/Native/install_policy.h), [manifest reader](../launcher/Native/package_manifest.h) |
+| Desktop launcher | WPF desktop UI fronts game install, repair, updates, preferences and the sign-in flow. It checks files against the versioned game manifest and manages launcher replacement separately. | [WPF application](../launcher/Source/ShadowrunLauncher/ShadowrunLauncher), [update and manifest library](../launcher/Source/ShadowrunLauncher/ShadowrunLauncher.Core) |
+| Sign-in and game admission | The launcher initiates a browser flow, polls with its verifier and receives session material. The HTTPS service checks guild membership and maps it to a stable game identity. It issues a launch credential, redeems it, tracks the game lease and answers a dedicated server's challenge-bound admission-proof request. | [HTTP routes](../services/auth/Program.cs), [encrypted store](../services/auth/EncryptedSessionStore.cs), [game leases](../services/auth/GameAccessService.cs), [client admission](../native/client/admission_client_a2.inc) |
+| Release publication | A desktop submits a versioned change set to a detached job. The publisher verifies the expected base manifest and allowed files, stages and checks payloads, and exposes a new stable manifest. Launcher setup has a separate feed. After an uncertain SSH response, check the original job and public feed before retrying. | [Player publisher](../services/player-publisher), [launcher publisher](../launcher/Tools) |
+
+## Rebuild the Windows package
+
+1. With the original launcher 1.0.1 developer kit, run `python tools/restore_launcher_inputs.py /path/to/kit.zip /work/launcher`. This checks the artwork and sound files and rebuilds the embedded setup archive with the catalog's launcher configuration.
+2. Configure the auth and download origins for the new deployment. Set the same `launcher-config.json` inside `SetupExtras.zip` and alongside the project, because the release builder checks that they agree. Configure the community link, presence application ID and publisher hosting profile for that deployment.
+3. In the restored tree run `python build_release.py /path/to/dotnet /path/to/zig`. The historical builder targets .NET SDK 10 and Zig 0.14.1, publishes Windows x64 and generates the setup resources. Test fresh install, update from an older manifest, repair of a single changed file, interrupted self-update, sign-in and uninstall from the chosen folder. Test version 1.0.1's size estimate with a multi-file update.
+4. Publish and check the launcher and player channels independently. Verify game and setup hashes over HTTPS, then use a spare client to test a normal update. The repository's endpoint placeholders require a private deployment overlay before network use.
+
+The launcher build and auth-service source are separate projects. The service runs on the game/auth VPS behind its HTTPS proxy. Preserve its encrypted session store, data-protection material, game identity data and admission key as a matched set. A replacement service with an empty store can produce new identities for existing users. [Migration runbook](../ops/migration/README.md)
